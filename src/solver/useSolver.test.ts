@@ -64,3 +64,50 @@ describe('useSolver (Worker ile, StrictMode)', () => {
     await waitFor(() => expect(result.current.result?.schedules).toHaveLength(1));
   });
 });
+
+describe('useSolver — hata ve iptal (faz 2 I2)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('worker çökerse eşzamanlı hesaplamaya düşer ve sonuç verir', async () => {
+    class CrashingWorker {
+      private errs: ((e: Event) => void)[] = [];
+      addEventListener(type: string, fn: (e: Event) => void) {
+        if (type === 'error') this.errs.push(fn);
+      }
+      removeEventListener() {}
+      postMessage() {
+        setTimeout(() => this.errs.forEach((f) => f(new Event('error'))), 0);
+      }
+      terminate() {}
+    }
+    vi.stubGlobal('Worker', CrashingWorker);
+    const { result } = renderHook(() =>
+      useSolver({ courses: [X], cart: [item('X 101')], prefs: DEFAULT_PREFS }),
+    );
+    await waitFor(() => expect(result.current.result?.schedules).toHaveLength(1));
+  });
+
+  it('hesaplama sürerken running true; yeni istek gelince eski worker kapatılır', async () => {
+    const instances: { terminated: boolean }[] = [];
+    class SlowWorker {
+      terminated = false;
+      constructor() {
+        instances.push(this);
+      }
+      addEventListener() {}
+      removeEventListener() {}
+      postMessage() {}
+      terminate() {
+        this.terminated = true;
+      }
+    }
+    vi.stubGlobal('Worker', SlowWorker);
+    let req = { courses: [X], cart: [item('X 101')], prefs: DEFAULT_PREFS };
+    const { result, rerender } = renderHook(() => useSolver(req));
+    await waitFor(() => expect(result.current.running).toBe(true));
+    req = { ...req, prefs: { ...DEFAULT_PREFS, minimizeGaps: false } };
+    rerender();
+    await waitFor(() => expect(instances.some((w) => w.terminated)).toBe(true));
+    expect(result.current.running).toBe(true);
+  });
+});

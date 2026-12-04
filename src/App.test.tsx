@@ -110,3 +110,65 @@ it('program oluşunca kişisel veri içermeyen sayaç olayı gönderir (aynı se
   expect(track).toHaveBeenCalledTimes(1);
   expect(track).toHaveBeenCalledWith('program_olusturuldu', { dersSayisi: 1 });
 });
+
+describe('paylaşım linki (faz 2 I1)', () => {
+  const terms2 = [
+    { id: '2026-2', label: '2026-2027 Bahar', updatedAt: '2026-12-04' },
+    { id: '2026-1', label: '2026-2027 Güz', updatedAt: '2026-12-04' },
+  ];
+  const termOf = (id: string) => ({ ...term, id, label: id });
+  function mockSlowTerms() {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.endsWith('terms.json')) {
+          await new Promise((r) => setTimeout(r, 60)); // dönem listesi dönem verisinden geç gelir
+          return { ok: true, json: async () => terms2 };
+        }
+        const id = /data\/(.+)\.json/.exec(url)![1]!;
+        return { ok: true, json: async () => termOf(id) };
+      }),
+    );
+  }
+  const link = async (termId: string, codes: string[]) => {
+    const { encodeState } = await import('./state/urlState.ts');
+    return (
+      '#p=' +
+      encodeState({
+        termId,
+        cart: codes.map((courseCode) => ({ courseCode, required: true, allowCrossLab: false })),
+        prefs: useStore.getState().prefs,
+      })
+    );
+  };
+
+  it('kayıtlı dönem önce yüklense de linkteki dönem ve sepet uygulanır', async () => {
+    mockSlowTerms();
+    useStore.getState().setTerm('2026-1');
+    window.location.hash = await link('2026-2', ['CMPE 351']);
+    render(<App />);
+    await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
+    await waitFor(() => expect(useStore.getState().cart.map((c) => c.courseCode)).toEqual(['CMPE 351']));
+    expect(window.location.hash).toBe('');
+  });
+
+  it('link bir kez uygulanır; döneme geri dönünce sepeti ezmez', async () => {
+    mockSlowTerms();
+    window.location.hash = await link('2026-2', ['CMPE 351']);
+    render(<App />);
+    await waitFor(() => expect(useStore.getState().cart).toHaveLength(1));
+    useStore.getState().setTerm('2026-1');
+    useStore.getState().setTerm('2026-2');
+    await new Promise((r) => setTimeout(r, 120));
+    expect(useStore.getState().cart).toEqual([]);
+  });
+
+  it('listede olmayan döneme ait linki bildirir', async () => {
+    mockSlowTerms();
+    window.location.hash = await link('2019-1', ['CMPE 351']);
+    render(<App />);
+    expect(
+      await screen.findByText('Bu paylaşım linki artık listede olmayan bir döneme (2019-1) ait.'),
+    ).toBeInTheDocument();
+  });
+});

@@ -27,28 +27,46 @@ function formatDate(iso: string): string {
     : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-/** Paylaşım linkindeki dönem kimliği (dönem yüklenmeden önce gerekir). */
-function hashTermId(): string | null {
+const clearHash = () => history.replaceState(null, '', window.location.pathname + window.location.search);
+
+interface PendingLink {
+  encoded: string;
+  termId: string;
+}
+
+/** Açılıştaki paylaşım linki; dönem listesi ve dönem verisi gelene kadar bekletilir, bir kez uygulanır. */
+function readPendingLink(): PendingLink | null | 'invalid' {
   if (!window.location.hash.startsWith(HASH_PREFIX)) return null;
-  const r = decodeState(window.location.hash.slice(HASH_PREFIX.length), new Set());
-  return r?.state.termId ?? null;
+  const encoded = window.location.hash.slice(HASH_PREFIX.length);
+  const r = decodeState(encoded, new Set());
+  return r ? { encoded, termId: r.state.termId } : 'invalid';
 }
 
 export default function App() {
   const store = useStore();
   const { terms, error: termsError } = useTerms();
-  const [pendingHash] = useState(() =>
-    window.location.hash.startsWith(HASH_PREFIX) ? window.location.hash : '',
+  const [initialLink] = useState(readPendingLink);
+  const pending = useRef<PendingLink | null>(initialLink === 'invalid' ? null : initialLink);
+  const [notice, setNotice] = useState<string | null>(
+    initialLink === 'invalid' ? 'Paylaşım linki okunamadı; bozuk ya da eksik kopyalanmış olabilir.' : null,
   );
-  const [notice, setNotice] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (initialLink === 'invalid') clearHash();
+  }, [initialLink]);
 
   // Dönem seçimi: paylaşım linki > kayıtlı seçim > en yeni dönem.
   useEffect(() => {
     if (terms.length === 0) return;
-    const fromHash = hashTermId();
-    const wanted = [fromHash, store.termId].find((id) => id && terms.some((t) => t.id === id));
+    const p = pending.current;
+    if (p && !terms.some((t) => t.id === p.termId)) {
+      setNotice(`Bu paylaşım linki artık listede olmayan bir döneme (${p.termId}) ait.`);
+      pending.current = null;
+      clearHash();
+    }
+    const wanted = [pending.current?.termId, store.termId].find((id) => id && terms.some((t) => t.id === id));
     const next = wanted ?? terms[0]!.id;
     if (next !== store.termId) store.setTerm(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -56,16 +74,18 @@ export default function App() {
 
   const { term, error: termError, loading } = useTerm(store.termId);
 
-  // Paylaşım linkini dönem yüklendikten sonra uygula (bilinmeyen dersleri ayıklamak için).
+  // Paylaşım linkini, linkin dönemi yüklendiğinde bir kez uygula (bilinmeyen dersleri ayıklayarak).
   useEffect(() => {
-    if (!term || !pendingHash) return;
-    const r = decodeState(pendingHash.slice(HASH_PREFIX.length), new Set(term.courses.map((c) => c.code)));
-    if (r && r.state.termId === term.id) {
+    const p = pending.current;
+    if (!term || !p || term.id !== p.termId) return;
+    const r = decodeState(p.encoded, new Set(term.courses.map((c) => c.code)));
+    if (r) {
       store.replace(r.state);
       if (r.unknownCourses.length)
         setNotice(`${r.unknownCourses.length} ders bu dönemde bulunamadı: ${r.unknownCourses.join(', ')}`);
     }
-    history.replaceState(null, '', window.location.pathname + window.location.search);
+    pending.current = null;
+    clearHash();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [term]);
 
@@ -180,6 +200,11 @@ export default function App() {
         <main className="main">
           {(termsError || termError) && <p className="note note-conflict">{termsError ?? termError}</p>}
           {loading && <p className="muted">Ders saatleri yükleniyor…</p>}
+          {solver.running && (
+            <p className="muted" role="status">
+              Programlar hesaplanıyor…
+            </p>
+          )}
           {!loading && term && store.cart.length === 0 && (
             <div className="empty-main">
               <p>Almak istediğin dersleri soldan ekle. Çakışmasız tüm programlar burada sıralanır.</p>

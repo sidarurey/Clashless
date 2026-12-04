@@ -38,9 +38,12 @@ export function useSolver(req: SolveRequest | null): SolverState {
     setWorker(w);
     return () => {
       w?.terminate();
-      if (workerRef.current === w) workerRef.current = null;
+      if (workerRef.current && workerRef.current !== w) workerRef.current.terminate(); // sonradan kurulan worker
+      workerRef.current = null;
     };
   }, []);
+
+  const busy = useRef(false);
 
   useEffect(() => {
     const current = reqRef.current;
@@ -48,23 +51,45 @@ export function useSolver(req: SolveRequest | null): SolverState {
       setState({ running: false });
       return;
     }
+    if (worker === undefined) return; // worker kuruluyor; hazır olunca efekt yeniden çalışır
     const id = ++seq.current;
     setState((s) => ({ ...s, running: true }));
-    if (worker === undefined) return; // worker kuruluyor; hazır olunca efekt yeniden çalışır
     if (worker === null) {
       const out = compute(current);
       if (id === seq.current) setState({ ...out, running: false });
       return;
     }
+    if (busy.current) {
+      // Eski hesaplama hâlâ sürüyor: sırada bekletmek yerine worker'ı kapatıp yenisini kur.
+      busy.current = false;
+      worker.terminate();
+      const fresh = createWorker();
+      workerRef.current = fresh;
+      setWorker(fresh); // efekt yeni worker ile yeniden çalışır ve isteği gönderir
+      return;
+    }
     const onMessage = (e: MessageEvent<SolveOutput & { id: number }>) => {
       if (e.data.id !== seq.current) return;
+      busy.current = false;
       const { id: _ignored, ...out } = e.data;
       void _ignored;
       setState({ ...out, running: false });
     };
+    const onError = () => {
+      // Worker çöktü: ana iş parçacığında hesaplamaya geç.
+      busy.current = false;
+      worker.terminate();
+      workerRef.current = null;
+      setWorker(null);
+    };
     worker.addEventListener('message', onMessage);
+    worker.addEventListener('error', onError);
+    busy.current = true;
     worker.postMessage({ id, req: current });
-    return () => worker.removeEventListener('message', onMessage);
+    return () => {
+      worker.removeEventListener('message', onMessage);
+      worker.removeEventListener('error', onError);
+    };
   }, [key, worker]);
 
   return req ? state : { running: false };
