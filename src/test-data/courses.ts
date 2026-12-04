@@ -18,11 +18,11 @@ export function course(code: string, sections: Section[]): Course {
 
 /** ECTS'ten okunan gerçek CMPE 351 (2026 Güz). */
 export const CMPE351 = course('CMPE 351', [
-  sec('CMPE 351', '01', [[4, [14, 15, 16]]]),
-  sec('CMPE 351', '01/0101', [[3, [12, 13]]]),
-  sec('CMPE 351', '01/0102', [[0, [16, 17]]]),
-  sec('CMPE 351', '02', [[4, [9, 10, 11]]]),
-  sec('CMPE 351', '02/0201', [[2, [11, 12]]]),
+  sec('CMPE 351', '01', [[4, [14, 15, 16]]], 'S-ÇSM 201'),
+  sec('CMPE 351', '01/0101', [[3, [12, 13]]], 'S-E2 106'),
+  sec('CMPE 351', '01/0102', [[0, [16, 17]]], 'S-E3 305'),
+  sec('CMPE 351', '02', [[4, [9, 10, 11]]], 'S-E1 305'),
+  sec('CMPE 351', '02/0201', [[2, [11, 12]]], 'S-E3 306'),
 ]);
 
 /** Proje sahibinin 2026 Güz SIS programı, her ders tek şubeli. */

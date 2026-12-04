@@ -1,0 +1,104 @@
+import { useState, type ReactNode } from 'react';
+import type { Course } from '../data/schema.ts';
+import type { CourseOption } from '../solver/options.ts';
+import type { CartItem } from '../solver/solve.ts';
+import { colorIndex } from './format.ts';
+import { SectionPicker } from './SectionPicker.tsx';
+
+interface Props {
+  items: CartItem[];
+  courses: Course[];
+  /** Gösterilen programdaki seçenekler (uyarılar bunlara göre). */
+  chosen: CourseOption[];
+  onRemove(code: string): void;
+  onToggleRequired(code: string): void;
+  onCrossLab(code: string, value: boolean): void;
+  onPin(code: string, sectionId: string): void;
+  onExclude(code: string, sectionId: string): void;
+  /** Ders başına ek bilgi (zorluk rozeti vb.). */
+  extra?: (code: string) => ReactNode;
+}
+
+export function Cart({
+  items,
+  courses,
+  chosen,
+  onRemove,
+  onToggleRequired,
+  onCrossLab,
+  onPin,
+  onExclude,
+  extra,
+}: Props) {
+  const [open, setOpen] = useState<string | null>(null);
+  const byCode = new Map(courses.map((c) => [c.code, c]));
+
+  if (items.length === 0) return <p className="muted empty">Almak istediğin dersleri arayıp ekle.</p>;
+
+  return (
+    <ul className="cart">
+      {items.map((item) => {
+        const course = byCode.get(item.courseCode);
+        const isOpen = open === item.courseCode;
+        return (
+          <li key={item.courseCode} className={`cart-item c${colorIndex(item.courseCode)}`}>
+            <div className="cart-row">
+              <span className="cart-title">
+                <b>{item.courseCode}</b> <span className="muted">{course?.name ?? 'bu dönemde yok'}</span>
+              </span>
+              <button
+                type="button"
+                className={`chip ${item.required ? 'chip-on' : ''}`}
+                onClick={() => onToggleRequired(item.courseCode)}
+                title={item.required ? 'Program bu ders olmadan kurulmaz' : 'Sığmazsa bırakılabilir'}
+              >
+                {item.required ? 'Zorunlu' : 'İsteğe bağlı'}
+              </button>
+              <button
+                type="button"
+                className="icon"
+                aria-label={`${item.courseCode} dersini çıkar`}
+                onClick={() => onRemove(item.courseCode)}
+              >
+                ×
+              </button>
+            </div>
+            {extra?.(item.courseCode)}
+            {course && (
+              <>
+                <button
+                  type="button"
+                  className="link"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpen(isOpen ? null : item.courseCode)}
+                >
+                  Şubeler ({course.sections.length})
+                </button>
+                {isOpen && (
+                  <div className="cart-detail">
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        checked={item.allowCrossLab}
+                        onChange={(e) => onCrossLab(item.courseCode, e.target.checked)}
+                      />
+                      Başka şubenin labına izin ver (hoca onayı gerekir)
+                    </label>
+                    <SectionPicker
+                      course={course}
+                      chosen={chosen}
+                      pinned={item.pinnedSectionIds}
+                      excluded={item.excludedSectionIds}
+                      onPin={(id) => onPin(item.courseCode, id)}
+                      onExclude={(id) => onExclude(item.courseCode, id)}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

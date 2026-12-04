@@ -1,0 +1,39 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { course } from '../test-data/courses.ts';
+import { CourseSearch } from './CourseSearch.tsx';
+
+const courses = [
+  { ...course('CMPE 351', []), name: 'Veritabanı Sistemleri' },
+  { ...course('İŞL 101', []), name: 'İşletmeye Giriş' },
+];
+
+describe('CourseSearch', () => {
+  it('ders adının bir kısmıyla bulur', async () => {
+    render(<CourseSearch courses={courses} inCart={new Set()} onAdd={() => {}} />);
+    await userEvent.type(screen.getByRole('searchbox'), 'veri');
+    expect(screen.getByRole('button', { name: /CMPE 351 Veritabanı Sistemleri/ })).toBeInTheDocument();
+  });
+
+  it('boşluksuz ve küçük harfli kodla bulur', async () => {
+    render(<CourseSearch courses={courses} inCart={new Set()} onAdd={() => {}} />);
+    await userEvent.type(screen.getByRole('searchbox'), 'cmpe351');
+    expect(screen.getByRole('button', { name: /CMPE 351/ })).toBeInTheDocument();
+  });
+
+  it('Türkçe büyük/küçük harfi doğru eşler', async () => {
+    render(<CourseSearch courses={courses} inCart={new Set()} onAdd={() => {}} />);
+    await userEvent.type(screen.getByRole('searchbox'), 'işletme');
+    expect(screen.getByRole('button', { name: /İŞL 101/ })).toBeInTheDocument();
+  });
+
+  it('tıklayınca ekler ve sepetteki dersi listelemez', async () => {
+    const onAdd = vi.fn();
+    const { rerender } = render(<CourseSearch courses={courses} inCart={new Set()} onAdd={onAdd} />);
+    await userEvent.type(screen.getByRole('searchbox'), 'cmpe');
+    await userEvent.click(screen.getByRole('button', { name: /CMPE 351/ }));
+    expect(onAdd).toHaveBeenCalledWith('CMPE 351');
+    rerender(<CourseSearch courses={courses} inCart={new Set(['CMPE 351'])} onAdd={onAdd} />);
+    expect(screen.queryByRole('button', { name: /CMPE 351/ })).toBeNull();
+  });
+});

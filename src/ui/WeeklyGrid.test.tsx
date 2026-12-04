@@ -1,0 +1,40 @@
+import { render, screen, within } from '@testing-library/react';
+import { CMPE351, course, sec } from '../test-data/courses.ts';
+import { buildOptions } from '../solver/options.ts';
+import { WeeklyGrid } from './WeeklyGrid.tsx';
+
+const opt = (code: string) => buildOptions(CMPE351).find((o) => o.sectionIds[0] === code)!;
+
+describe('WeeklyGrid', () => {
+  it('şubeyi doğru gün sütunu ve saat satırına koyar', () => {
+    render(<WeeklyGrid options={[opt('CMPE 351.02')]} courses={[CMPE351]} />);
+    const cell = screen.getByTestId('cell-4-9');
+    expect(within(cell).getByText('CMPE 351.02')).toBeInTheDocument();
+    expect(within(cell).getByText('S-E1 305')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Cuma' })).toBeInTheDocument();
+    expect(screen.getByRole('rowheader', { name: '09:00' })).toBeInTheDocument();
+  });
+
+  it('çakışan hücreyi işaretler', () => {
+    render(
+      <WeeklyGrid
+        options={[opt('CMPE 351.02')]}
+        courses={[CMPE351]}
+        conflictSlots={[{ day: 4, hour: 10, courses: ['CMPE 351', 'X 1'] }]}
+      />,
+    );
+    expect(screen.getByTestId('cell-4-10')).toHaveAttribute('data-conflict', 'true');
+    expect(screen.getByTestId('cell-4-9')).toHaveAttribute('data-conflict', 'false');
+  });
+
+  it('saatsiz şubeyi Online satırında gösterir', () => {
+    const online = course('ON 101', [sec('ON 101', '01', [])]);
+    render(<WeeklyGrid options={buildOptions(online)} courses={[online]} />);
+    expect(within(screen.getByTestId('online-row')).getByText('ON 101.01')).toBeInTheDocument();
+  });
+
+  it('boş programda tabloyu yine çizer', () => {
+    render(<WeeklyGrid options={[]} courses={[]} />);
+    expect(screen.getByRole('table')).toBeInTheDocument();
+  });
+});

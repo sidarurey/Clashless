@@ -1,0 +1,117 @@
+import { FIRST_HOUR, LAST_HOUR, type Course, type Section } from '../data/schema.ts';
+import type { CourseOption } from '../solver/options.ts';
+import type { ConflictSlot } from '../solver/solve.ts';
+import { colorIndex, DAY_NAMES, DAY_SHORT, hourLabel } from './format.ts';
+
+interface Props {
+  options: CourseOption[];
+  courses: Course[];
+  conflictSlots?: ConflictSlot[];
+}
+
+interface Entry {
+  courseCode: string;
+  section: Section;
+  room: string;
+  instructors: string[];
+}
+
+const HOURS = Array.from({ length: LAST_HOUR - FIRST_HOUR + 1 }, (_, i) => FIRST_HOUR + i);
+
+export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
+  const sectionById = new Map(courses.flatMap((c) => c.sections.map((s) => [s.id, s] as const)));
+  const cells = new Map<string, Entry[]>();
+  const online: Entry[] = [];
+  for (const o of options)
+    for (const id of o.sectionIds) {
+      const section = sectionById.get(id);
+      if (!section) continue;
+      if (section.sessions.length === 0)
+        online.push({ courseCode: o.courseCode, section, room: '', instructors: [] });
+      for (const s of section.sessions)
+        for (const h of s.hours) {
+          const key = `${s.day}-${h}`;
+          cells.set(key, [
+            ...(cells.get(key) ?? []),
+            { courseCode: o.courseCode, section, room: s.room, instructors: s.instructors },
+          ]);
+        }
+    }
+  const conflict = new Set(conflictSlots.map((c) => `${c.day}-${c.hour}`));
+  const usesWeekend = [...cells.keys()].some((k) => k.startsWith('5-') || k.startsWith('6-'));
+  const days = usesWeekend ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4];
+  const lastUsed = Math.max(17, ...[...cells.keys()].map((k) => Number(k.split('-')[1])));
+  const hours = HOURS.filter((h) => h <= lastUsed);
+
+  return (
+    <div className="grid-wrap">
+      <table className="week">
+        <thead>
+          <tr>
+            <th scope="col" className="week-corner">
+              <span className="sr-only">Saat</span>
+            </th>
+            {days.map((d) => (
+              <th key={d} scope="col" aria-label={DAY_NAMES[d]}>
+                <span className="day-long">{DAY_NAMES[d]}</span>
+                <span className="day-short" aria-hidden="true">
+                  {DAY_SHORT[d]}
+                </span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {hours.map((h) => (
+            <tr key={h}>
+              <th scope="row" className="week-hour">
+                {hourLabel(h)}
+              </th>
+              {days.map((d) => {
+                const key = `${d}-${h}`;
+                const entries = cells.get(key) ?? [];
+                const isConflict = conflict.has(key);
+                return (
+                  <td
+                    key={d}
+                    data-testid={`cell-${key}`}
+                    data-conflict={String(isConflict)}
+                    className="week-cell"
+                  >
+                    {entries.map((e) => (
+                      <Block key={e.section.id} entry={e} />
+                    ))}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+          {online.length > 0 && (
+            <tr data-testid="online-row">
+              <th scope="row" className="week-hour">
+                Online
+              </th>
+              <td colSpan={days.length} className="week-cell">
+                <div className="online-list">
+                  {online.map((e) => (
+                    <Block key={e.section.id} entry={e} />
+                  ))}
+                </div>
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Block({ entry }: { entry: Entry }) {
+  return (
+    <div className={`block c${colorIndex(entry.courseCode)}`}>
+      <b>{entry.section.id}</b>
+      {entry.room && <span className="block-room">{entry.room}</span>}
+      {entry.instructors.length > 0 && <span className="block-who">{entry.instructors.join(', ')}</span>}
+    </div>
+  );
+}
