@@ -159,7 +159,7 @@ Satır: müfredat kalemi (ders kodu ya da seçmeli liste adı), kredi, son kayı
 
 ## 10. Kapsam değişikliği: tüm fakülteler ve bölümler (4 Aralık 2026)
 
-Proje sahibi: Ocak sürümü yalnızca mühendislik için değil, **tüm fakülteler ve tüm lisans bölümleri** için hazır olacak. Bu, §6'daki "CMPE odaklı" kapsam kararının yerine geçer. Proje adı **Clashless** (repo: `clashless`).
+Proje sahibi: Ocak sürümü yalnızca mühendislik için değil, **tüm fakülteler ve tüm lisans bölümleri** için hazır olacak. Bu, §6'daki "CMPE odaklı" kapsam kararının yerine geçer. Proje adı **Clashless** (GitHub reposu: `Clashless`).
 
 **Etkisi:**
 - Veri hacmi birkaç bin sayfaya çıkıyor: tüm derslerin program ve detay sayfaları, tüm bölümlerin seçmeli listeleri. Tek kişinin bookmarklet ile elle toplaması Ocak'a yetişmez.
