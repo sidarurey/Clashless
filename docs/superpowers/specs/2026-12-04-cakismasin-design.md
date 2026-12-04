@@ -1,4 +1,4 @@
-# Çakışmasın — Bilgi öğrencileri için ders programı planlayıcı
+# Clashless — Bilgi öğrencileri için ders programı planlayıcı
 
 *Tasarım belgesi · 4 Aralık 2026 · Durum: onay bekliyor*
 
@@ -6,7 +6,7 @@
 
 İstanbul Bilgi Üniversitesi'nde ders seçimi SIS üzerinden yapılıyor. SIS çakışmayı **ancak ders seçildikten sonra** (kırmızıyla) gösteriyor; seçmeden önce "bu şubeyi alırsan şununla çakışır" demiyor. Alttan/üstten ders alan öğrenciler uygun şube kombinasyonunu elle, deneme-yanılmayla arıyor. (Örnek: proje sahibinin 2026 Güz programında 4 çakışma var: Salı 10–11 EEEN 103 ↔ CMPE 331, Salı 16 EEEN 103 lab ↔ CMPE 321, Çarşamba 11 CMPE 411 ↔ CMPE 351 lab, Cuma 16 CMPE 411 lab ↔ BUS 211 lab.)
 
-**Çakışmasın**, öğrencinin almak istediği dersleri seçtiği, seçmeden önce çakışmaları gösteren ve tüm çakışmasız program seçeneklerini tercihlere göre sıralayıp listeleyen bir web sitesidir.
+**Clashless**, öğrencinin almak istediği dersleri seçtiği, seçmeden önce çakışmaları gösteren ve tüm çakışmasız program seçeneklerini tercihlere göre sıralayıp listeleyen bir web sitesidir.
 
 **Neden şimdi / başarı ölçütü:** Proje, 3. sınıf bilgisayar mühendisliği öğrencisinin GitHub'ında CV'sini güçlendirecek özgün bir iş olacak. Başarı:
 - Bahar 2026-2027 ders kayıt döneminden önce yayında olması,
@@ -114,10 +114,57 @@
 
 **Veri toplama etkisi:** Her ders için program sayfasına ek olarak detay sayfası da bookmarklet ile alınır (aynı insan tetiklemeli yöntem).
 
-## 8. Builder'a bırakılanlar
+## 8. Öğrenci durumu ve seçmeli paketleri (eklenti, 4 Aralık 2026 — Ocak sürümünde)
+
+**Neden:** Öğrencinin geçtiği ve tekrar alamayacağı dersleri görmesi anlamsız. Kaldığı dersleri alması zorunlu. Seçmeli paketleri de öğrencinin müfredatına göre ne alabileceğini belirliyor.
+
+**Kaynak — SIS "Mevcut Müfredat" sayfası (öğrenci yapıştırır):** Öğrenci sayfada Ctrl+A, Ctrl+C yapar ve sitedeki kutuya yapıştırır. Metin **yalnızca öğrencinin tarayıcısında** ayrıştırılır. Sunucuya gönderilmez, paylaşım linkine girmez. "Bu cihazda hatırla" seçilirse localStorage'da tutulur, "Verilerimi sil" düğmesi vardır. Gözlenen biçim:
+```
+1. YIL / GÜZ
+DERS	KR.	SON KAYIT	SEÇILEN	DURUM
+CMPE 100	6	2024/Güz	CMPE 100	C-		
+EEEN 103	6	2026/Güz	EEEN 103	IP	[2025/1 EEEN 103(F)]	Kayıt[Repeat]
+CMPE Fakülte Listesi	5	2026/Güz	CMPE 411	IP		Kayıt
+3. YIL / BAHAR
+CMPE 302	5				Uygun değil	
+CMPE Fakülte Listesi	5					
+```
+Satır: müfredat kalemi (ders kodu ya da seçmeli liste adı), kredi, son kayıt dönemi, seçilen ders, durum (harf notu / IP), not sütunu (önceki deneme, `Packet[…]`, `Uygun değil`), kayıt sütunu.
+
+**Kurallar (proje sahibinden):**
+- **A, A-, B+, B, B-, C+, C** → geçti, tekrar alınamaz. Aramada ve önerilerde **gizlenir**.
+- **C-, D+, D** → geçti ama tekrar alınabilir. Listede kalır, "Notunu yükseltmek için tekrar alınabilir" etiketi alır.
+- **F** (ve FF/FX/NA gibi başarısız notlar) → kaldı. Bir sonraki dönem sepete **otomatik "zorunlu (alttan)"** olarak eklenir.
+- **IP** → bu dönem alınıyor. "Devam ediyor" olarak gösterilir, önerilmez.
+- **"Uygun değil"** → SIS'in kendi uygunluk işareti (anlamı tam doğrulanmadı, muhtemelen "bu kayıt döneminde alınamaz"). Ders gizlenmez, "SIS uygun değil diyor" uyarısı gösterilir.
+- **Ön koşul uyarısı:** Dersin ön koşulu (ECTS detay `prereqCodes`) öğrencinin geçtiği (F dışı harf notu) ya da IP derslerinde yoksa "Ön koşul CMPE 101 ders durumunda görünmüyor" uyarısı. Ön koşul metninde "veya" varsa biri yeterlidir. Uyarıdır, engel değildir.
+- Hepsi öneri ve uyarıdır. Son karar SIS ve danışmandadır, sayfada da böyle yazar.
+
+**"Benim durumum" paneli:**
+- Kaldığı dersler: otomatik eklendi.
+- **Müfredata göre bu dönem:** öğrencinin dönemine kadar olan ve henüz geçilmemiş zorunlu dersler, bu dönem açıksa önerilir.
+- **Seçmeli boşlukları:** müfredattaki her boş seçmeli kalemi ("CMPE Fakülte Listesi (5 kr)") için o listede olup bu dönem açılan, öğrencinin geçmediği dersler, zorluk puanlarıyla listelenir. "Tüm Seçmeli Dersler Listesi" kalemi için dönem verisindeki tüm dersler (müfredat dersleri hariç) uygundur.
+
+**Kaynak — seçmeli listeleri (ECTS, herkese açık):** `/Elective?ContextId=…&CycleNo=1&Id=200` CMPE listelerini (CMPE Bölüm Listesi, CMPE Fakülte Listesi, CMPE Disiplinlerarası Fakülte Seçmelisi), "Genel Eğitim Listeleri" GE listelerini verir. Liste sayfası `/Elective/Detail?catalog_electiveId=…`, sayfalı (örn. 35 sonuç, sayfa başına ~30) ve "Verildiği dönem" filtresi var. Bookmarklet bu sayfada liste adını ve ders kodlarını dışa aktarır, birleştirme scripti sayfaları birleştirir.
+
+**Veri hacmi notu:** Seçmeliler kapsama girince elle toplanacak sayfa sayısı artıyor (CMPE + GE seçmelileri, Bahar için tahminen 100+ sayfa). Bu yüzden Bilgi İşlem/bölümden toplu veri veya otomatik çekim izni istemek artık öncelikli. Proje sahibi bu e-postayı hemen gönderir, taslağı Claude hazırlar.
+
+## 9. Builder'a bırakılanlar
 
 - Arayüzün görsel tasarımı (SIS çizelgesine benzeyen haftalık tablo şartıyla).
 - Puanlama ağırlıklarının varsayılan değerleri.
 - Dosya/klasör düzeni, bileşen yapısı.
 - Paylaşım linkinin kodlama biçimi.
 - Proje sahibine her adımda anlatılacak "bu ne işe yarıyor" notlarının biçimi (commit mesajları, `docs/` altında kısa notlar vb.).
+
+## 10. Kapsam değişikliği: tüm fakülteler ve bölümler (4 Aralık 2026)
+
+Proje sahibi: Ocak sürümü yalnızca mühendislik için değil, **tüm fakülteler ve tüm lisans bölümleri** için hazır olacak. Bu, §6'daki "CMPE odaklı" kapsam kararının yerine geçer. Proje adı **Clashless** (repo: `clashless`).
+
+**Etkisi:**
+- Veri hacmi birkaç bin sayfaya çıkıyor: tüm derslerin program ve detay sayfaları, tüm bölümlerin seçmeli listeleri. Tek kişinin bookmarklet ile elle toplaması Ocak'a yetişmez.
+- **Birincil yol — izin:** Proje sahibi Bilgi İşlem'e ve bölüme hemen yazar (taslak: `docs/izin-epostasi.md`): toplu veri dosyası ya da yavaş, önbellekli otomatik çekim izni. İzin gelirse aynı ayrıştırıcıları kullanan `tools/fetch-term.ts` yazılır: istekler arası en az 2 sn, `User-Agent` içinde proje adı ve repo linki, dönem başına bir kez çalışır.
+- **Yedek yol — topluluk:** İzin gelmezse her bölümden gönüllü öğrenciler kendi bölümlerinin sayfalarını bookmarklet ile dışa aktarır ve JSON dosyalarını gönderir (GitHub PR ya da sitedeki "veri gönder" yönergesi). Her bölüm yaklaşık 40–80 sayfa. README'de "Bölümünü ekle" rehberi olur. Bu hikâye CV için de değerli (topluluk katkılı veri).
+- **Ocak hedefi:** Arayüz, çözücü ve öğrenci durumu tüm bölümler için çalışır (kod bölümden bağımsız). Yayın anında hangi bölümlerin verisi varsa site o bölümleri gösterir, olmayanlar için "Bu bölümün verisi henüz yok, eklemek için…" mesajı çıkar.
+- **Zorluk puanları:** Claude, verisi gelen her dersin müfredatını okuyup puanlar (§7). Ders sayısı çok artacağı için toplu çalışma yardımcı ajanlarla yapılır, ölçek tanımı (`docs/zorluk-olcegi.md`) tutarlılığı sağlar.
+- Arama, bölüm/fakülte filtresi ve öğrencinin bölümünün ("Mevcut Müfredat" yapıştırıldıysa) varsayılan seçimi kazanır.

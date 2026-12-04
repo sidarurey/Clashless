@@ -1,4 +1,4 @@
-# Çakışmasın
+# Clashless
 
 İstanbul Bilgi Üniversitesi öğrencileri için **çakışmasız ders programı planlayıcı**.
 
@@ -7,7 +7,7 @@
 ## Problem
 
 SIS, ders çakışmasını ancak ders seçildikten sonra gösteriyor. Alttan/üstten ders alan öğrenciler uygun
-şube kombinasyonunu elle, deneme-yanılmayla arıyor. Çakışmasın, almak istediğin dersleri seçtiğinde
+şube kombinasyonunu elle, deneme-yanılmayla arıyor. Clashless, almak istediğin dersleri seçtiğinde
 **seçmeden önce** çakışmaları gösterir ve tüm uygun programları tercihlerine göre sıralar.
 
 ## Veri etiği

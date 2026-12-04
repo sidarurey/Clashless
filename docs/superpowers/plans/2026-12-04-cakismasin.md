@@ -1,4 +1,4 @@
-# Çakışmasın — Uygulama Planı
+# Clashless — Uygulama Planı
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -14,7 +14,7 @@
 
 - Arayüz dili Türkçe.
 - Her sayfada görünür not: **"Resmi değildir. Ders saatlerini kayıttan önce SIS'ten doğrulayın."** ve veri dosyasının `updatedAt` tarihi ("Veri güncellemesi: 4 Aralık 2026").
-- Üniversite logosu kullanılmaz; site adı "Çakışmasın".
+- Üniversite logosu kullanılmaz; site adı "Clashless".
 - ECTS'e otomatik/bot isteği atan hiçbir kod yazılmaz (`robots.txt`: `Disallow: /Course/`). Veri yalnızca kullanıcının açtığı sayfadan, bookmarklet ile alınır.
 - Kişisel veri toplanmaz; analitik yalnızca `@vercel/analytics` (çerezsiz).
 - Gün indeksi: 0 = Pazartesi … 6 = Pazar. Saat: blok başlangıç saati, tam sayı 9–22 (`9` = 09:00–09:50).
@@ -47,7 +47,7 @@
   ```tsx
   it('başlığı ve resmi-değil notunu gösterir', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Çakışmasın' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Clashless' })).toBeInTheDocument();
     expect(screen.getByText(/Resmi değildir/)).toBeInTheDocument();
   });
   ```
@@ -246,7 +246,7 @@ Gözlenen işaretleme (4 Aralık 2026): ders kodu/adı `h1.panel-title` içindek
 - Consumes: `CartItem`, `Preferences`, `solve`, `diagnose`, `parseTerm`.
 - Produces:
   ```ts
-  // store (zustand, localStorage'a 'cakismasin:v1' anahtarıyla persist; erişim try/catch)
+  // store (zustand, localStorage'a 'clashless:v1' anahtarıyla persist; erişim try/catch)
   termId: string; cart: CartItem[]; prefs: Preferences;
   addCourse(code), removeCourse(code), toggleRequired(code), setAllowCrossLab(code, v), pinSection(code, id), excludeSection(code, id), setPrefs(p)
   export function encodeState(s: { termId: string; cart: CartItem[]; prefs: Preferences }): string; // URL hash için kısa base64url
@@ -350,6 +350,67 @@ Gözlenen işaretleme (4 Aralık 2026): ders kodu/adı `h1.panel-title` içindek
   - `termLoad` iki ders (153 + 120 saat) → `workloadHours: 273`.
   - `DifficultyBadge`: "Zorluk 6.1/10 · Proje 7 · Ara sınav 5 · Final 6" yazar; tıklanınca gerekçeler ve "Müfredata dayalı tahmindir, öğrenci görüşü değildir" notu görünür.
 - [ ] **Step 2:** FAIL → **Step 3:** uygula; `merge-term.ts` `difficulty.json`'ı okuyup `Course.difficulty` alanına yazar → **Step 4:** PASS. Commit: `feat: ders zorluk puanları ve dönem yükü`.
+
+---
+
+### Task 10c: SIS müfredat ayrıştırıcı ve öğrenci durumu kuralları
+
+**Files:**
+- Create: `src/student/parseCurriculum.ts`, `src/student/status.ts`, `src/student/fixtures/mufredat-ornek.txt` (sentetik, gerçek öğrenci verisi YOK)
+- Test: `src/student/parseCurriculum.test.ts`, `src/student/status.test.ts`
+
+**Interfaces:**
+- Produces:
+  ```ts
+  export interface CurriculumRow { year: number; semester: 'GÜZ' | 'BAHAR'; item: string /* "CMPE 351" | "CMPE Fakülte Listesi" */; isElectiveSlot: boolean; credits: number; lastTerm: string | null; takenCode: string | null; grade: string | null; note: string /* "Uygun değil", "[2025/1 EEEN 103(F)]", "Packet[…]" */ }
+  export function parseCurriculum(text: string): CurriculumRow[]; // tanınmayan satırları atlar; hiç satır yoksa []
+  export type CourseState = 'passed-locked' | 'passed-retakeable' | 'failed' | 'in-progress' | 'not-taken';
+  export function gradeState(grade: string | null): CourseState;
+  export interface StudentStatus { states: Map<string, CourseState>; ineligible: Set<string> /* "Uygun değil" */; rows: CurriculumRow[]; currentYear: number }
+  export function buildStatus(rows: CurriculumRow[]): StudentStatus;
+  export function prereqWarning(prereqCodes: string[], prereqText: string | undefined, status: StudentStatus): string | null;
+  ```
+  `isElectiveSlot` = `item` bir ders kodu kalıbına (`^[A-Z]{2,5}(\/[A-Z])? \d{3}`) uymuyorsa true. `currentYear` = IP içeren en büyük yıl, yoksa notu olan en büyük yıl + 1.
+
+- [ ] **Step 1: Failing tests:**
+  - Spec §8'deki örnek blok → 5 satır; `EEEN 103` satırı `{ year: 1, semester: 'GÜZ', grade: 'IP', note: '[2025/1 EEEN 103(F)]' }`; `CMPE Fakülte Listesi` satırı `isElectiveSlot: true, takenCode: 'CMPE 411'`; `CMPE 302` satırı `grade: null, note: 'Uygun değil'`.
+  - Yapıştırmanın başında/sonunda menü metinleri ("Ders Çizelgesi", "Öğrenci Profili" …) olsa da sonuç aynı.
+  - `gradeState`: `'A'|'A-'|'B+'|'B'|'B-'|'C+'|'C'` → `passed-locked`; `'C-'|'D+'|'D'` → `passed-retakeable`; `'F'|'FF'|'FX'|'NA'` → `failed`; `'IP'` → `in-progress`; `null`/`''`/`'W'` → `not-taken`.
+  - Aynı ders iki kez geçiyorsa (tekrar) son kayıt dönemi kazanır.
+  - `prereqWarning(['CMPE 101'], 'CMPE 101', status)` CMPE 101 = D iken `null`; CMPE 101 yokken `'Ön koşul CMPE 101 ders durumunda görünmüyor'`; `prereqText` "COMP 381 veya MIS 302" ve biri geçilmişse `null`.
+  - Boş metin → `[]`, çökme yok.
+- [ ] **Step 2:** FAIL → **Step 3:** uygula → **Step 4:** PASS. Commit: `feat: SIS müfredat ayrıştırıcı ve öğrenci durumu`.
+
+---
+
+### Task 10d: Seçmeli listeleri ve "Benim durumum" paneli
+
+**Files:**
+- Create: `src/ingest/parseEctsElectiveList.ts`, `tests/fixtures/ects-elective-cmpe-fakulte.html`, `src/student/suggestions.ts`, `src/ui/MyStatus.tsx`
+- Modify: `src/data/schema.ts` (`Term.electiveLists?: { name: string; codes: string[] }[]`), `tools/bookmarklet/entry.ts` (`/Elective/Detail` → `<liste-adı>.p<sayfa>.elective.json`), `tools/merge-term.ts` (aynı listenin sayfalarını birleştir), `src/state/store.ts` (`curriculumText`, `rememberStatus`, `clearStatus()`; öğrenci verisi `encodeState`'e GİRMEZ), `src/ui/CourseSearch.tsx` (passed-locked gizli, passed-retakeable etiketli, ön koşul ve "SIS uygun değil" uyarıları), `src/App.tsx`
+- Test: `src/ingest/parseEctsElectiveList.test.ts`, `src/student/suggestions.test.ts`, `src/ui/MyStatus.test.tsx`, `src/state/urlState.test.ts` (ek)
+
+**Interfaces:**
+- Consumes: `StudentStatus`, `buildStatus`, `parseCurriculum`, `prereqWarning` (Task 10c); `Term`, `DifficultyEstimate`.
+- Produces:
+  ```ts
+  export function parseEctsElectiveList(doc: Document): { name: string; page: number; codes: string[] };
+  export interface Suggestions {
+    autoRequired: string[];                                   // failed + bu dönem açık
+    curriculum: string[];                                     // currentYear'a kadar, geçilmemiş, açık zorunlu dersler
+    electiveSlots: { slot: string; credits: number; options: string[] }[]; // boş seçmeli kalemleri
+  }
+  export function buildSuggestions(status: StudentStatus, term: Term): Suggestions;
+  ```
+  "Tüm Seçmeli Dersler Listesi" kalemi: `options` = dönemdeki, öğrencinin müfredat satırlarında olmayan, `passed-locked` olmayan tüm dersler. Bilinmeyen liste adı → `options: []` ve panelde "Bu listenin dersleri henüz eklenmedi".
+
+- [ ] **Step 1: Failing tests:**
+  - Liste fixture'ı → `name: 'CMPE Fakülte Listesi'`, `codes` `'CMPE 305'` ve `'EEEN 204'` içerir, `page: 1`.
+  - `buildSuggestions`: F alınmış ve dönemde açık ders `autoRequired`'da; C ile geçilmiş ders hiçbir listede yok; C- ile geçilmiş ders seçmeli seçeneklerinde var; boş "CMPE Fakülte Listesi" kalemi dönemde açık liste derslerini içerir.
+  - `MyStatus`: yapıştır → "2 ders otomatik eklendi (alttan)" ve seçmeli boşlukları görünür; "Verilerimi sil" → localStorage anahtarı silinir, panel boşalır.
+  - `encodeState` çıktısı, öğrenci durumu yüklüyken de not/müfredat içermez.
+  - `CourseSearch`: passed-locked ders aramada çıkmaz; ön koşul uyarısı rozet olarak görünür.
+- [ ] **Step 2:** FAIL → **Step 3:** uygula → **Step 4:** PASS. Commit: `feat: seçmeli listeleri ve öğrenci durumu paneli`.
 
 ---
 
