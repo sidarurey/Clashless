@@ -1,0 +1,31 @@
+Öğrenci Bilgileri
+Deneme Öğrenci
+Ders Çizelgesi
+Öğrenci Profili
+Mevcut Müfredat
+Ders Durumu
+   Kayıt    Ekle/Bırak
+1. YIL / GÜZ
+
+DERS	KR.	SON KAYIT	SEÇILEN	DURUM
+MATH 101	7	2024/Güz	MATH 101	B		
+PHYS 101	6	2024/Güz	PHYS 101	D		
+CMPE 100	6	2024/Güz	CMPE 100	C-		
+EEEN 103	6	2026/Güz	EEEN 103	IP	[2025/1 EEEN 103(F)]	Kayıt[Repeat]
+1. YIL / BAHAR
+
+DERS	KR.	SON KAYIT	SEÇILEN	DURUM
+CMPE 101	6	2024/Bahar	CMPE 101	D+	Uygun değil	
+MATH 102	7	2024/Bahar	MATH 102	F		
+CMPE Fakülte Listesi	5	2026/Güz	CMPE 411	IP		Kayıt
+2. YIL / GÜZ
+
+DERS	KR.	SON KAYIT	SEÇILEN	DURUM
+CMPE 211	5	2025/Güz	CMPE 211	A-		
+Tüm Seçmeli Dersler Listesi	6					
+2. YIL / BAHAR
+
+DERS	KR.	SON KAYIT	SEÇILEN	DURUM
+CMPE 302	5				Uygun değil	
+CMPE Bölüm Listesi	5					
+Belge Talebi
