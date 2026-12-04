@@ -216,3 +216,17 @@ it('faz 3 I2 — sepette ön koşul uyarısı eksik parçayı adıyla söyler (v
   render(<App />);
   expect(await screen.findByText('Ön koşul CMPE 101 ders durumunda görünmüyor')).toBeInTheDocument();
 });
+
+it('faz 3 I4 — kaldırılan alttan ders sayfa yenilenince geri gelmez', async () => {
+  mockFetch();
+  useStore.getState().setCurriculum('1. YIL / GÜZ\nCMPE 351\t6\t2025/Güz\tCMPE 351\tF\t\t\n', false);
+  const first = render(<App />);
+  await waitFor(() => expect(useStore.getState().cart.map((c) => c.courseCode)).toEqual(['CMPE 351']));
+  const { act } = await import('@testing-library/react');
+  act(() => useStore.getState().removeCourse('CMPE 351'));
+  first.unmount();
+  render(<App />); // yenileme
+  await screen.findByText('Veri güncellemesi: 4 Aralık 2026');
+  await new Promise((r) => setTimeout(r, 50));
+  expect(useStore.getState().cart).toEqual([]);
+});

@@ -22,6 +22,8 @@ interface State {
   rememberStatus: boolean;
   /** Adlandırılmış planlar (öğrenci notu içermez) */
   savedPlans: SavedPlan[];
+  /** Otomatik "alttan" eklenmiş dersler ("2026-2:CMPE 351"): kullanıcı çıkarırsa tekrar eklenmez. */
+  autoAdded: string[];
 }
 
 interface Actions {
@@ -38,6 +40,7 @@ interface Actions {
   clearStatus(): void;
   replace(s: Pick<State, 'termId' | 'cart' | 'prefs'>): void;
   savePlan(name: string): void;
+  markAutoAdded(key: string): void;
   loadPlan(name: string): void;
   deletePlan(name: string): void;
   reset(): void;
@@ -50,6 +53,7 @@ const initial = (): State => ({
   curriculumText: '',
   rememberStatus: false,
   savedPlans: [],
+  autoAdded: [],
 });
 
 const toggle = (list: string[] | undefined, id: string) =>
@@ -62,7 +66,13 @@ export const useStore = create<State & Actions>()(
         set((s) => ({ cart: s.cart.map((i) => (i.courseCode === code ? fn(i) : i)) }));
       return {
         ...initial(),
-        setTerm: (termId) => set((s) => (s.termId === termId ? s : { termId, cart: [] })),
+        setTerm: (termId) =>
+          set((s) =>
+            s.termId === termId
+              ? s
+              : // Dönem değişince sepet boşalır; o dönemin alttan dersleri yeniden eklenebilsin.
+                { termId, cart: [], autoAdded: s.autoAdded.filter((k) => !k.startsWith(`${termId}:`)) },
+          ),
         addCourse: (code, required = true) =>
           set((s) =>
             s.cart.some((i) => i.courseCode === code)
@@ -108,6 +118,8 @@ export const useStore = create<State & Actions>()(
                 }
               : s;
           }),
+        markAutoAdded: (key) =>
+          set((s) => (s.autoAdded.includes(key) ? s : { autoAdded: [...s.autoAdded, key] })),
         deletePlan: (name) => set((s) => ({ savedPlans: s.savedPlans.filter((p) => p.name !== name) })),
         reset: () => set(initial()),
       };
@@ -125,6 +137,7 @@ export const useStore = create<State & Actions>()(
         cart: s.cart,
         prefs: s.prefs,
         savedPlans: s.savedPlans,
+        autoAdded: s.autoAdded,
         ...(s.rememberStatus ? { curriculumText: s.curriculumText, rememberStatus: true } : {}),
       }),
     },

@@ -122,9 +122,12 @@ export default function App() {
     const offered = new Set(term.courses.map((c) => c.code));
     for (const [code, st] of status.states) {
       if (st !== 'failed' || !offered.has(code)) continue;
+      const key = `${term.id}:${code}`;
+      if (useStore.getState().autoAdded.includes(key)) continue; // bir kez eklendi; kullanıcı çıkardıysa saygı göster
       const inCartItem = useStore.getState().cart.find((c) => c.courseCode === code);
       if (!inCartItem) store.addCourse(code, true);
       else if (!inCartItem.required) store.setCourseRequired(code, true);
+      store.markAutoAdded(key);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [term, status]);
