@@ -1,5 +1,8 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import App from './App.tsx';
+
+const track = vi.hoisted(() => vi.fn());
+vi.mock('@vercel/analytics', () => ({ track }));
 import { useStore } from './state/store.ts';
 import { CMPE351 } from './test-data/courses.ts';
 
@@ -91,4 +94,19 @@ it('ders durumu yüklüyken geçilen ders aramada gizlenir, tekrar alınabilir e
   await userEvent.type(screen.getByRole('searchbox'), 'cmpe');
   expect(screen.queryByRole('button', { name: /CMPE 351/ })).toBeNull();
   expect(screen.getByRole('button', { name: /CMPE 352/ })).toHaveTextContent('Tekrar alınabilir');
+});
+
+it('program oluşunca kişisel veri içermeyen sayaç olayı gönderir (aynı sepet için bir kez)', async () => {
+  mockFetch();
+  track.mockClear();
+  useStore.getState().replace({
+    termId: '2026-1',
+    cart: [{ courseCode: 'CMPE 351', required: true, allowCrossLab: false }],
+    prefs: useStore.getState().prefs,
+  });
+  const { rerender } = render(<App />);
+  expect(await screen.findByText('3 program bulundu')).toBeInTheDocument();
+  rerender(<App />);
+  expect(track).toHaveBeenCalledTimes(1);
+  expect(track).toHaveBeenCalledWith('program_olusturuldu', { dersSayisi: 1 });
 });

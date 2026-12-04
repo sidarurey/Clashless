@@ -65,7 +65,8 @@ Doğruluk, küçük sepetlerde kaba kuvvet referansıyla test edilir.
 Ders saatleri üniversitenin herkese açık ECTS kataloğundan alınır. Sitenin `robots.txt` kuralına uyulur:
 otomatik bot yoktur; veri, sayfayı tarayıcıda açan bir kişinin tıkladığı bir yer imi (bookmarklet) ile
 ders ders kaydedilir. Yer imi yanlış dönemde ya da tek section filtresiyle açılmış sayfayı reddeder.
-Kişisel veri toplanmaz. Ayrıntı: [docs/veri-guncelleme.md](docs/veri-guncelleme.md).
+Kişisel veri toplanmaz. Kullanım yalnızca çerezsiz Vercel Web Analytics ile sayılır (sayfa ziyareti ve
+"program oluşturuldu" olayı; ders kodu, not ya da kimlik bilgisi gönderilmez). Ayrıntı: [docs/veri-guncelleme.md](docs/veri-guncelleme.md).
 
 ## Yerelde çalıştırma
 

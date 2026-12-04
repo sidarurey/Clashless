@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { track } from '@vercel/analytics';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTerm } from './data/useTerm.ts';
 import { useTerms } from './data/useTerms.ts';
 import type { SolveRequest } from './solver/solve.ts';
@@ -75,6 +76,16 @@ export default function App() {
   );
   const solver = useSolver(req);
   useEffect(() => setIndex(0), [solver.result]);
+
+  // Çerezsiz kullanım sayacı: aynı sepet için bir kez; ders kodu ya da kişisel veri gönderilmez.
+  const tracked = useRef('');
+  useEffect(() => {
+    if (!solver.result?.schedules.length) return;
+    const key = store.cart.map((c) => c.courseCode).join('|');
+    if (tracked.current === key) return;
+    tracked.current = key;
+    track('program_olusturuldu', { dersSayisi: store.cart.length });
+  }, [solver.result, store.cart]);
 
   const shown = solver.result?.schedules[Math.min(index, (solver.result?.schedules.length ?? 1) - 1)];
   const inCart = useMemo(() => new Set(store.cart.map((c) => c.courseCode)), [store.cart]);
