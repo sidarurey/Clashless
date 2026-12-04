@@ -20,7 +20,7 @@ describe('exportPage', () => {
     const doc = new DOMParser().parseFromString('<p>x</p>', 'text/html');
     expect(exportPage(doc, 'https://www.bilgi.edu.tr/')).toEqual({
       ok: false,
-      error: 'Bu bir ECTS ders programı sayfası değil',
+      error: 'Bu bir ECTS ders programı ya da ders detay sayfası değil',
     });
   });
 });
@@ -50,5 +50,18 @@ describe('exportPage — veri kalitesi korumaları', () => {
     const doc = new DOMParser().parseFromString(base.replace(/CMPE 351\.(\d)/g, 'CMPE 351-$1'), 'text/html');
     const out = exportPage(doc, url);
     expect(out.ok).toBe(false);
+  });
+});
+
+describe('exportPage — ders detay sayfası', () => {
+  it('<KOD>.detail.json olarak akademik yılla verir', () => {
+    const out = exportPage(
+      load('ects-cmpe351-detail-2026-1.html'),
+      'https://ects.bilgi.edu.tr/Course/Detail?catalog_courseId=27656325',
+    );
+    if (!out.ok) throw new Error(out.error);
+    expect(out.filename).toBe('CMPE_351.detail.json');
+    const data = JSON.parse(out.json);
+    expect(data).toMatchObject({ code: 'CMPE 351', academicYear: 2026, detail: { workloadHours: 153 } });
   });
 });

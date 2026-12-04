@@ -23,6 +23,12 @@ adı "Clashless dışa aktar", URL'si bu metin olsun.
 
 Dönem kimliği: akademik yılın ilk yılı + dönem (`1` = Güz, `2` = Bahar). 2026-2027 Bahar → `2026-2`.
 
+### Ders detay sayfası (zorluk ve ön koşul için)
+
+Aynı dersin **Ders Bilgileri** (detay) sayfasını da aç (`/Course/Detail?...`, doğru akademik yıl seçili) ve
+yer imine tıkla → `CMPE_351.detail.json` iner. Bu dosya ders yükünü, değerlendirme dağılımını, ön koşulları ve
+haftalık konuları içerir. Bunu da aynı `data-raw/<dönem>/` klasörüne koy.
+
 ## 3. Birleştir
 
 ```bash
@@ -30,4 +36,5 @@ npm run merge -- --term 2026-2 --label "2026-2027 Bahar"
 ```
 
 Çıktı: `public/data/2026-2.json` ve `public/data/terms.json`. Hata olursa mesajda ders kodu yazar.
-Başka döneme ait bir dosya (`termId` ≠ `--term`) birleştirmeyi durdurur.
+Başka döneme ait bir dosya (`termId` ≠ `--term`) ya da başka akademik yıla ait detay dosyası birleştirmeyi
+durdurur. Detay dosyası olmayan dersler için uyarı verilir.

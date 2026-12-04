@@ -53,3 +53,34 @@ describe('mergeCourses — dönem kontrolü', () => {
     expect(mergeCourses([c], meta).term.courses[0]).not.toHaveProperty('termId');
   });
 });
+
+describe('mergeCourses — ders detayları', () => {
+  const detail = {
+    ects: 6,
+    year: 3,
+    theoryHours: 3,
+    practiceHours: 2,
+    workloadHours: 153,
+    assessment: [],
+    prereqCodes: ['CMPE 101'],
+    weeklyTopics: [],
+  };
+
+  it('detayı ders koduna göre ekler', () => {
+    const { term } = mergeCourses([course('CMPE 351')], meta, [
+      { code: 'CMPE 351', academicYear: 2026, detail },
+    ]);
+    expect(term.courses[0]!.detail).toEqual(detail);
+  });
+
+  it('detayı olmayan dersi uyarır, durmaz', () => {
+    const { warnings } = mergeCourses([course('CMPE 351')], meta, []);
+    expect(warnings).toContain('CMPE 351: detay sayfası yok (zorluk ve ön koşul bilgisi eksik kalacak).');
+  });
+
+  it('başka akademik yıla ait detayı reddeder', () => {
+    expect(() =>
+      mergeCourses([course('CMPE 351')], meta, [{ code: 'CMPE 351', academicYear: 2025, detail }]),
+    ).toThrow('CMPE 351: detay dosyası 2025 akademik yılına ait, beklenen 2026');
+  });
+});

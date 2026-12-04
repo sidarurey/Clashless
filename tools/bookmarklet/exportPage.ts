@@ -1,3 +1,4 @@
+import { parseEctsDetail } from '../../src/ingest/parseEctsDetail.ts';
 import { parseEctsSchedulePage } from '../../src/ingest/parseEctsSchedule.ts';
 
 export type ExportResult =
@@ -31,8 +32,22 @@ export function exportPage(doc: Document, url: string): ExportResult {
         warnings: page.warnings,
       };
     }
+    if (/\/Course\/Detail$/i.test(path)) {
+      const { code, detail } = parseEctsDetail(doc);
+      const yearText = Array.from(doc.querySelectorAll('h4, td'))
+        .map((e) => e.textContent ?? '')
+        .find((t) => /\d{4}-\d{4}/.test(t));
+      const academicYear = Number(/(\d{4})-\d{4}/.exec(yearText ?? '')?.[1]);
+      if (!academicYear) return { ok: false, error: 'Akademik yıl okunamadı; yıl seçiciden doğru yılı seç.' };
+      return {
+        ok: true,
+        filename: `${safe(code)}.detail.json`,
+        json: JSON.stringify({ code, academicYear, detail }, null, 2),
+        warnings: [],
+      };
+    }
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
-  return { ok: false, error: 'Bu bir ECTS ders programı sayfası değil' };
+  return { ok: false, error: 'Bu bir ECTS ders programı ya da ders detay sayfası değil' };
 }

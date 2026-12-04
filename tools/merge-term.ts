@@ -1,6 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { parseTerm, type Course, type Term } from '../src/data/schema.ts';
+import { parseTerm, type Course, type CourseDetail, type Term } from '../src/data/schema.ts';
 
 export interface TermMeta {
   id: string;
@@ -9,9 +9,16 @@ export interface TermMeta {
 }
 
 /** Ders JSON'larını tek dönem dosyasında birleştirir; geçersiz veride Error fırlatır. */
+export interface DetailFile {
+  code: string;
+  academicYear: number;
+  detail: CourseDetail;
+}
+
 export function mergeCourses(
   courses: (Course & { termId?: string })[],
   meta: TermMeta,
+  details?: DetailFile[],
 ): { term: Term; warnings: string[] } {
   const warnings: string[] = [];
   const byCode = new Map<string, Course>();
@@ -21,6 +28,20 @@ export function mergeCourses(
       throw new Error(`${c.code}: dosya ${termId} dönemine ait, beklenen ${meta.id}`);
     if (byCode.has(c.code)) warnings.push(`${c.code} iki kez geldi; sonuncusu kullanıldı.`);
     byCode.set(c.code, c);
+  }
+  if (details) {
+    const year = Number(meta.id.split('-')[0]);
+    const detailByCode = new Map<string, CourseDetail>();
+    for (const d of details) {
+      if (d.academicYear !== year)
+        throw new Error(`${d.code}: detay dosyası ${d.academicYear} akademik yılına ait, beklenen ${year}`);
+      detailByCode.set(d.code, d.detail);
+    }
+    for (const c of byCode.values()) {
+      const d = detailByCode.get(c.code);
+      if (d) c.detail = d;
+      else warnings.push(`${c.code}: detay sayfası yok (zorluk ve ön koşul bilgisi eksik kalacak).`);
+    }
   }
   const sorted = [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code, 'tr'));
   const term = parseTerm({ ...meta, courses: sorted });
@@ -42,8 +63,11 @@ function main() {
   const rawDir = resolve('data-raw', id);
   const files = readdirSync(rawDir).filter((f) => f.endsWith('.schedule.json'));
   const courses = files.map((f) => JSON.parse(readFileSync(join(rawDir, f), 'utf8')) as Course);
+  const details = readdirSync(rawDir)
+    .filter((f) => f.endsWith('.detail.json'))
+    .map((f) => JSON.parse(readFileSync(join(rawDir, f), 'utf8')) as DetailFile);
   const meta = { id, label, updatedAt: new Date().toISOString().slice(0, 10) };
-  const { term, warnings } = mergeCourses(courses, meta);
+  const { term, warnings } = mergeCourses(courses, meta, details);
   warnings.forEach((w) => console.warn('⚠', w));
 
   const outDir = resolve('public', 'data');

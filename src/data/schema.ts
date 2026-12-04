@@ -25,6 +25,27 @@ export interface Section {
   online: boolean;
 }
 
+export interface AssessmentItem {
+  type: string;
+  count: number;
+  percent: number;
+}
+
+export interface CourseDetail {
+  ects: number;
+  year: number;
+  theoryHours: number;
+  practiceHours: number;
+  /** ECTS "Ders Yükü" (saat) */
+  workloadHours: number;
+  assessment: AssessmentItem[];
+  /** "Özel Koşul" satırındaki ders kodları */
+  prereqCodes: string[];
+  weeklyTopics: { week: number; topic: string }[];
+  /** "Gereksinimler ve Politikalar" metni (devam şartı vb.) */
+  policyText?: string;
+}
+
 export interface Course {
   code: string;
   name: string;
@@ -33,6 +54,7 @@ export interface Course {
   restrictionText?: string;
   /** AKTS kredisi */
   ects?: number;
+  detail?: CourseDetail;
   sections: Section[];
 }
 
@@ -79,6 +101,21 @@ const courseSchema = z
     prereqText: z.string().optional(),
     restrictionText: z.string().optional(),
     ects: z.number().positive().optional(),
+    detail: z
+      .object({
+        ects: z.number().min(0),
+        year: z.number().int().min(0).max(6),
+        theoryHours: z.number().min(0),
+        practiceHours: z.number().min(0),
+        workloadHours: z.number().min(0),
+        assessment: z.array(
+          z.object({ type: z.string(), count: z.number().min(0), percent: z.number().min(0).max(100) }),
+        ),
+        prereqCodes: z.array(z.string()),
+        weeklyTopics: z.array(z.object({ week: z.number().int(), topic: z.string() })),
+        policyText: z.string().optional(),
+      })
+      .optional(),
     sections: z.array(sectionSchema),
   })
   .superRefine((course, ctx) => {
