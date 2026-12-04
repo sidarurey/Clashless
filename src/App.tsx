@@ -161,7 +161,7 @@ export default function App() {
     <div className="app">
       <header className="top">
         <h1 className="brand">Clashless</h1>
-        <p className="tagline">Bilgi'de çakışmasız ders programı</p>
+        <p className="tagline">Bilgi'nin dersleri, senin programın.</p>
         {terms.length > 0 && <TermSelect terms={terms} value={store.termId} onChange={store.setTerm} />}
       </header>
 

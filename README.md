@@ -1,5 +1,7 @@
 # Clashless
 
+_Bilgi'nin dersleri, senin programın._
+
 İstanbul Bilgi Üniversitesi öğrencileri için **çakışmasız ders programı planlayıcı**.
 
 > ⚠️ Resmi değildir. Ders saatlerini kayıttan önce SIS'ten doğrulayın.

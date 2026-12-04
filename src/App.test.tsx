@@ -191,3 +191,9 @@ it('M6b — kalınan ve açılan ders, dönem değişip geri gelince de zorunlu 
     expect(useStore.getState().cart.find((c) => c.courseCode === 'CMPE 351')?.required).toBe(true),
   );
 });
+
+it('motto: "Bilgi\'nin dersleri, senin programın."', () => {
+  mockFetch();
+  render(<App />);
+  expect(screen.getByText("Bilgi'nin dersleri, senin programın.")).toBeInTheDocument();
+});
