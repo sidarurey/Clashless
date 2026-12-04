@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CACHE_HEADER, offlineMessage } from './useTerm.ts';
 
 export interface TermMeta {
   id: string;
@@ -6,13 +7,26 @@ export interface TermMeta {
   updatedAt: string;
 }
 
-export function useTerms(): { terms: TermMeta[]; error?: string } {
-  const [state, setState] = useState<{ terms: TermMeta[]; error?: string }>({ terms: [] });
+export function useTerms(): { terms: TermMeta[]; error?: string; fromCache?: boolean } {
+  const [state, setState] = useState<{ terms: TermMeta[]; error?: string; fromCache?: boolean }>({
+    terms: [],
+  });
   useEffect(() => {
-    fetch('/data/terms.json')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`Dönem listesi yüklenemedi (${r.status}).`))))
-      .then((terms: TermMeta[]) => setState({ terms }))
-      .catch((e: Error) => setState({ terms: [], error: e.message }));
+    let cancelled = false;
+    (async () => {
+      try {
+        const r = await fetch('/data/terms.json', { cache: 'no-store' });
+        if (!r.ok) throw new Error(`Dönem listesi yüklenemedi (${r.status}).`);
+        const fromCache = r.headers?.get?.(CACHE_HEADER) === '1';
+        const terms = (await r.json()) as TermMeta[];
+        if (!cancelled) setState({ terms, ...(fromCache ? { fromCache } : {}) });
+      } catch (e) {
+        if (!cancelled) setState({ terms: [], error: offlineMessage(e) });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
   return state;
 }

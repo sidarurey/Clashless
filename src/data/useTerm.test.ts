@@ -12,7 +12,7 @@ describe('useTerm', () => {
     const { result } = renderHook(() => useTerm('2026-1'));
     expect(result.current.loading).toBe(true);
     await waitFor(() => expect(result.current.term).toEqual(term));
-    expect(fetchMock).toHaveBeenCalledWith('/data/2026-1.json');
+    expect(fetchMock).toHaveBeenCalledWith('/data/2026-1.json', { cache: 'no-store' });
   });
 
   it('bulunamazsa anlaşılır hata verir', async () => {
@@ -27,5 +27,31 @@ describe('useTerm', () => {
     const { result } = renderHook(() => useTerm(''));
     expect(result.current).toEqual({ loading: false });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('useTerm — önbellek ve çevrim dışı (faz 3 I5, M17)', () => {
+  it('service worker önbellekten verdiyse fromCache true', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        headers: new Headers({ 'x-clashless-cache': '1' }),
+        json: async () => term,
+      }),
+    );
+    const { result } = renderHook(() => useTerm('2026-1'));
+    await waitFor(() => expect(result.current.term).toEqual(term));
+    expect(result.current.fromCache).toBe(true);
+  });
+
+  it('internet yok ve dönem bu cihazda hiç açılmamışsa anlaşılır hata', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    const { result } = renderHook(() => useTerm('2026-1'));
+    await waitFor(() =>
+      expect(result.current.error).toBe(
+        'İnternet yok ve bu dönemin verisi bu cihazda daha önce açılmamış. Bağlanınca tekrar dene.',
+      ),
+    );
   });
 });

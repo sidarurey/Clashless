@@ -45,7 +45,7 @@ function readPendingLink(): PendingLink | null | 'invalid' {
 
 export default function App() {
   const store = useStore();
-  const { terms, error: termsError } = useTerms();
+  const { terms, error: termsError, fromCache: termsFromCache } = useTerms();
   const [initialLink] = useState(readPendingLink);
   const pending = useRef<PendingLink | null>(initialLink === 'invalid' ? null : initialLink);
   const [notice, setNotice] = useState<string | null>(
@@ -73,7 +73,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [terms]);
 
-  const { term, error: termError, loading } = useTerm(store.termId);
+  const { term, error: termError, loading, fromCache } = useTerm(store.termId);
 
   // Paylaşım linkini, linkin dönemi yüklendiğinde bir kez uygula (bilinmeyen dersleri ayıklayarak).
   useEffect(() => {
@@ -235,6 +235,13 @@ export default function App() {
 
         <main className="main">
           {(termsError || termError) && <p className="note note-conflict">{termsError ?? termError}</p>}
+          {(fromCache || termsFromCache) && term && (
+            <p className="note" role="status">
+              İnternet yok ya da çok yavaş: bu cihazda kaydedilen ders verisi gösteriliyor (güncelleme:{' '}
+              {formatDate(term.updatedAt)}). Bağlantı gelince sayfayı yenile; yeni dönem ya da değişiklik
+              olabilir.
+            </p>
+          )}
           {loading && <p className="muted">Ders saatleri yükleniyor…</p>}
           {solver.running && (
             <p className="muted" role="status">

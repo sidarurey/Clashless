@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { markCachedResponse } from './src/pwa/markCached.ts';
 
 export default defineConfig({
   plugins: [
@@ -27,7 +28,16 @@ export default defineConfig({
             // Ders verisi: önce ağ (güncel), ağ yoksa son kaydedilen.
             urlPattern: ({ url }) => url.pathname.startsWith('/data/'),
             handler: 'NetworkFirst',
-            options: { cacheName: 'clashless-data', networkTimeoutSeconds: 4 },
+            options: {
+              cacheName: 'clashless-data',
+              networkTimeoutSeconds: 4, // önbellekten gelince sitede açık uyarı var
+              plugins: [
+                {
+                  // Önbellekten verilen yanıtı işaretle: site "bu cihazda kaydedilen veri" uyarısı gösterir.
+                  cachedResponseWillBeUsed: markCachedResponse,
+                },
+              ],
+            },
           },
           {
             urlPattern: ({ url }) =>
