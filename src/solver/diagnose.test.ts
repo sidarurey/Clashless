@@ -51,6 +51,8 @@ describe('diagnose', () => {
       blockingPairs: [],
       dropSuggestions: [],
       unplaceable: [],
+      unplaceableReasons: {},
+      prefSuggestions: [],
     });
   });
 

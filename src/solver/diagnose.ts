@@ -1,6 +1,6 @@
 import type { Day } from '../data/schema.ts';
 import { overlapCount, overlapSlots } from './masks.ts';
-import { allowedOptions, solve, type SolveRequest } from './solve.ts';
+import { allowedOptions, solve, type CartItem, type Preferences, type SolveRequest } from './solve.ts';
 
 export interface Diagnosis {
   /** Her seçenek kombinasyonunda çakışan ders çiftleri (en az çakışan kombinasyonun saatleriyle). */
@@ -9,9 +9,47 @@ export interface Diagnosis {
   dropSuggestions: { courseCode: string; resultingCount: number; required: boolean }[];
   /** Tercihler/sabitlemeler yüzünden hiç seçeneği kalmayan dersler. */
   unplaceable: string[];
+  /** Yerleşemeyen her ders için engelleyen tercih(ler): "meşgul saatlerin" gibi. */
+  unplaceableReasons: Record<string, string[]>;
+  /** Bir tercihi gevşetince kaç program çıktığı (öğle arası, meşgul saat, boş gün, en erken saat). */
+  prefSuggestions: { label: string; change: Partial<Preferences>; resultingCount: number }[];
 }
 
 const SUGGESTION_LIMIT = 50;
+/** Her öneri araması için kısa süre: açıklama paneli hızlı gelsin (M4). */
+const SUGGESTION_BUDGET_MS = 300;
+
+const PREF_RELAXATIONS: {
+  active: (p: Preferences) => boolean;
+  change: Partial<Preferences>;
+  label: string;
+  reason: string;
+}[] = [
+  {
+    active: (p) => p.lunchBreak,
+    change: { lunchBreak: false },
+    label: 'Öğle arası tercihini kapat',
+    reason: 'öğle arası tercihin',
+  },
+  {
+    active: (p) => p.blocked.length > 0,
+    change: { blocked: [] },
+    label: 'Meşgul saatleri kaldır',
+    reason: 'meşgul saatlerin',
+  },
+  {
+    active: (p) => p.freeDays.length > 0,
+    change: { freeDays: [] },
+    label: 'Boş gün isteğini kaldır',
+    reason: 'boş gün isteğin',
+  },
+  {
+    active: (p) => p.earliestHour !== null,
+    change: { earliestHour: null },
+    label: 'En erken saat sınırını kaldır',
+    reason: 'en erken saat sınırın',
+  },
+];
 
 export function diagnose(req: SolveRequest): Diagnosis {
   const byCode = new Map(req.courses.map((c) => [c.code, c]));
@@ -21,6 +59,21 @@ export function diagnose(req: SolveRequest): Diagnosis {
   });
 
   const unplaceable = items.filter((x) => x.options.length === 0).map((x) => x.item.courseCode);
+  const unplaceableReasons: Record<string, string[]> = {};
+  for (const x of items.filter((y) => y.options.length === 0)) {
+    const course = byCode.get(x.item.courseCode)!;
+    const reasons: string[] = [];
+    for (const r of PREF_RELAXATIONS)
+      if (r.active(req.prefs) && allowedOptions(course, x.item, { ...req.prefs, ...r.change }).length)
+        reasons.push(r.reason);
+    const relaxItem = (patch: Partial<CartItem>) =>
+      allowedOptions(course, { ...x.item, ...patch }, req.prefs).length > 0;
+    if (x.item.pinnedSectionIds?.length && relaxItem({ pinnedSectionIds: [] }))
+      reasons.push("sabitlediğin section'lar");
+    if (x.item.excludedSectionIds?.length && relaxItem({ excludedSectionIds: [] }))
+      reasons.push("hariç tuttuğun section'lar");
+    unplaceableReasons[x.item.courseCode] = reasons.length ? reasons : ['tercihlerinin birlikte etkisi'];
+  }
 
   const blockingPairs: Diagnosis['blockingPairs'] = [];
   for (let i = 0; i < items.length; i++)
@@ -47,10 +100,25 @@ export function diagnose(req: SolveRequest): Diagnosis {
       const cart = req.cart
         .filter((c) => c.courseCode !== x.item.courseCode)
         .map((c) => ({ ...c, required: true }));
-      const r = solve({ ...req, cart, limit: SUGGESTION_LIMIT });
+      const r = solve({ ...req, cart, limit: SUGGESTION_LIMIT, timeBudgetMs: SUGGESTION_BUDGET_MS });
       return { courseCode: x.item.courseCode, resultingCount: r.schedules.length, required: x.item.required };
     })
     .sort((a, b) => b.resultingCount - a.resultingCount || a.courseCode.localeCompare(b.courseCode, 'tr'));
 
-  return { blockingPairs, dropSuggestions, unplaceable };
+  const prefSuggestions = items.length
+    ? PREF_RELAXATIONS.filter((r) => r.active(req.prefs))
+        .map((r) => {
+          const res = solve({
+            ...req,
+            prefs: { ...req.prefs, ...r.change },
+            limit: SUGGESTION_LIMIT,
+            timeBudgetMs: SUGGESTION_BUDGET_MS,
+          });
+          return { label: r.label, change: r.change, resultingCount: res.schedules.length };
+        })
+        .filter((x) => x.resultingCount > 0)
+        .sort((a, b) => b.resultingCount - a.resultingCount)
+    : [];
+
+  return { blockingPairs, dropSuggestions, unplaceable, unplaceableReasons, prefSuggestions };
 }

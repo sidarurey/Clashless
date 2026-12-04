@@ -1,27 +1,31 @@
 import type { Diagnosis } from '../solver/diagnose.ts';
+import type { Preferences } from '../solver/solve.ts';
 import { slotsSentence } from './format.ts';
 
 interface Props {
   diagnosis: Diagnosis;
   maxConflictHours: number;
   onAllowConflicts(hours: number): void;
+  onChangePrefs?(change: Partial<Preferences>): void;
 }
 
-export function DiagnosisPanel({ diagnosis, maxConflictHours, onAllowConflicts }: Props) {
+export function DiagnosisPanel({ diagnosis, maxConflictHours, onAllowConflicts, onChangePrefs }: Props) {
+  const prefOnly = diagnosis.blockingPairs.length === 0 && (diagnosis.prefSuggestions?.length ?? 0) > 0;
   const MAX = 6; // Tercihler panelindeki en büyük değer
   const next = maxConflictHours + 1;
   return (
     <section className="diagnosis" aria-live="polite">
       <h2>
-        {maxConflictHours === 0
-          ? 'Bu derslerle çakışmasız program yok'
-          : `${maxConflictHours} saate kadar çakışmayla da program yok`}
+        {prefOnly
+          ? 'Tercihlerinle program çıkmıyor'
+          : maxConflictHours === 0
+            ? 'Bu derslerle çakışmasız program yok'
+            : `${maxConflictHours} saate kadar çakışmayla da program yok`}
       </h2>
       <ul>
         {diagnosis.unplaceable.map((c) => (
           <li key={c}>
-            {c} tercihlerine uyan hiçbir section'a yerleşemiyor (boş gün, en erken saat ya da sabitleme
-            yüzünden).
+            {`${c} hiçbir section'a yerleşemiyor: engelleyen ${(diagnosis.unplaceableReasons?.[c] ?? ['tercihlerin']).join(', ')}.`}
           </li>
         ))}
         {diagnosis.blockingPairs.map((p) => (
@@ -36,14 +40,23 @@ export function DiagnosisPanel({ diagnosis, maxConflictHours, onAllowConflicts }
               .filter((s) => s.resultingCount > 0)
               .map((s) => (
                 <li key={s.courseCode}>
-                  {`${s.courseCode}${s.required ? ' (zorunlu)' : ''} bırakılırsa ${s.resultingCount} program var.`}
+                  {`${s.courseCode}${s.required ? ' (zorunlu)' : ''} bırakılırsa ${s.resultingCount >= 50 ? '50+' : s.resultingCount} program var.`}
                 </li>
               ))}
           </ul>
         </>
       )}
       <p className="muted">Alttan ders gibi durumlarda danışman onayıyla çakışmalı kayıt mümkün olabilir.</p>
-      {next <= MAX && (
+      {(diagnosis.prefSuggestions?.length ?? 0) > 0 && onChangePrefs && (
+        <div className="chips pref-sugg">
+          {diagnosis.prefSuggestions.map((p) => (
+            <button key={p.label} type="button" className="chip" onClick={() => onChangePrefs(p.change)}>
+              {`${p.label} (${p.resultingCount >= 50 ? '50+' : p.resultingCount} program)`}
+            </button>
+          ))}
+        </div>
+      )}
+      {!prefOnly && next <= MAX && (
         <button type="button" className="primary" onClick={() => onAllowConflicts(next)}>
           {next} saat çakışmaya izin ver
         </button>

@@ -268,6 +268,7 @@ export default function App() {
               diagnosis={solver.diagnosis}
               maxConflictHours={store.prefs.maxConflictHours}
               onAllowConflicts={(h) => store.setPrefs({ maxConflictHours: h })}
+              onChangePrefs={store.setPrefs}
             />
           )}
         </main>
