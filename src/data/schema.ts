@@ -1,0 +1,109 @@
+import { z } from 'zod';
+
+/** 0 = Pazartesi … 6 = Pazar */
+export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export const FIRST_HOUR = 9;
+export const LAST_HOUR = 22;
+
+export interface Session {
+  day: Day;
+  /** Blok başlangıç saatleri; 9 = 09:00–09:50 */
+  hours: number[];
+  room: string;
+  instructors: string[];
+}
+
+export interface Section {
+  /** "CMPE 351.02/0201" */
+  id: string;
+  /** "02/0201" */
+  code: string;
+  /** Lab/PS ise bağlı olduğu teori şubesi ("02"), teori ise null */
+  parent: string | null;
+  /** Boş dizi = saatsiz (online) şube */
+  sessions: Session[];
+  online: boolean;
+}
+
+export interface Course {
+  code: string;
+  name: string;
+  sourceUrl: string;
+  prereqText?: string;
+  restrictionText?: string;
+  sections: Section[];
+}
+
+export interface Term {
+  /** "2026-1" */
+  id: string;
+  /** "2026-2027 Güz" */
+  label: string;
+  /** ISO tarih, "2026-12-04" */
+  updatedAt: string;
+  courses: Course[];
+}
+
+const daySchema = z.union([
+  z.literal(0),
+  z.literal(1),
+  z.literal(2),
+  z.literal(3),
+  z.literal(4),
+  z.literal(5),
+  z.literal(6),
+]);
+
+const sessionSchema = z.object({
+  day: daySchema,
+  hours: z.array(z.number().int().min(FIRST_HOUR).max(LAST_HOUR)).min(1),
+  room: z.string(),
+  instructors: z.array(z.string()),
+});
+
+const sectionSchema = z.object({
+  id: z.string().min(1),
+  code: z.string().min(1),
+  parent: z.string().nullable(),
+  sessions: z.array(sessionSchema),
+  online: z.boolean(),
+});
+
+const courseSchema = z
+  .object({
+    code: z.string().min(1),
+    name: z.string(),
+    sourceUrl: z.string(),
+    prereqText: z.string().optional(),
+    restrictionText: z.string().optional(),
+    sections: z.array(sectionSchema),
+  })
+  .superRefine((course, ctx) => {
+    const codes = new Set(course.sections.map((s) => s.code));
+    for (const s of course.sections) {
+      if (s.parent !== null && !codes.has(s.parent)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `${course.code}: ${s.code} şubesinin teori şubesi ${s.parent} bulunamadı`,
+        });
+      }
+    }
+  });
+
+export const termSchema: z.ZodType<Term> = z.object({
+  id: z.string().min(1),
+  label: z.string(),
+  updatedAt: z.string(),
+  courses: z.array(courseSchema),
+});
+
+/** Geçersiz veride, ilk sorunu açıklayan bir Error fırlatır. */
+export function parseTerm(json: unknown): Term {
+  const result = termSchema.safeParse(json);
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    const where = issue && issue.path.length ? ` (${issue.path.join('.')})` : '';
+    throw new Error(`Geçersiz dönem verisi: ${issue?.message ?? 'bilinmeyen hata'}${where}`);
+  }
+  return result.data;
+}
