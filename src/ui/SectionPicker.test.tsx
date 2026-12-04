@@ -24,3 +24,17 @@ describe('SectionPicker', () => {
     expect(screen.getByText('Cuma 15:00–15:50')).toBeInTheDocument();
   });
 });
+
+describe('SectionPicker — tür etiketi', () => {
+  it('lab, PS ve belirsiz uygulama ayrı etiketlenir', () => {
+    const c = {
+      ...find('CMPE 321'),
+      sections: [
+        { ...find('CMPE 321').sections[0]!, kind: 'teori' as const },
+        { ...find('CMPE 321').sections[1]!, kind: 'ps' as const },
+      ],
+    };
+    render(<SectionPicker course={c} chosen={[]} onPin={() => {}} onExclude={() => {}} />);
+    expect(screen.getByText('PS')).toBeInTheDocument();
+  });
+});

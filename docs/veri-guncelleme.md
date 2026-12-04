@@ -36,6 +36,17 @@ haftalık konuları içerir. Bunu da aynı `data-raw/<dönem>/` klasörüne koy.
 sayfaysa yer imi bunu söyler; her sayfayı açıp tekrar tıkla. Genel Eğitim (GE) listeleri için bölüm yerine
 "Genel Eğitim Listeleri"ni seç. Listedeki derslerin program ve detay sayfaları da ayrıca dışa aktarılmalıdır.
 
+### Section türleri (lab / PS)
+
+ECTS sayfaları lab ile PS'i ayırmıyor; alt section'lar varsayılan olarak "uygulama" (lab/PS) sayılır. Bir derste hem
+lab hem PS zorunluysa, türleri `data-raw/<dönem>/section-kinds.json` dosyasında belirt:
+
+```json
+{ "PHYS 101.01/0101": "lab", "PHYS 101.01/0111": "ps" }
+```
+
+Çözücü o zaman her türden birer section seçer. Bilinmeyen section ya da geçersiz tür birleştirmede uyarı verir.
+
 ## 3. Birleştir
 
 ```bash

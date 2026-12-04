@@ -295,3 +295,31 @@ describe('mergeCourses — hoca geri bildirimi', () => {
     expect(term.difficultyInfo).toMatchObject({ method: expect.stringContaining('müfredat') });
   });
 });
+
+describe('mergeCourses — section türü düzeltme dosyası (faz 3 I6)', () => {
+  const c = () => ({
+    ...course('PHYS 101', [
+      lecture('PHYS 101', '01'),
+      { ...lecture('PHYS 101', '01/0101'), parent: '01' },
+      { ...lecture('PHYS 101', '01/0111'), parent: '01' },
+    ]),
+    termId: '2026-1',
+  });
+  it('dosyadaki türleri uygular', () => {
+    const { term } = mergeCourses([c()], meta, undefined, undefined, undefined, {
+      'PHYS 101.01/0101': 'lab',
+      'PHYS 101.01/0111': 'ps',
+    });
+    expect(term.courses[0]!.sections.map((s) => s.kind)).toEqual(['teori', 'lab', 'ps']);
+  });
+  it('bilinmeyen section ya da geçersiz türü uyarır', () => {
+    const { warnings } = mergeCourses([c()], meta, undefined, undefined, undefined, {
+      'PHYS 101.09/0901': 'lab',
+      'PHYS 101.01/0101': 'deney' as never,
+    });
+    expect(warnings).toContain('section-kinds: PHYS 101.09/0901 bu dönemde yok.');
+    expect(warnings).toContain(
+      'section-kinds: PHYS 101.01/0101 için geçersiz tür "deney" (lab, ps, uygulama, teori olmalı).',
+    );
+  });
+});

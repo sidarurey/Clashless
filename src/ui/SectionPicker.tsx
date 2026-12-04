@@ -1,4 +1,6 @@
-import type { Course } from '../data/schema.ts';
+import { sectionKind, type Course, type SectionKind } from '../data/schema.ts';
+
+const KIND_LABEL: Record<SectionKind, string> = { teori: 'teori', lab: 'lab', ps: 'PS', uygulama: 'lab/PS' };
 import type { CourseOption } from '../solver/options.ts';
 import { warningsForSection } from '../solver/warnings.ts';
 import { sessionLabel, slotsSentence } from './format.ts';
@@ -25,7 +27,7 @@ export function SectionPicker({ course, chosen, pinned = [], excluded = [], onPi
             <div className="section-head">
               <span className="section-code">
                 {s.code}
-                {s.parent && <span className="section-kind"> lab/PS</span>}
+                {s.parent && <span className="section-kind"> {KIND_LABEL[sectionKind(s)]}</span>}
               </span>
               <span className="section-actions">
                 <button type="button" aria-pressed={isPinned} onClick={() => onPin(s.id)}>

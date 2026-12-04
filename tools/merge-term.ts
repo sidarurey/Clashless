@@ -2,7 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 
 import { join, resolve } from 'node:path';
 import type { ElectiveListPage } from '../src/ingest/parseEctsElectiveList.ts';
 import { parsePrereq } from '../src/student/prereq.ts';
-import { sectionKind } from '../src/data/schema.ts';
+import { sectionKind, type SectionKind } from '../src/data/schema.ts';
 import { parseTerm, type Course, type CourseDetail, type Term } from '../src/data/schema.ts';
 import {
   combineDifficulty,
@@ -32,6 +32,8 @@ export function mergeCourses(
   details?: DetailFile[],
   ratings?: CourseRating[],
   electivePages?: ElectiveListPage[],
+  /** data-raw/<dönem>/section-kinds.json: { "PHYS 101.01/0101": "lab" } — ECTS lab/PS ayırmadığı için elle */
+  sectionKinds?: Record<string, string>,
 ): { term: Term; warnings: string[] } {
   const warnings: string[] = [];
   const byCode = new Map<string, Course>();
@@ -47,6 +49,17 @@ export function mergeCourses(
   for (const c of byCode.values()) {
     // Section türü (hoca önerisi): eski dosyalarda yoksa yaz.
     c.sections = c.sections.map((sec) => ({ ...sec, kind: sectionKind(sec) }));
+  }
+  if (sectionKinds) {
+    const byId = new Map([...byCode.values()].flatMap((c) => c.sections.map((s) => [s.id, s] as const)));
+    const valid = ['lab', 'ps', 'uygulama', 'teori'];
+    for (const [id, kind] of Object.entries(sectionKinds)) {
+      const sec = byId.get(id);
+      if (!sec) warnings.push(`section-kinds: ${id} bu dönemde yok.`);
+      else if (!valid.includes(kind))
+        warnings.push(`section-kinds: ${id} için geçersiz tür "${kind}" (lab, ps, uygulama, teori olmalı).`);
+      else sec.kind = kind as SectionKind;
+    }
   }
   if (details) {
     const year = Number(meta.id.split('-')[0]);
@@ -182,7 +195,11 @@ function main() {
   const electivePages = readdirSync(rawDir)
     .filter((f) => f.endsWith('.elective.json'))
     .map((f) => JSON.parse(readFileSync(join(rawDir, f), 'utf8')) as ElectiveListPage);
-  const { term, warnings } = mergeCourses(courses, meta, details, ratings, electivePages);
+  const kindsPath = join(rawDir, 'section-kinds.json');
+  const sectionKinds = existsSync(kindsPath)
+    ? (JSON.parse(readFileSync(kindsPath, 'utf8')) as Record<string, string>)
+    : undefined;
+  const { term, warnings } = mergeCourses(courses, meta, details, ratings, electivePages, sectionKinds);
   warnings.forEach((w) => console.warn('⚠', w));
 
   const outDir = resolve('public', 'data');
