@@ -1,0 +1,134 @@
+import type { Course, Day } from '../data/schema.ts';
+import type { CourseOption } from '../solver/options.ts';
+import type { ConflictSlot } from '../solver/solve.ts';
+import { colorIndex, DAY_NAMES, hourLabel } from '../ui/format.ts';
+
+export interface LayoutBlock {
+  col: number;
+  row: number;
+  rows: number;
+  label: string;
+  sub: string;
+  color: number;
+  conflict: boolean;
+}
+
+export interface GridLayout {
+  days: Day[];
+  hours: number[];
+  blocks: LayoutBlock[];
+}
+
+/** Programın resim düzeni: gün sütunları, saat satırları ve ardışık saatleri birleştirilmiş bloklar. */
+export function gridLayout(
+  options: CourseOption[],
+  courses: Course[],
+  conflicts: ConflictSlot[],
+): GridLayout {
+  const byId = new Map(courses.flatMap((c) => c.sections.map((s) => [s.id, s] as const)));
+  const conflictSet = new Set(conflicts.map((c) => `${c.day}-${c.hour}`));
+  const raw: { day: Day; from: number; to: number; label: string; sub: string; color: number }[] = [];
+  for (const o of options)
+    for (const id of o.sectionIds) {
+      const s = byId.get(id);
+      if (!s) continue;
+      for (const sess of s.sessions) {
+        const hs = [...sess.hours].sort((a, b) => a - b);
+        let start = hs[0]!;
+        for (let i = 1; i <= hs.length; i++) {
+          if (i === hs.length || hs[i] !== hs[i - 1]! + 1) {
+            raw.push({
+              day: sess.day,
+              from: start,
+              to: hs[i - 1]!,
+              label: id,
+              sub: sess.room,
+              color: colorIndex(o.courseCode),
+            });
+            start = hs[i]!;
+          }
+        }
+      }
+    }
+  const weekend = raw.some((r) => r.day >= 5);
+  const days = (weekend ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4]) as Day[];
+  const last = Math.max(17, ...raw.map((r) => r.to));
+  const hours = Array.from({ length: last - 9 + 1 }, (_, i) => 9 + i);
+  const blocks = raw.map((r) => {
+    let conflict = false;
+    for (let h = r.from; h <= r.to; h++) if (conflictSet.has(`${r.day}-${h}`)) conflict = true;
+    return {
+      col: days.indexOf(r.day),
+      row: r.from - 9,
+      rows: r.to - r.from + 1,
+      label: r.label,
+      sub: r.sub,
+      color: r.color,
+      conflict,
+    };
+  });
+  return { days, hours, blocks };
+}
+
+const FILL = ['#dbe7ff', '#dff3e4', '#fde8d4', '#efe3fb', '#d9f3f4', '#fbe1ea', '#f1f0d2', '#e3e8ee'];
+const INK = ['#1f3d99', '#1f6b3a', '#8a4410', '#5b2a8c', '#145e63', '#8c1f45', '#5e5a12', '#2e3a48'];
+
+/** Düzeni bir tuvale çizer ve PNG Blob'u döndürür (tarayıcıda). */
+export async function renderPng(layout: GridLayout, title: string): Promise<Blob> {
+  const colW = 180;
+  const rowH = 44;
+  const left = 64;
+  const top = 76;
+  const W = left + colW * layout.days.length + 16;
+  const H = top + rowH * layout.hours.length + 40;
+  const scale = 2;
+  const canvas = document.createElement('canvas');
+  canvas.width = W * scale;
+  canvas.height = H * scale;
+  const g = canvas.getContext('2d');
+  if (!g) throw new Error('Tarayıcı resim oluşturmayı desteklemiyor.');
+  g.scale(scale, scale);
+  g.fillStyle = '#f4f6f5';
+  g.fillRect(0, 0, W, H);
+  g.fillStyle = '#1b2430';
+  g.font = '800 22px "Schibsted Grotesk", system-ui, sans-serif';
+  g.fillText('Clashless', 16, 32);
+  g.font = '500 14px system-ui, sans-serif';
+  g.fillStyle = '#5b6573';
+  g.fillText(title, 16, 54);
+  g.font = '600 12px system-ui, sans-serif';
+  layout.days.forEach((d, i) => g.fillText(DAY_NAMES[d], left + i * colW + 8, top - 8));
+  layout.hours.forEach((h, r) => {
+    g.fillStyle = '#5b6573';
+    g.fillText(hourLabel(h), 12, top + r * rowH + 16);
+    g.strokeStyle = '#d9dfe2';
+    g.beginPath();
+    g.moveTo(left, top + r * rowH);
+    g.lineTo(W - 16, top + r * rowH);
+    g.stroke();
+  });
+  for (const b of layout.blocks) {
+    const x = left + b.col * colW + 3;
+    const y = top + b.row * rowH + 3;
+    const h = b.rows * rowH - 6;
+    g.fillStyle = FILL[b.color]!;
+    g.fillRect(x, y, colW - 6, h);
+    if (b.conflict) {
+      g.strokeStyle = '#d6334b';
+      g.lineWidth = 2;
+      g.strokeRect(x, y, colW - 6, h);
+      g.lineWidth = 1;
+    }
+    g.fillStyle = INK[b.color]!;
+    g.font = '700 12px system-ui, sans-serif';
+    g.fillText(b.label, x + 6, y + 16, colW - 18);
+    g.font = '400 11px system-ui, sans-serif';
+    g.fillText(b.sub, x + 6, y + 31, colW - 18);
+  }
+  g.fillStyle = '#5b6573';
+  g.font = '400 11px system-ui, sans-serif';
+  g.fillText("Resmi değildir. Saatleri SIS'ten doğrulayın.", 16, H - 14);
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Resim oluşturulamadı.'))), 'image/png'),
+  );
+}

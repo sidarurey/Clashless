@@ -1,6 +1,9 @@
 import type { Course } from '../data/schema.ts';
 import { termLoad } from '../difficulty/estimate.ts';
+import { useState } from 'react';
+import { advisorText } from '../export/advisor.ts';
 import { scheduleToIcs, type TermDates } from '../export/ics.ts';
+import { gridLayout, renderPng } from '../export/png.ts';
 import type { SolveResult } from '../solver/solve.ts';
 import { slotsSentence } from './format.ts';
 import { WeeklyGrid } from './WeeklyGrid.tsx';
@@ -14,10 +17,12 @@ interface Props {
   termDates?: TermDates;
   /** "Bu section dolarsa": section'ı hariç tutup yeniden ara. */
   onExclude?(courseCode: string, sectionId: string): void;
+  /** "2026-2027 Bahar" — danışman metni ve resim başlığı */
+  termLabel?: string;
 }
 
-function downloadIcs(text: string, filename: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
+function download(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
@@ -33,7 +38,9 @@ const nowStamp = () =>
     .replace(/[-:]/g, '')
     .replace(/\.\d{3}/, '');
 
-export function Results({ result, courses, index, onIndex, termDates, onExclude }: Props) {
+export function Results({ result, courses, index, onIndex, termDates, onExclude, termLabel = '' }: Props) {
+  const [copied, setCopied] = useState(false);
+  const [pngError, setPngError] = useState<string | null>(null);
   const n = result.schedules.length;
   const i = Math.min(index, n - 1);
   const current = result.schedules[i]!;
@@ -87,13 +94,49 @@ export function Results({ result, courses, index, onIndex, termDates, onExclude 
       {crossLab && <p className="note">Başka section'ın labı seçildi; hoca onayı gerekir.</p>}
       <WeeklyGrid options={current.options} courses={courses} conflictSlots={current.conflictSlots} />
       <div className="after-grid">
+        <button
+          type="button"
+          className="secondary"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(advisorText(current, courses, termLabel));
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            } catch {
+              window.prompt('Bu metni kopyala:', advisorText(current, courses, termLabel));
+            }
+          }}
+        >
+          {copied ? 'Kopyalandı' : 'Danışman için metni kopyala'}
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          onClick={async () => {
+            try {
+              setPngError(null);
+              const blob = await renderPng(
+                gridLayout(current.options, courses, current.conflictSlots),
+                termLabel || 'Ders programı',
+              );
+              download(blob, 'clashless-program.png');
+            } catch (e) {
+              setPngError(e instanceof Error ? e.message : 'Resim oluşturulamadı.');
+            }
+          }}
+        >
+          Resim olarak indir (PNG)
+        </button>
+        {pngError && <p className="warn">{pngError}</p>}
         {termDates && (
           <button
             type="button"
             className="secondary"
             onClick={() =>
-              downloadIcs(
-                scheduleToIcs(current.options, courses, termDates, nowStamp()),
+              download(
+                new Blob([scheduleToIcs(current.options, courses, termDates, nowStamp())], {
+                  type: 'text/calendar;charset=utf-8',
+                }),
                 'clashless-program.ics',
               )
             }

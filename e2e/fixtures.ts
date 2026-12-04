@@ -12,6 +12,8 @@ export const TERM = {
   id: '2026-1',
   label: '2026-2027 Güz',
   updatedAt: '2026-12-04',
+  startDate: '2027-01-25',
+  endDate: '2027-04-22',
   courses: [
     {
       code: 'CMPE 351',

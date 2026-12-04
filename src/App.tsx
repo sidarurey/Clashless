@@ -234,6 +234,7 @@ export default function App() {
                 term?.startDate && term.endDate ? { start: term.startDate, end: term.endDate } : undefined
               }
               onExclude={store.excludeSection}
+              termLabel={term?.label}
             />
           )}
           {solver.result?.timedOut && solver.result.schedules.length === 0 && (
