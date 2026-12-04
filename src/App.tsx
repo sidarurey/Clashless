@@ -7,7 +7,7 @@ import { useSolver } from './solver/useSolver.ts';
 import { useStore } from './state/store.ts';
 import { decodeState, encodeState } from './state/urlState.ts';
 import { parseCurriculum } from './student/parseCurriculum.ts';
-import { buildStatus, prereqWarning } from './student/status.ts';
+import { buildStatus, prereqWarningFor } from './student/status.ts';
 import { Cart } from './ui/Cart.tsx';
 import { DifficultyBadge } from './ui/DifficultyBadge.tsx';
 import { CourseSearch } from './ui/CourseSearch.tsx';
@@ -139,7 +139,7 @@ export default function App() {
       if (st === 'passed-retakeable') list.push('Tekrar alınabilir');
       if (st === 'failed') list.push('Alttan');
       if (status?.ineligible.has(c.code)) list.push('SIS: uygun değil');
-      if (status && prereqWarning(c.prereqText ?? c.detail?.prereqText, status)) list.push('Ön koşul eksik');
+      if (status && prereqWarningFor(c, status)) list.push('Ön koşul eksik');
       if (c.difficulty) list.push(`Zorluk ${c.difficulty.overall}`);
       if (list.length) badges.set(c.code, list);
     }
@@ -181,6 +181,10 @@ export default function App() {
               onLoad={store.setCurriculum}
               onClear={store.clearStatus}
               onAdd={store.addCourse}
+              warnFor={(code) => {
+                const c = courses.find((x) => x.code === code);
+                return status && c ? prereqWarningFor(c, status) : null;
+              }}
             />
           )}
           <CourseSearch
@@ -199,9 +203,17 @@ export default function App() {
             onCrossLab={store.setAllowCrossLab}
             onPin={store.pinSection}
             onExclude={store.excludeSection}
-            extra={(code) => (
-              <DifficultyBadge difficulty={courses.find((c) => c.code === code)?.difficulty} />
-            )}
+            extra={(code) => {
+              const c = courses.find((x) => x.code === code);
+              const warn = status && c ? prereqWarningFor(c, status) : null;
+              return (
+                <>
+                  {warn && <p className="warn">{warn}</p>}
+                  {status?.ineligible.has(code) && <p className="warn">SIS bu dersi şu an uygun görmüyor.</p>}
+                  <DifficultyBadge difficulty={c?.difficulty} />
+                </>
+              );
+            }}
           />
           <PreferencesPanel prefs={store.prefs} onChange={store.setPrefs} />
           <Plans

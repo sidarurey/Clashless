@@ -197,3 +197,22 @@ it('motto: "Bilgi\'nin dersleri, senin programın."', () => {
   render(<App />);
   expect(screen.getByText("Bilgi'nin dersleri, senin programın.")).toBeInTheDocument();
 });
+
+it('faz 3 I2 — sepette ön koşul uyarısı eksik parçayı adıyla söyler (veride hazır ifadeyle)', async () => {
+  const t = {
+    ...term,
+    courses: [{ ...CMPE351, name: 'Veritabanı', prereq: { type: 'course' as const, code: 'CMPE 101' } }],
+  };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => ({ ok: true, json: async () => (url.endsWith('terms.json') ? terms : t) })),
+  );
+  useStore.getState().setCurriculum('1. YIL / GÜZ\nMATH 101\t6\t2025/Güz\tMATH 101\tB\t\t\n', false);
+  useStore.getState().replace({
+    termId: '2026-1',
+    cart: [{ courseCode: 'CMPE 351', required: true, allowCrossLab: false }],
+    prefs: useStore.getState().prefs,
+  });
+  render(<App />);
+  expect(await screen.findByText('Ön koşul CMPE 101 ders durumunda görünmüyor')).toBeInTheDocument();
+});

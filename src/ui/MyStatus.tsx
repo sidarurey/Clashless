@@ -13,9 +13,11 @@ interface Props {
   onLoad(text: string, remember: boolean): void;
   onClear(): void;
   onAdd(code: string, required: boolean): void;
+  /** Ders için ön koşul uyarısı (yoksa null) */
+  warnFor?(code: string): string | null;
 }
 
-export function MyStatus({ term, text, remember, inCart, onLoad, onClear, onAdd }: Props) {
+export function MyStatus({ term, text, remember, inCart, onLoad, onClear, onAdd, warnFor }: Props) {
   const id = useId();
   const [draft, setDraft] = useState('');
   const [keep, setKeep] = useState(remember);
@@ -51,10 +53,11 @@ export function MyStatus({ term, text, remember, inCart, onLoad, onClear, onAdd 
       <button
         type="button"
         className="chip"
-        aria-label={`${code} ekle`}
+        aria-label={`${code} ekle${warnFor?.(code) ? ` (${warnFor(code)})` : ''}`}
+        title={warnFor?.(code) ?? undefined}
         onClick={() => onAdd(code, required)}
       >
-        + {code}
+        {warnFor?.(code) && <span aria-hidden="true">⚠ </span>}+ {code}
         {diffOf.get(code) !== undefined && <span className="chip-diff"> · {diffOf.get(code)}</span>}
       </button>
     );

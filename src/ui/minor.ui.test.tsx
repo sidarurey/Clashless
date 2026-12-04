@@ -140,3 +140,24 @@ describe('M9/M12 — Ders durumum paneli', () => {
     expect(screen.getByRole('checkbox', { name: 'Bu cihazda hatırla' })).not.toBeChecked();
   });
 });
+
+describe('faz 3 I2 — öneri düğmelerinde ön koşul uyarısı', () => {
+  it('ön koşulu eksik önerilen ders ⚠ ve açıklamayla işaretlenir', () => {
+    render(
+      <MyStatus
+        term={term}
+        text={text}
+        remember={false}
+        inCart={new Set()}
+        onLoad={() => {}}
+        onClear={() => {}}
+        onAdd={() => {}}
+        warnFor={(c) => (c === 'CMPE 305' ? 'Ön koşul CMPE 101 ders durumunda görünmüyor' : null)}
+      />,
+    );
+    const btn = screen.getByRole('button', {
+      name: 'CMPE 305 ekle (Ön koşul CMPE 101 ders durumunda görünmüyor)',
+    });
+    expect(btn).toHaveTextContent('⚠');
+  });
+});
