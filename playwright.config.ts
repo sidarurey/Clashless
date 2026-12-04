@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Service worker'ın ağ isteklerinin de context.route ile yakalanabilmesi için (çevrim dışı testi).
+process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
+
 export default defineConfig({
   testDir: 'e2e',
   timeout: 30_000,

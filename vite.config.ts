@@ -1,8 +1,44 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    // Kayıt günü okul ağı yavaşlayabilir: site ve son görülen ders verisi internetsiz de açılır.
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['icon.svg', 'zorluk.html', 'yer-imi.html'],
+      manifest: {
+        name: 'Clashless — çakışmasız ders programı',
+        short_name: 'Clashless',
+        lang: 'tr',
+        start_url: '/',
+        display: 'standalone',
+        background_color: '#f4f6f5',
+        theme_color: '#1b2430',
+        icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg}'],
+        navigateFallbackDenylist: [/^\/(zorluk|yer-imi)\.html$/],
+        runtimeCaching: [
+          {
+            // Ders verisi: önce ağ (güncel), ağ yoksa son kaydedilen.
+            urlPattern: ({ url }) => url.pathname.startsWith('/data/'),
+            handler: 'NetworkFirst',
+            options: { cacheName: 'clashless-data', networkTimeoutSeconds: 4 },
+          },
+          {
+            urlPattern: ({ url }) =>
+              url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'clashless-fonts' },
+          },
+        ],
+      },
+    }),
+  ],
   test: {
     environment: 'jsdom',
     globals: true,

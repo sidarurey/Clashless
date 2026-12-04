@@ -29,6 +29,12 @@ tercihlerine göre sıralar.
 - **Takvime aktar (.ics):** seçtiğin program, dönem boyunca haftalık tekrarlayan etkinlikler olarak telefon/Google
   Takvim'e aktarılır (İstanbul saati).
 - **"Bu section dolarsa" B planı:** kayıt günü bir section dolunca tek tıkla onu çıkar, alternatif programlar anında gelir.
+- **Meşgul saatler, öğle arası, kampüse daha az gün:** "Salı 13–15 işteyim" gibi saatlere ders konmaz; her gün
+  12:00–13:50 arasında bir saat boş kalabilir; az günlü programlar öne çıkar.
+- **Danışman için metin ve PNG:** programı danışmana gönderilecek düz metin olarak kopyala ya da resim olarak indir.
+- **İnternetsiz çalışma:** site bir kez açıldıktan sonra kayıt günü ağ yavaşlasa ya da kesilse de son görülen ders
+  verisiyle çalışır (PWA); telefona uygulama gibi eklenebilir.
+- **Section türü:** teori, lab ve PS ayrı tutulur; bir ders hem lab hem PS istiyorsa ikisi de programa girer.
 - **Paylaşım linki:** sepet ve tercihler URL'de; öğrenci notları asla linke girmez.
 
 - **Ders zorluk puanları:** ara sınav, final ve proje/ödev için ayrı 1–10 puan ve gerekçe; genel puan not
@@ -91,8 +97,8 @@ npm run dev
 
 ## Teknoloji
 
-Vite · React 18 · TypeScript (strict) · Tailwind CSS · zod · zustand · Web Worker · Vitest + Testing Library ·
-GitHub Actions
+Vite · React 18 · TypeScript (strict) · Tailwind CSS · zod · zustand · Web Worker · PWA (Workbox) ·
+Vitest + Testing Library · Playwright · GitHub Actions
 
 ## Proje belgeleri
 

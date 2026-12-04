@@ -17,7 +17,9 @@
 - ✅ Faz 1 bağımsız incelemesi yapıldı, 6 önemli bulgu düzeltildi (ayrıntı: spec §12).
 - ✅ Faz 2 bağımsız incelemesi: 8 önemli + 12 küçük bulgunun tamamı düzeltildi (paylaşım linki, worker hatası/iptali, bırakma önerileri, truncated, ön koşul ifadeleri, seçmeli liste korumaları, dönem tahmini, erişilebilirlik, gizlilik).
 - ✅ Task 12 (kısmen): uçtan uca testler, çerezsiz sayaç, CI e2e, gönüllü sayfası. GitHub reposu açıldı (şimdilik private). CI'da yakalanan temiz-klon derleme hatası düzeltildi.
-- ⏳ Sırada: 11 (gerçek veri — Bahar ECTS'de yayınlanınca), Vercel yayını (proje sahibinin hesabı), son tüm-proje incelemesi.
+- ✅ Öğretim üyesi geri bildirimi uygulandı (spec §14): section türü, ön koşullar veri hazırlanırken, zorluk kaynağı veride ve sitede (/zorluk.html), öğrenci puanlama ilkeleri.
+- ✅ Yeni özellikler: takvime aktar (.ics), "bu section dolarsa", meşgul saatler / öğle arası / az gün, danışman metni, PNG, internetsiz çalışma (PWA).
+- ⏳ Sırada: faz 3 bağımsız incelemesi, 11 (gerçek veri — Bahar ECTS'de yayınlanınca), Vercel yayını, son tüm-proje incelemesi.
 - Terim: arayüzde "şube" yerine "section".
 
 ## Global Constraints
