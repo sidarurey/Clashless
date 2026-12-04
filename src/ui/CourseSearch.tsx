@@ -18,11 +18,15 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden }: Props) 
   const id = useId();
   const index = useMemo(() => courses.map((c) => ({ c, key: searchKey(`${c.code} ${c.name}`) })), [courses]);
   const key = searchKey(q);
-  const results = key
-    ? index
-        .filter(({ c, key: k }) => k.includes(key) && !inCart.has(c.code) && !hidden?.has(c.code))
-        .slice(0, MAX_RESULTS)
+  const [easyFirst, setEasyFirst] = useState(false);
+  const matched = key
+    ? index.filter(({ c, key: k }) => k.includes(key) && !inCart.has(c.code) && !hidden?.has(c.code))
     : [];
+  const results = (
+    easyFirst
+      ? [...matched].sort((a, b) => (a.c.difficulty?.overall ?? 99) - (b.c.difficulty?.overall ?? 99))
+      : matched
+  ).slice(0, MAX_RESULTS);
 
   return (
     <div className="search">
@@ -35,6 +39,10 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden }: Props) 
         placeholder="Kod ya da ad: cmpe351, veritabanı…"
         autoComplete="off"
       />
+      <label className="check small">
+        <input type="checkbox" checked={easyFirst} onChange={(e) => setEasyFirst(e.target.checked)} />
+        Kolaydan zora sırala
+      </label>
       <p className="sr-only" aria-live="polite">
         {key ? `${results.length} ders bulundu` : ''}
       </p>

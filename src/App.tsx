@@ -268,7 +268,19 @@ export default function App() {
           )}
           {!loading && term && store.cart.length === 0 && (
             <div className="empty-main">
-              <p>Almak istediğin dersleri soldan ekle. Çakışmasız tüm programlar burada sıralanır.</p>
+              <ol className="steps">
+                <li>
+                  <b>Ders durumunu yapıştır</b> (isteğe bağlı): SIS → Mevcut Müfredat. Geçtiklerin gizlenir,
+                  alttan derslerin eklenir.
+                </li>
+                <li>
+                  <b>Önerilenleri ekle</b> ya da ders ara: kolay seçmeliler üstte.
+                </li>
+                <li>
+                  <b>Tercihlerini seç</b>: boş gün, meşgul saatler, öğle arası. En iyi programlar burada
+                  sıralanır.
+                </li>
+              </ol>
               <WeeklyGrid options={[]} courses={[]} />
             </div>
           )}

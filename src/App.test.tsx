@@ -249,3 +249,11 @@ it('faz 3 M16 — açık sekmeye yapıştırılan paylaşım linki de uygulanır
   });
   await waitFor(() => expect(useStore.getState().cart.map((c) => c.courseCode)).toEqual(['CMPE 351']));
 });
+
+it('boş sepette 3 adımlık kısa yol tarifi', async () => {
+  mockFetch();
+  render(<App />);
+  expect(await screen.findByText(/Ders durumunu yapıştır/)).toBeInTheDocument();
+  expect(screen.getByText(/Önerilenleri ekle/)).toBeInTheDocument();
+  expect(screen.getByText(/Tercihlerini seç/)).toBeInTheDocument();
+});

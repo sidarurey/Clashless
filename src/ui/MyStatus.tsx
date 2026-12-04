@@ -25,6 +25,9 @@ export function MyStatus({ term, text, remember, inCart, onLoad, onClear, onAdd,
   const [open, setOpen] = useState(false);
 
   const status = useMemo(() => (text ? buildStatus(parseCurriculum(text)) : null), [text]);
+  /** Seçmeli seçenekleri kolaydan zora; puanı olmayanlar sonda (en iyi programa en kolay ulaşma). */
+  const byEase = (codes: string[]) =>
+    [...codes].sort((a, b) => (diffOf.get(a) ?? 99) - (diffOf.get(b) ?? 99) || a.localeCompare(b, 'tr'));
   const diffOf = useMemo(
     () => new Map(term.courses.filter((c) => c.difficulty).map((c) => [c.code, c.difficulty!.overall])),
     [term],
@@ -118,6 +121,15 @@ export function MyStatus({ term, text, remember, inCart, onLoad, onClear, onAdd,
               <AddButton key={code} code={code} required />
             ))}
           </div>
+          {sugg.curriculum.filter((c) => !inCart.has(c)).length > 1 && (
+            <button
+              type="button"
+              className="link"
+              onClick={() => sugg.curriculum.filter((c) => !inCart.has(c)).forEach((c) => onAdd(c, true))}
+            >
+              {`Hepsini ekle (${sugg.curriculum.filter((c) => !inCart.has(c)).length} ders)`}
+            </button>
+          )}
         </>
       )}
       {sugg.electiveSlots.length > 0 && (
@@ -133,9 +145,14 @@ export function MyStatus({ term, text, remember, inCart, onLoad, onClear, onAdd,
                   <p className="muted small">Bu dönem uygun ders açılmamış.</p>
                 ) : (
                   <div className="chips">
-                    {e.options.slice(0, 12).map((code) => (
-                      <AddButton key={code} code={code} required={false} />
-                    ))}
+                    {byEase(e.options)
+                      .slice(0, 12)
+                      .map((code, i) => (
+                        <span key={code} className="ease-wrap">
+                          <AddButton code={code} required={false} />
+                          {i === 0 && diffOf.has(code) && <span className="badge">en kolay</span>}
+                        </span>
+                      ))}
                     {e.options.length > 12 && (
                       <span className="muted small">+{e.options.length - 12} ders daha (aramada)</span>
                     )}

@@ -178,7 +178,7 @@ select {
   font-size: 0.85rem;
   margin-bottom: 0.25rem;
 }
-.search input {
+.search input[type='search'] {
   width: 100%;
   box-sizing: border-box;
   padding: 0.6rem 0.75rem;
@@ -218,6 +218,15 @@ select {
   border-radius: 4px;
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent);
+}
+
+/* Arama içindeki onay kutusu: etiket ile kutu aynı satırda */
+.search .check {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-weight: 400;
+  margin: 0.35rem 0 0;
 }
 
 /* Sepet */
@@ -403,6 +412,30 @@ select {
   background: var(--accent);
   color: #fff;
   border: 0;
+}
+
+/* Kısa yol tarifi ve kolay seçmeli */
+.steps {
+  margin: 0 0 1rem;
+  padding-left: 1.4rem;
+  color: var(--ink-soft);
+  max-width: 62ch;
+  list-style: decimal;
+}
+.steps li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+.steps li + li {
+  margin-top: 0.3rem;
+}
+.steps b {
+  color: var(--ink);
+}
+.ease-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
 }
 
 /* Planlarım */
