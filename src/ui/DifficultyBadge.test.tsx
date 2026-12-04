@@ -26,7 +26,9 @@ describe('DifficultyBadge', () => {
     await userEvent.click(screen.getByRole('button'));
     expect(screen.getByText('Dönem boyu proje.')).toBeInTheDocument();
     expect(screen.getByText('Proje ağırlıklı')).toBeInTheDocument();
-    expect(screen.getByText('Müfredata dayalı tahmindir, öğrenci görüşü değildir.')).toBeInTheDocument();
+    expect(screen.getByText(/Clashless, dersin ECTS müfredatından tahmin etti/)).toBeInTheDocument();
+    expect(screen.getByText(/hocayı ya da section'ı değerlendirmez/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Nasıl hesaplanıyor?' })).toHaveAttribute('href', '/zorluk.html');
   });
 
   it('veri yoksa söyler', () => {

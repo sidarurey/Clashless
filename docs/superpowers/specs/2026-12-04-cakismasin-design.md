@@ -186,3 +186,21 @@ Proje sahibi: Ocak sürümü yalnızca mühendislik için değil, **tüm fakült
 
 - **Bahar 2026-2027 ders programı ECTS'de henüz yayında değil** (örn. CMPE 302'de en yeni dönem 2025/2). Bahar verisi yayınlanınca toplanır. Yayın Ocak'a kalırsa 10 Ocak hedefi veri açısından sıkışır. Bu durumda Güz 2026 verisiyle canlı demo hazır tutulur, Bahar verisi yayınlandığı gün eklenir.
 - **Ön koşullar gruplu ifade olabiliyor** ve etiket "Özel Koşul" ya da "Ön Koşullar" olabiliyor. Çözüm: `src/student/prereq.ts` ifade ayrıştırıcısı ("ve", "veya"dan önce bağlar; parantez; İngilizce and/or).
+
+## 14. Öğretim üyesi geri bildirimi (5 Aralık 2026) ve uygulanması
+
+**Veri modeli önerileri (uygulandı):**
+- **Section türü:** `Section.kind` = `teori` | `lab` | `ps` | `uygulama`. ECTS lab ile PS'i ayırmıyor; ayrılamadığında `uygulama`. Çözücü bir teori section'ının alt section'larını türe göre gruplar ve her gruptan bir tane seçer (lab + PS birlikte gerekiyorsa ikisi de programa girer).
+- **Ön koşullar veri hazırlanırken çözümlenir:** `npm run merge` ifadeyi bir kez ayrıştırıp `Course.prereq` (ve/veya ağacı) olarak saklar. Ders kodu içermeyen metin birleştirme sırasında uyarı verir. Site önce hazır ağacı kullanır.
+- **Zorluk puanının kaynağı:** veride `difficulty.source = "mufredat-tahmini"` ve dönem düzeyinde `difficultyInfo` (yöntem, kim, tarih). Sitede her zorluk açıklamasında kaynak cümlesi ve `/zorluk.html` açıklama sayfası bulunur.
+
+**Hoca algısı riski:** Section'lar hoca adlarıyla göründüğü için "bu ders zor" yazısı "bu hocanın dersi zor" diye okunabilir. Bu yüzden:
+- Zorluk yalnızca **ders** düzeyinde gösterilir. Section satırlarında ve hoca adlarının yanında zorluk yoktur.
+- Her zorluk açıklamasında "Ders içeriğinin zorluğudur; hocayı ya da section'ı değerlendirmez" yazar.
+
+**v2 öğrenci puanlama — tasarım ilkeleri (yayından önce bölüm görüşü alınacak):**
+- Puanlar **dersi** değerlendirir, hiçbir hocayı ya da section'ı değil. Formda hoca alanı yok, hoca adı geçen yorum yayınlanmaz.
+- **Gizlilik eşiği:** sabit 5 puan yetmez. Eşik dersin kayıtlı öğrenci sayısına göre ölçeklenir (örn. en az 10 puan ve kayıtlıların en az %20'si). Puanlar dönem bitince toplu olarak açılır, tek tek zaman damgası gösterilmez. Küçük sınıflarda yalnızca birkaç dönemin birleşik ortalaması görünür.
+- **Kişi başı tek oy:** okul e-postasıyla tek kullanımlık kod ile giriş. E-posta açık saklanmaz, yalnızca gizli anahtarlı özeti (HMAC) tutulur, puanla doğrudan bağlanmaz.
+- **Yorumlar:** ilk sürümde serbest metin yok, yalnızca hazır etiketler ("proje ağırlıklı", "devam sıkı"). Serbest metin eklenirse yayın öncesi denetim zorunlu olur, hakaret/kişi adı içeren yorum yayınlanmaz. Kaldırma yetkisi ve süreci baştan yazılır (proje sahibi + bölümün belirlediği bir sorumlu).
+- **Önkoşul:** bölüm başkanlığının görüşü alınmadan yayına alınmaz.

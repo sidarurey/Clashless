@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clashless — zorluk puanları nasıl hesaplanıyor</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#1b2430;background:#f4f6f5}
+h1{line-height:1.15}code{background:#e3e8ee;padding:0 .25rem;border-radius:4px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d9dfe2;padding:.35rem .5rem;text-align:left;vertical-align:top}
+@media (prefers-color-scheme:dark){body{background:#12161c;color:#e6eaf0}code{background:#29313c}td,th{border-color:#2c3542}}
+</style></head><body>
+<h1>Zorluk puanları nasıl hesaplanıyor?</h1>
+<p><b>Kısaca:</b> Clashless'taki zorluk puanları <b>dersin içeriğine</b> dair bir tahmindir. Bir hocayı, bir section'ı
+ya da bir öğretim elemanının ders anlatımını değerlendirmez. Öğrenci görüşü de değildir.</p>
+<h2>Kim, neye bakarak belirliyor?</h2>
+<p>Puanları Clashless projesi, üniversitenin herkese açık ECTS kataloğundaki ders bilgisine bakarak belirliyor:
+haftalık konular, değerlendirme dağılımı (ara sınav, final, proje yüzdeleri), ön koşullar ve okulun yayınladığı ders
+yükü (saat). Okuma yapay zekâ desteğiyle yapılıyor ve proje sahibi tarafından gözden geçiriliyor.</p>
+<h2>Hesap</h2>
+<p>Her değerlendirme kalemine (ara sınav, final, proje…) 1–10 arası bir puan ve kısa bir gerekçe veriliyor.
+Genel puan:</p>
+<p><code>genel = 0,8 × (kalem puanlarının not yüzdesiyle ağırlıklı ortalaması) + 0,2 × ders yükü puanı</code></p>
+<table>
+<tr><th>Puan</th><th>Anlamı</th></tr>
+<tr><td>1–2</td><td>Çok kolay: büyük ölçüde katılım/devamla geçilen, ödevleri kısa dersler</td></tr>
+<tr><td>3–4</td><td>Kolay: giriş düzeyi, düzenli çalışana rahat</td></tr>
+<tr><td>5–6</td><td>Orta: bölüm dersi standardı, düzenli pratik gerekir</td></tr>
+<tr><td>7–8</td><td>Zor: soyut ya da birikimli konular, uzun proje</td></tr>
+<tr><td>9–10</td><td>Çok zor: bölümün en ağır dersleri</td></tr>
+</table>
+<h2>Sınırlar</h2>
+<p>Müfredat konuların zorluğunu gösterir; bir sınavın gerçekte ne kadar zor olacağını göstermez. Aynı dersin farklı
+section'ları aynı puanı alır. Puana itiraz ya da düzeltme önerin varsa proje sahibine yaz.</p>
+<p><a href="/">← Clashless'a dön</a></p>
+</body></html>

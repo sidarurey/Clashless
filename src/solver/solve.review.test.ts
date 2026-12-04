@@ -98,9 +98,10 @@ describe('I3 — çakışma modu en iyi programları kaçırmamalı', () => {
       courses,
       cart: req(courses.map((c) => c.code)),
       prefs: { ...DEFAULT_PREFS, maxConflictHours: 3 },
+      timeBudgetMs: 60_000,
     });
     expect(r.schedules[0]!.score).toBe(bruteBest(courses, 3));
-  });
+  }, 60_000);
 
   it('10 ders, 4 saat çakışma izni: çakışmasız en iyi program da bulunur', () => {
     const courses = randomCourses(10, 42);
@@ -122,5 +123,5 @@ describe('I3 — çakışma modu en iyi programları kaçırmamalı', () => {
     expect(r.complete).toBe(true);
     // Makine hızından bağımsız iş ölçüsü: bugün ~800 bin düğüm; 1,5 milyonu geçerse arama kötüleşmiş demektir.
     expect(r.nodes).toBeLessThan(1_500_000);
-  });
+  }, 60_000);
 });

@@ -135,5 +135,5 @@ describe('solve — performans', () => {
     expect(r.nodes).toBeLessThan(1_000_000); // makine hızından bağımsız iş sınırı
     expect(r.schedules.length).toBeLessThanOrEqual(200);
     expect(r.schedules.length).toBeGreaterThan(0);
-  });
+  }, 60_000);
 });

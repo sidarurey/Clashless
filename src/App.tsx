@@ -258,6 +258,9 @@ export default function App() {
         <p>
           <a href="/yer-imi.html">Bölümünün dersleri eksik mi? Ekle</a>
         </p>
+        <p>
+          <a href="/zorluk.html">Zorluk puanları nasıl hesaplanıyor?</a>
+        </p>
       </footer>
     </div>
   );

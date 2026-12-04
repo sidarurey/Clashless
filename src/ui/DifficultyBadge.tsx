@@ -45,7 +45,11 @@ export function DifficultyBadge({ difficulty }: { difficulty?: DifficultyEstimat
               ))}
             </p>
           )}
-          <p className="muted">Müfredata dayalı tahmindir, öğrenci görüşü değildir.</p>
+          <p className="muted small">
+            Kaynak: Clashless, dersin ECTS müfredatından tahmin etti (haftalık konular, not dağılımı, ön
+            koşullar, ders yükü; yapay zekâ desteğiyle). Ders içeriğinin zorluğudur; hocayı ya da section'ı
+            değerlendirmez, öğrenci görüşü değildir. <a href="/zorluk.html">Nasıl hesaplanıyor?</a>
+          </p>
         </div>
       )}
     </div>
