@@ -10,7 +10,11 @@ export function exportPage(doc: Document, url: string): ExportResult {
     const path = new URL(url).pathname;
     if (/\/Course\/Schedule$/i.test(path)) {
       const course = parseEctsSchedule(doc, url);
-      return { ok: true, filename: `${safe(course.code)}.schedule.json`, json: JSON.stringify(course, null, 2) };
+      return {
+        ok: true,
+        filename: `${safe(course.code)}.schedule.json`,
+        json: JSON.stringify(course, null, 2),
+      };
     }
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };

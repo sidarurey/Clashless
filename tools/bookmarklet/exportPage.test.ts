@@ -3,7 +3,10 @@ import { resolve } from 'node:path';
 import { exportPage } from './exportPage.ts';
 
 const load = (name: string) =>
-  new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), 'tests/fixtures', name), 'utf8'), 'text/html');
+  new DOMParser().parseFromString(
+    readFileSync(resolve(process.cwd(), 'tests/fixtures', name), 'utf8'),
+    'text/html',
+  );
 
 describe('exportPage', () => {
   it('ders programı sayfasını <KOD>.schedule.json olarak verir', () => {
