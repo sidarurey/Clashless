@@ -94,8 +94,7 @@ export default function App() {
       if (st === 'passed-retakeable') list.push('Tekrar alınabilir');
       if (st === 'failed') list.push('Alttan');
       if (status?.ineligible.has(c.code)) list.push('SIS: uygun değil');
-      if (status && c.detail && prereqWarning(c.detail.prereqCodes, c.prereqText, status))
-        list.push('Ön koşul eksik');
+      if (status && prereqWarning(c.prereqText ?? c.detail?.prereqText, status)) list.push('Ön koşul eksik');
       if (c.difficulty) list.push(`Zorluk ${c.difficulty.overall}`);
       if (list.length) badges.set(c.code, list);
     }

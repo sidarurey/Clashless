@@ -1,4 +1,5 @@
 import { COURSE_CODE_RE, type CurriculumRow } from './parseCurriculum.ts';
+import { parsePrereq, unmetParts } from './prereq.ts';
 
 export type CourseState = 'passed-locked' | 'passed-retakeable' | 'failed' | 'in-progress' | 'not-taken';
 
@@ -56,16 +57,10 @@ export function buildStatus(rows: CurriculumRow[]): StudentStatus {
 
 const SATISFIED: CourseState[] = ['passed-locked', 'passed-retakeable', 'in-progress'];
 
-/** Uyarı metni ya da null. "veya" içeren ön koşulda biri yeterli, yoksa hepsi gerekir. */
-export function prereqWarning(
-  prereqCodes: string[],
-  prereqText: string | undefined,
-  status: StudentStatus,
-): string | null {
-  if (prereqCodes.length === 0) return null;
-  const ok = (c: string) => SATISFIED.includes(status.states.get(c) ?? 'not-taken');
-  const anyOf = /\bveya\b|\bor\b/i.test(prereqText ?? '');
-  if (anyOf ? prereqCodes.some(ok) : prereqCodes.every(ok)) return null;
-  const missing = anyOf ? prereqCodes : prereqCodes.filter((c) => !ok(c));
-  return `Ön koşul ${missing.join(anyOf ? ' veya ' : ', ')} ders durumunda görünmüyor`;
+/** Ön koşul ifadesindeki eksik parçalar için uyarı metni ya da null. Uyarıdır, engel değil. */
+export function prereqWarning(prereqText: string | undefined, status: StudentStatus): string | null {
+  const unmet = unmetParts(parsePrereq(prereqText), (c) =>
+    SATISFIED.includes(status.states.get(c) ?? 'not-taken'),
+  );
+  return unmet.length ? `Ön koşul ${unmet.join(' ve ')} ders durumunda görünmüyor` : null;
 }

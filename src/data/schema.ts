@@ -39,8 +39,10 @@ export interface CourseDetail {
   /** ECTS "Ders Yükü" (saat) */
   workloadHours: number;
   assessment: AssessmentItem[];
-  /** "Özel Koşul" satırındaki ders kodları */
+  /** Ön koşul ifadesindeki ders kodları */
   prereqCodes: string[];
+  /** Ham ön koşul ifadesi: "( MATH 217 veya MATH 259 ) ve MATH 240" */
+  prereqText?: string;
   weeklyTopics: { week: number; topic: string }[];
   /** "Gereksinimler ve Politikalar" metni (devam şartı vb.) */
   policyText?: string;
@@ -124,6 +126,7 @@ const courseSchema = z
           z.object({ type: z.string(), count: z.number().min(0), percent: z.number().min(0).max(100) }),
         ),
         prereqCodes: z.array(z.string()),
+        prereqText: z.string().optional(),
         weeklyTopics: z.array(z.object({ week: z.number().int(), topic: z.string() })),
         policyText: z.string().optional(),
       })

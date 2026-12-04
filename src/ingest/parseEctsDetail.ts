@@ -1,7 +1,7 @@
 import type { AssessmentItem, CourseDetail } from '../data/schema.ts';
+import { parsePrereq, prereqCodes } from '../student/prereq.ts';
 
 const clean = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
-const COURSE_CODE = /[A-ZÇĞİÖŞÜ]{2,5}(?:\/[A-Z])? \d{3}[A-Z]?/g;
 
 function rowValue(doc: Document, label: string): Element | null {
   for (const l of Array.from(doc.querySelectorAll('td > label'))) {
@@ -65,9 +65,11 @@ export function parseEctsDetail(doc: Document): { code: string; detail: CourseDe
     ),
   );
   const prereqCell = rowValue(doc, 'Dersin Ön Koşulları');
-  const special = Array.from(prereqCell?.querySelectorAll('div') ?? [])
+  const prereqText = Array.from(prereqCell?.querySelectorAll('div') ?? [])
     .map((d) => clean(d.textContent))
-    .find((t) => t.startsWith('Özel Koşul'));
+    .map((t) => /^(?:Özel Koşul|Ön Koşullar?)\s*:\s*(.+)$/.exec(t)?.[1])
+    .filter(Boolean)
+    .join(' ve ');
 
   return {
     code,
@@ -78,7 +80,8 @@ export function parseEctsDetail(doc: Document): { code: string; detail: CourseDe
       practiceHours: Number.isFinite(practice) ? practice! : 0,
       workloadHours: workload ? Number(workload[1]) + Number(workload[2] ?? 0) / 60 : 0,
       assessment: assessment(doc),
-      prereqCodes: special ? (special.replace(/^Özel Koşul\s*:/, '').match(COURSE_CODE) ?? []) : [],
+      prereqCodes: prereqCodes(parsePrereq(prereqText)),
+      prereqText: prereqText || undefined,
       weeklyTopics: weeklyTopics(doc),
       policyText: clean(rowValue(doc, 'Gereksinimler ve Politikalar')?.textContent) || undefined,
     },

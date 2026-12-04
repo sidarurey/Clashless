@@ -137,7 +137,7 @@ Satır: müfredat kalemi (ders kodu ya da seçmeli liste adı), kredi, son kayı
 - **F** (ve FF/FX/NA gibi başarısız notlar) → kaldı. Bir sonraki dönem sepete **otomatik "zorunlu (alttan)"** olarak eklenir.
 - **IP** → bu dönem alınıyor. "Devam ediyor" olarak gösterilir, önerilmez.
 - **"Uygun değil"** → SIS'in kendi uygunluk işareti (anlamı tam doğrulanmadı, muhtemelen "bu kayıt döneminde alınamaz"). Ders gizlenmez, "SIS uygun değil diyor" uyarısı gösterilir.
-- **Ön koşul uyarısı:** Dersin ön koşulu (ECTS detay `prereqCodes`) öğrencinin geçtiği (F dışı harf notu) ya da IP derslerinde yoksa "Ön koşul CMPE 101 ders durumunda görünmüyor" uyarısı. Ön koşul metninde "veya" varsa biri yeterlidir. Uyarıdır, engel değildir.
+- **Ön koşul uyarısı:** Dersin ön koşul ifadesi (ECTS "Özel Koşul" ya da "Ön Koşullar" satırı) mantık ifadesi olarak değerlendirilir: "( MATH 217 veya MATH 259 veya MATH 292 ) ve MATH 240". Öğrencinin geçtiği (F dışı harf notu) ya da IP olan dersler karşılanmış sayılır. Yalnızca eksik parça uyarılır: "Ön koşul MATH 240 ders durumunda görünmüyor". Uyarıdır, engel değildir.
 - Hepsi öneri ve uyarıdır. Son karar SIS ve danışmandadır, sayfada da böyle yazar.
 
 **"Benim durumum" paneli:**
@@ -181,3 +181,8 @@ Proje sahibi: Ocak sürümü yalnızca mühendislik için değil, **tüm fakült
 - **Faz 1 incelemesi sonrası (bağımsız gözden geçirme):** çapraz lab kendi teorisiyle çakışıyorsa seçenek üretilmez. Çözücü dal-sınır yöntemine geçti (her adımda en kısıtlı ders, ileri kontrol, puan alt sınırıyla budama, süre bütçesi). Yer imi dönem kimliğini dosyaya yazar ve tek section filtresi açıksa, dönem okunamazsa ya da hiç section okunamazsa reddeder. Birleştirme başka döneme ait dosyayı reddeder. Gün sütunları tablo başlığındaki colspan'lerden hesaplanır.
 - **Açık doğrulamalar (Task 11'de gerçek sayfalarla):** (a) Lab ve PS'in aynı derste ayrı ayrı zorunlu olup olmadığı. Şu an bir teori section'ının tüm alt section'ları tek grup sayılıyor. (b) Online section'lı ve aynı saatte birden çok section'lı gerçek sayfa örnekleri.
 - **Önerilen eklenti — yapay zekâ asistanı (proje sahibinden; 4 Aralık 2026: ERTELENDİ, sonra konuşulacak — plana alınmadı):** Sitede öğrencinin sorularını cevaplayan bir asistan. Örnek sorular: "Cuma boş, kolay seçmeli öner", "CMPE 351'in ön koşulu ne?". Statik sitede API anahtarı tutulamayacağı için küçük bir sunucu fonksiyonu (Vercel), dönem verisi üzerinde araç çağrıları, kullanım/harcama sınırı ve kötüye kullanım koruması gerekir. Tasarımı ayrı yapılacak.
+
+## 13. Veri bulguları (4 Aralık 2026)
+
+- **Bahar 2026-2027 ders programı ECTS'de henüz yayında değil** (örn. CMPE 302'de en yeni dönem 2025/2). Bahar verisi yayınlanınca toplanır. Yayın Ocak'a kalırsa 10 Ocak hedefi veri açısından sıkışır. Bu durumda Güz 2026 verisiyle canlı demo hazır tutulur, Bahar verisi yayınlandığı gün eklenir.
+- **Ön koşullar gruplu ifade olabiliyor** ve etiket "Özel Koşul" ya da "Ön Koşullar" olabiliyor. Çözüm: `src/student/prereq.ts` ifade ayrıştırıcısı ("ve", "veya"dan önce bağlar; parantez; İngilizce and/or).

@@ -165,7 +165,8 @@ export function parseEctsSchedulePage(doc: Document, url: string): SchedulePage 
     code,
     name,
     sourceUrl: url,
-    prereqText: labelAfter(doc, 'Özel Koşul'),
+    prereqText:
+      labelAfter(doc, 'Özel Koşul') ?? labelAfter(doc, 'Ön Koşullar') ?? labelAfter(doc, 'Ön Koşul'),
     restrictionText: labelAfter(doc, 'Kısıt'),
     sections,
   };

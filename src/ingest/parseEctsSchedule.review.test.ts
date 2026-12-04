@@ -49,3 +49,17 @@ describe('parseEctsSchedulePage — gün sütunları başlıktan', () => {
     expect([day('01'), day('02'), day('03')]).toEqual([1, 1, 2]);
   });
 });
+
+describe('parseEctsSchedulePage — "Ön Koşullar" satırı', () => {
+  it('etiketsiz div metninden gruplu ön koşulu okur', () => {
+    const html = readFileSync(
+      resolve(process.cwd(), 'tests/fixtures/ects-cmpe351-2026-1.html'),
+      'utf8',
+    ).replace(
+      '<div> Özel Koşul : <label> CMPE 101 </label> </div>',
+      '<div> Ön Koşullar : <label> ( MATH 217 veya MATH 259 ) ve MATH 240 </label> </div>',
+    );
+    const r = parseEctsSchedulePage(new DOMParser().parseFromString(html, 'text/html'), 'https://x');
+    expect(r.course.prereqText).toBe('( MATH 217 veya MATH 259 ) ve MATH 240');
+  });
+});

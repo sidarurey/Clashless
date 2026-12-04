@@ -23,6 +23,7 @@ describe('parseEctsDetail — gerçek CMPE 351 detay sayfası', () => {
 
   it('ön koşul kodları "Özel Koşul" satırından', () => {
     expect(detail.prereqCodes).toEqual(['CMPE 101']);
+    expect(detail.prereqText).toBe('CMPE 101');
   });
 
   it('haftalık konular', () => {
@@ -46,6 +47,16 @@ describe('parseEctsDetail — eksik bölümler', () => {
     const { detail } = parseEctsDetail(load(html));
     expect(detail.assessment).toEqual([]);
     expect(detail.weeklyTopics).toEqual([]);
+  });
+
+  it('"Ön Koşullar" etiketli gruplu ifade (gerçek CMPE 302 biçimi)', () => {
+    const html = real.replace(
+      '<div> Özel Koşul : CMPE 101 </div>',
+      '<div> Ön Koşullar : ( MATH 217 veya MATH 259 veya MATH 292 ) ve MATH 240 </div>',
+    );
+    const { detail } = parseEctsDetail(load(html));
+    expect(detail.prereqText).toBe('( MATH 217 veya MATH 259 veya MATH 292 ) ve MATH 240');
+    expect(detail.prereqCodes).toEqual(['MATH 217', 'MATH 259', 'MATH 292', 'MATH 240']);
   });
 
   it('"veya" ile ayrılmış birden çok ön koşul kodu', () => {

@@ -46,22 +46,23 @@ describe('buildStatus', () => {
 
 describe('prereqWarning', () => {
   it('D ile geçilmiş ön koşul yeterli', () => {
-    expect(prereqWarning(['PHYS 101'], 'PHYS 101', status)).toBeNull();
+    expect(prereqWarning('PHYS 101', status)).toBeNull();
   });
   it('hiç alınmamış ön koşulu uyarır', () => {
-    expect(prereqWarning(['CMPE 999'], 'CMPE 999', status)).toBe(
-      'Ön koşul CMPE 999 ders durumunda görünmüyor',
-    );
+    expect(prereqWarning('CMPE 999', status)).toBe('Ön koşul CMPE 999 ders durumunda görünmüyor');
   });
   it('kalınan ön koşulu uyarır', () => {
-    expect(prereqWarning(['MATH 102'], 'MATH 102', status)).toBe(
-      'Ön koşul MATH 102 ders durumunda görünmüyor',
-    );
+    expect(prereqWarning('MATH 102', status)).toBe('Ön koşul MATH 102 ders durumunda görünmüyor');
   });
   it('"veya" ile birinden biri yeterli', () => {
-    expect(prereqWarning(['CMPE 999', 'MATH 101'], 'CMPE 999 veya MATH 101', status)).toBeNull();
+    expect(prereqWarning('CMPE 999 veya MATH 101', status)).toBeNull();
+  });
+  it('gruplu ifadede yalnızca eksik parçayı söyler', () => {
+    expect(prereqWarning('( CMPE 999 veya MATH 101 ) ve CMPE 998', status)).toBe(
+      'Ön koşul CMPE 998 ders durumunda görünmüyor',
+    );
   });
   it('ön koşulu olmayan ders', () => {
-    expect(prereqWarning([], undefined, status)).toBeNull();
+    expect(prereqWarning(undefined, status)).toBeNull();
   });
 });
