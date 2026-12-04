@@ -24,7 +24,12 @@ export interface StudentStatus {
   ineligible: Set<string>;
   rows: CurriculumRow[];
   currentYear: number;
+  /** Son notlu/IP dönemin sıra numarası: yıl × 2 + (Bahar ? 1 : 0). Hiç yoksa -1. */
+  lastOrdinal: number;
 }
+
+export const semesterOrdinal = (r: { year: number; semester: 'GÜZ' | 'BAHAR' }) =>
+  r.year * 2 + (r.semester === 'BAHAR' ? 1 : 0);
 
 const TERM_ORDER: Record<string, number> = { güz: 1, fall: 1, bahar: 2, spring: 2, yaz: 3, summer: 3 };
 function termRank(t: string | null): number {
@@ -46,14 +51,10 @@ export function buildStatus(rows: CurriculumRow[]): StudentStatus {
     rankOf.set(code, rank);
     states.set(code, gradeState(r.grade));
   }
-  const ipYears = rows.filter((r) => r.grade === 'IP').map((r) => r.year);
-  const gradedYears = rows.filter((r) => r.grade).map((r) => r.year);
-  const currentYear = ipYears.length
-    ? Math.max(...ipYears)
-    : gradedYears.length
-      ? Math.max(...gradedYears) + 1
-      : 1;
-  return { states, ineligible, rows, currentYear };
+  const graded = rows.filter((r) => r.grade).map(semesterOrdinal);
+  const lastOrdinal = graded.length ? Math.max(...graded) : -1;
+  const currentYear = lastOrdinal >= 0 ? Math.floor(lastOrdinal / 2) : 1;
+  return { states, ineligible, rows, currentYear, lastOrdinal };
 }
 
 const SATISFIED: CourseState[] = ['passed-locked', 'passed-retakeable', 'in-progress'];

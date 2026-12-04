@@ -115,6 +115,19 @@ export default function App() {
     () => (store.curriculumText ? buildStatus(parseCurriculum(store.curriculumText)) : null),
     [store.curriculumText],
   );
+  // Kalınan (F) ve bu dönem açılan dersler: dönem ya da ders durumu değişince sepette zorunlu olsun.
+  useEffect(() => {
+    if (!term || !status) return;
+    const offered = new Set(term.courses.map((c) => c.code));
+    for (const [code, st] of status.states) {
+      if (st !== 'failed' || !offered.has(code)) continue;
+      const inCartItem = useStore.getState().cart.find((c) => c.courseCode === code);
+      if (!inCartItem) store.addCourse(code, true);
+      else if (!inCartItem.required) store.setCourseRequired(code, true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [term, status]);
+
   const { hidden, badges } = useMemo(() => {
     const hidden = new Set<string>();
     const badges = new Map<string, string[]>();
@@ -213,6 +226,12 @@ export default function App() {
           )}
           {solver.result && solver.result.schedules.length > 0 && (
             <Results result={solver.result} courses={courses} index={index} onIndex={setIndex} />
+          )}
+          {solver.result?.timedOut && solver.result.schedules.length === 0 && (
+            <p className="note" role="status">
+              Arama süresi doldu, bu sepetle henüz program bulunamadı. Birkaç section sabitle, ders sayısını
+              azalt ya da tercihleri sıkılaştırıp tekrar dene.
+            </p>
           )}
           {solver.diagnosis && (
             <DiagnosisPanel

@@ -6,7 +6,22 @@ export type ExportResult =
   | { ok: true; filename: string; json: string; warnings: string[] }
   | { ok: false; error: string };
 
-const safe = (code: string) => code.replace(/[^A-Za-z0-9]+/g, '_');
+const TR: Record<string, string> = {
+  ç: 'c',
+  Ç: 'C',
+  ğ: 'g',
+  Ğ: 'G',
+  ı: 'i',
+  İ: 'I',
+  ö: 'o',
+  Ö: 'O',
+  ş: 's',
+  Ş: 'S',
+  ü: 'u',
+  Ü: 'U',
+};
+const safe = (code: string) =>
+  code.replace(/[çÇğĞıİöÖşŞüÜ]/g, (ch) => TR[ch]!).replace(/[^A-Za-z0-9]+/g, '_');
 
 /** Açık sayfayı tanır ve uygun ayrıştırıcıyla JSON'a çevirir. Ağ isteği yapmaz. */
 export function exportPage(doc: Document, url: string): ExportResult {

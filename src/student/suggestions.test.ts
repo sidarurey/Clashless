@@ -42,10 +42,10 @@ describe('buildSuggestions', () => {
     expect(all).not.toContain('MATH 101');
   });
 
-  it('müfredattaki alınmamış zorunlu dersleri önerir (mevcut yıla kadar)', () => {
-    expect(s.curriculum).toEqual([]);
-    const later = buildSuggestions({ ...status, currentYear: 2 }, term);
-    expect(later.curriculum).toEqual(['CMPE 302']);
+  it('son notlu dönemden bir sonraki döneme kadar alınmamış zorunlu dersleri önerir', () => {
+    expect(s.curriculum).toEqual(['CMPE 302']);
+    const earlier = buildSuggestions({ ...status, lastOrdinal: 2 }, term);
+    expect(earlier.curriculum).toEqual([]);
   });
 
   it('boş seçmeli kalemlerine listedeki açılan dersleri koyar', () => {

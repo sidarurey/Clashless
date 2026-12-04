@@ -35,6 +35,9 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden }: Props) 
         placeholder="Kod ya da ad: cmpe351, veritabanı…"
         autoComplete="off"
       />
+      <p className="sr-only" aria-live="polite">
+        {key ? `${results.length} ders bulundu` : ''}
+      </p>
       {key && results.length === 0 && <p className="muted">Bu dönemde eşleşen ders yok.</p>}
       {results.length > 0 && (
         <ul className="results">

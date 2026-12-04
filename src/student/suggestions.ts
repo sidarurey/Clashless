@@ -1,5 +1,5 @@
 import type { Term } from '../data/schema.ts';
-import type { StudentStatus } from './status.ts';
+import { semesterOrdinal, type StudentStatus } from './status.ts';
 
 export interface ElectiveSlotSuggestion {
   slot: string;
@@ -34,8 +34,17 @@ export function buildSuggestions(status: StudentStatus, term: Term): Suggestions
     .map(([code]) => code)
     .sort(byTr);
 
+  // Son notlu dönemden bir sonraki döneme kadar (kayıt olunacak dönem) alınmamış zorunlu dersler.
+  const until =
+    status.lastOrdinal >= 0 ? status.lastOrdinal + 1 : semesterOrdinal({ year: 1, semester: 'BAHAR' });
   const curriculum = status.rows
-    .filter((r) => !r.isElectiveSlot && r.year <= status.currentYear && state(r.item) === 'not-taken')
+    .filter(
+      (r) =>
+        !r.isElectiveSlot &&
+        semesterOrdinal(r) <= until &&
+        state(r.item) === 'not-taken' &&
+        (!r.takenCode || state(r.takenCode) === 'not-taken'),
+    )
     .map((r) => r.item)
     .filter((code) => offered.has(code))
     .sort(byTr);

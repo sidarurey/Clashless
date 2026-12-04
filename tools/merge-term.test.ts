@@ -178,3 +178,47 @@ describe('mergeCourses — seçmeli liste toplamı ve eski dosyalar', () => {
     );
   });
 });
+
+describe('M7 — zorluk puanı eşleşme uyarıları', () => {
+  const detail = {
+    ects: 6,
+    year: 3,
+    theoryHours: 3,
+    practiceHours: 2,
+    workloadHours: 150,
+    assessment: [
+      { type: 'Proje', count: 1, percent: 50 },
+      { type: 'Dönem Sonu Sınavı', count: 1, percent: 50 },
+    ],
+    prereqCodes: [],
+    weeklyTopics: [],
+  };
+  it('puanlanan kalemler notun %90ından azını kapsıyorsa uyarır', () => {
+    const { warnings } = mergeCourses(
+      [{ ...course('A 1'), termId: '2026-1' }],
+      meta,
+      [{ code: 'A 1', academicYear: 2026, detail }],
+      [
+        {
+          code: 'A 1',
+          components: [
+            { type: 'Proje', score: 5, reason: 'r' },
+            { type: 'Final', score: 6, reason: 'r' },
+          ],
+        },
+      ],
+    );
+    expect(warnings).toContain(
+      "A 1: zorluk puanı notun yalnızca %50'sini kapsıyor (eşleşmeyen kalem: Final).",
+    );
+  });
+  it('dönemde olmayan dersin puanını uyarır', () => {
+    const { warnings } = mergeCourses(
+      [],
+      meta,
+      [],
+      [{ code: 'YOK 1', components: [{ type: 'Proje', score: 5, reason: 'r' }] }],
+    );
+    expect(warnings).toContain('YOK 1: zorluk puanı var ama ders bu dönemde yok.');
+  });
+});

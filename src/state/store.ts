@@ -19,6 +19,7 @@ interface Actions {
   addCourse(code: string, required?: boolean): void;
   removeCourse(code: string): void;
   toggleRequired(code: string): void;
+  setCourseRequired(code: string, required: boolean): void;
   setAllowCrossLab(code: string, value: boolean): void;
   pinSection(code: string, sectionId: string): void;
   excludeSection(code: string, sectionId: string): void;
@@ -56,6 +57,7 @@ export const useStore = create<State & Actions>()(
           ),
         removeCourse: (code) => set((s) => ({ cart: s.cart.filter((i) => i.courseCode !== code) })),
         toggleRequired: (code) => update(code, (i) => ({ ...i, required: !i.required })),
+        setCourseRequired: (code, required) => update(code, (i) => ({ ...i, required })),
         setAllowCrossLab: (code, value) => update(code, (i) => ({ ...i, allowCrossLab: value })),
         pinSection: (code, id) =>
           update(code, (i) => ({ ...i, pinnedSectionIds: toggle(i.pinnedSectionIds, id) })),

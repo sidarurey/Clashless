@@ -172,3 +172,22 @@ describe('paylaşım linki (faz 2 I1)', () => {
     ).toBeInTheDocument();
   });
 });
+
+it('M6b — kalınan ve açılan ders, dönem değişip geri gelince de zorunlu olarak sepette', async () => {
+  mockFetch();
+  useStore.getState().setCurriculum('1. YIL / GÜZ\nCMPE 351\t6\t2025/Güz\tCMPE 351\tF\t\t\n', false);
+  render(<App />);
+  await waitFor(() =>
+    expect(useStore.getState().cart).toEqual([
+      { courseCode: 'CMPE 351', required: true, allowCrossLab: false },
+    ]),
+  );
+  const { act } = await import('@testing-library/react');
+  act(() => useStore.getState().setCourseRequired('CMPE 351', false));
+  act(() => useStore.getState().setTerm('2099-1'));
+  await new Promise((r) => setTimeout(r, 30));
+  act(() => useStore.getState().setTerm('2026-1'));
+  await waitFor(() =>
+    expect(useStore.getState().cart.find((c) => c.courseCode === 'CMPE 351')?.required).toBe(true),
+  );
+});

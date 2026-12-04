@@ -78,6 +78,7 @@ export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
                     data-conflict={String(isConflict)}
                     className="week-cell"
                   >
+                    {isConflict && <span className="sr-only">çakışma</span>}
                     {entries.map((e) => (
                       <Block key={e.section.id} entry={e} />
                     ))}

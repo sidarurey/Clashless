@@ -58,7 +58,10 @@ export function mergeCourses(
     const pct = workloadPercentiles([...byCode.values()]);
     for (const r of ratings) {
       const c = byCode.get(r.code);
-      if (!c) continue;
+      if (!c) {
+        warnings.push(`${r.code}: zorluk puanı var ama ders bu dönemde yok.`);
+        continue;
+      }
       if (!c.detail) {
         warnings.push(`${r.code}: zorluk puanı var ama detay sayfası yok; puan atlandı.`);
         continue;
@@ -66,6 +69,16 @@ export function mergeCourses(
       c.difficulty = combineDifficulty(r, c.detail, pct.get(c.code) ?? 0.5, {
         hasLab: c.sections.some((s) => s.parent !== null),
       });
+      const types = new Set(c.detail.assessment.map((a) => a.type));
+      const covered = c.detail.assessment
+        .filter((a) => r.components.some((x) => x.type === a.type))
+        .reduce((sum, a) => sum + a.percent, 0);
+      const unmatched = r.components.filter((x) => !types.has(x.type)).map((x) => x.type);
+      if (c.detail.assessment.length && covered < 90)
+        warnings.push(
+          `${r.code}: zorluk puanı notun yalnızca %${covered}'sini kapsıyor` +
+            (unmatched.length ? ` (eşleşmeyen kalem: ${unmatched.join(', ')}).` : '.'),
+        );
     }
   }
   const sorted = [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code, 'tr'));
@@ -112,12 +125,22 @@ function main() {
     process.exit(1);
   }
   const rawDir = resolve('data-raw', id);
+  if (!existsSync(rawDir)) {
+    console.error(`data-raw/${id} klasörü yok. Önce yer imiyle dışa aktarılan dosyaları oraya koy.`);
+    process.exit(1);
+  }
   const files = readdirSync(rawDir).filter((f) => f.endsWith('.schedule.json'));
   const courses = files.map((f) => JSON.parse(readFileSync(join(rawDir, f), 'utf8')) as Course);
   const details = readdirSync(rawDir)
     .filter((f) => f.endsWith('.detail.json'))
     .map((f) => JSON.parse(readFileSync(join(rawDir, f), 'utf8')) as DetailFile);
-  const meta = { id, label, updatedAt: new Date().toISOString().slice(0, 10) };
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const meta = {
+    id,
+    label,
+    updatedAt: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+  }; // yerel tarih
   const ratingsPath = join(rawDir, 'difficulty.json');
   const ratings = existsSync(ratingsPath)
     ? difficultyFileSchema.parse(JSON.parse(readFileSync(ratingsPath, 'utf8')))

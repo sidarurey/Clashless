@@ -43,12 +43,16 @@ export interface SolveRequest {
   cart: CartItem[];
   prefs: Preferences;
   limit?: number;
+  /** Test ve özel kullanım için süre bütçesi (varsayılan 1500 ms). */
+  timeBudgetMs?: number;
 }
 
 export interface SolveResult {
   schedules: Schedule[];
   /** Sonuç sınırı aşıldı ya da arama bütçesi doldu; daha fazla program olabilir. */
   truncated: boolean;
+  /** Tam sepet aranırken süre doldu ve sonuç bulunamadı: "sığmıyor" denemez. */
+  timedOut?: boolean;
   elapsedMs: number;
 }
 
@@ -107,7 +111,7 @@ const popDays = (m: WeekMask) => {
  */
 export function solve(req: SolveRequest): SolveResult {
   const started = performance.now();
-  const globalDeadline = started + TIME_BUDGET_MS;
+  const globalDeadline = started + (req.timeBudgetMs ?? TIME_BUDGET_MS);
   const limit = Math.max(1, req.limit ?? 200);
   const { prefs } = req;
   const byCode = new Map(req.courses.map((c) => [c.code, c]));
@@ -117,9 +121,10 @@ export function solve(req: SolveRequest): SolveResult {
       const course = byCode.get(item.courseCode);
       return course ? [{ item, options: allowedOptions(course, item, prefs) }] : [];
     });
-  const done = (schedules: Schedule[], truncated: boolean): SolveResult => ({
+  const done = (schedules: Schedule[], truncated: boolean, timedOut = false): SolveResult => ({
     schedules,
     truncated,
+    ...(timedOut ? { timedOut: true } : {}),
     elapsedMs: performance.now() - started,
   });
   if (items.length === 0) return done([], false);
@@ -203,11 +208,16 @@ export function solve(req: SolveRequest): SolveResult {
   };
 
   const optional = items.filter((x) => !x.item.required);
-  for (let k = 0; k <= optional.length && best.length === 0; k++) {
+  let timedOut = false;
+  for (let k = 0; k <= optional.length && best.length === 0 && !timedOut; k++) {
     const combos = [...combinations(optional, k)];
     for (let ci = 0; ci < combos.length; ci++) {
       const now = performance.now();
-      if (now >= globalDeadline) break;
+      if (now >= globalDeadline) {
+        hitDeadline = true;
+        if (k === 0 && best.length === 0) timedOut = true;
+        break;
+      }
       const remaining = globalDeadline - now;
       // Tam sepet zamanın en fazla yarısını alır; sonraki seviyelerde süre kombinasyonlara eşit bölünür.
       const share = k === 0 && optional.length > 0 ? remaining / 2 : remaining / (combos.length - ci);
@@ -219,7 +229,12 @@ export function solve(req: SolveRequest): SolveResult {
         dropped,
         now + share,
       );
+      // Tam sepet süre dolduğu için bitmediyse ders bırakmaya geçme: "sığmadı" sonucu yanlış olur.
+      if (k === 0 && hitDeadline && best.length === 0) {
+        timedOut = true;
+        break;
+      }
     }
   }
-  return done(best, hitDeadline || found > limit || (best.length >= limit && prunedWhileFull));
+  return done(best, hitDeadline || found > limit || (best.length >= limit && prunedWhileFull), timedOut);
 }

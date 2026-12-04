@@ -175,7 +175,7 @@ export function parseEctsSchedulePage(doc: Document, url: string): SchedulePage 
   return {
     course,
     termId: readTermId(doc),
-    allSections: filter === undefined || filter === 'CourseCode_',
+    allSections: filter === 'CourseCode_', // kontrol yoksa (işaretleme değişti) güvenli tarafta kal
     panelCount: table.querySelectorAll('div.panel').length,
     warnings,
   };

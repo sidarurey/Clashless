@@ -73,7 +73,7 @@ describe('exportPage — seçmeli liste sayfası', () => {
       'https://ects.bilgi.edu.tr/Elective/Detail?catalog_electiveId=214209',
     );
     if (!out.ok) throw new Error(out.error);
-    expect(out.filename).toBe('CMPE_Fak_lte_Listesi.p1.elective.json');
+    expect(out.filename).toBe('CMPE_Fakulte_Listesi.p1.elective.json');
     expect(JSON.parse(out.json)).toMatchObject({ name: 'CMPE Fakülte Listesi', page: 1, pageCount: 2 });
     expect(out.warnings).toEqual(['Bu liste 2 sayfa; diğer sayfaları da açıp yer imine tıkla.']);
   });
@@ -93,5 +93,16 @@ describe('exportPage — seçmeli liste filtresi', () => {
       ok: false,
       error: 'Önce liste filtrelerini (dönem, ders kodu, dil) temizle; şu an listenin bir kısmı görünüyor.',
     });
+  });
+});
+
+describe('M11 — Türkçe dosya adları', () => {
+  it('Türkçe harfleri ASCII karşılığına çevirir (çakışmasın diye _ yapmaz)', () => {
+    const out = exportPage(
+      load('ects-elective-cmpe-fakulte.html'),
+      'https://ects.bilgi.edu.tr/Elective/Detail?catalog_electiveId=214209',
+    );
+    if (!out.ok) throw new Error(out.error);
+    expect(out.filename).toBe('CMPE_Fakulte_Listesi.p1.elective.json');
   });
 });

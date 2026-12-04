@@ -15,7 +15,9 @@
 - ✅ Task 1–10 tamamlandı (iskelet, şema, ECTS ayrıştırıcı, bookmarklet + birleştirme, maskeler, çözücü, açıklama/uyarılar, durum + worker + paylaşım linki, arayüz).
 - ✅ Task 10a–10d tamamlandı (ders detayı, zorluk puanları + ölçek, SIS müfredat ayrıştırıcı + not kuralları, seçmeli listeleri + "Ders durumum" paneli). Gerçek SIS biçimi doğrulandı (8 dönem başlığı, 50 satır, satır başına 7 hücre). 198 test geçiyor.
 - ✅ Faz 1 bağımsız incelemesi yapıldı, 6 önemli bulgu düzeltildi (ayrıntı: spec §12).
-- ⏳ Sırada: faz 2 bağımsız incelemesi, 11 (gerçek veri), 12 (yayın).
+- ✅ Faz 2 bağımsız incelemesi: 8 önemli + 12 küçük bulgunun tamamı düzeltildi (paylaşım linki, worker hatası/iptali, bırakma önerileri, truncated, ön koşul ifadeleri, seçmeli liste korumaları, dönem tahmini, erişilebilirlik, gizlilik).
+- ✅ Task 12 (kısmen): uçtan uca testler, çerezsiz sayaç, CI e2e, gönüllü sayfası. GitHub reposu açıldı (şimdilik private). CI'da yakalanan temiz-klon derleme hatası düzeltildi.
+- ⏳ Sırada: 11 (gerçek veri — Bahar ECTS'de yayınlanınca), Vercel yayını (proje sahibinin hesabı), son tüm-proje incelemesi.
 - Terim: arayüzde "şube" yerine "section".
 
 ## Global Constraints

@@ -9,7 +9,7 @@ export interface SolveOutput {
 /** Çöz; program çıkmazsa nedenini de hesapla. Worker ve eşzamanlı yedek aynı fonksiyonu kullanır. */
 export function compute(req: SolveRequest): SolveOutput {
   const result = solve(req);
-  return result.schedules.length === 0 && req.cart.length > 0
+  return result.schedules.length === 0 && req.cart.length > 0 && !result.timedOut
     ? { result, diagnosis: diagnose(req) }
     : { result };
 }

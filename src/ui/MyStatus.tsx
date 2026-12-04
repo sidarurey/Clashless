@@ -23,6 +23,10 @@ export function MyStatus({ term, text, remember, inCart, onLoad, onClear, onAdd 
   const [open, setOpen] = useState(false);
 
   const status = useMemo(() => (text ? buildStatus(parseCurriculum(text)) : null), [text]);
+  const diffOf = useMemo(
+    () => new Map(term.courses.filter((c) => c.difficulty).map((c) => [c.code, c.difficulty!.overall])),
+    [term],
+  );
   const sugg = useMemo(() => (status ? buildSuggestions(status, term) : null), [status, term]);
 
   const load = () => {
@@ -51,6 +55,7 @@ export function MyStatus({ term, text, remember, inCart, onLoad, onClear, onAdd 
         onClick={() => onAdd(code, required)}
       >
         + {code}
+        {diffOf.get(code) !== undefined && <span className="chip-diff"> · {diffOf.get(code)}</span>}
       </button>
     );
 
@@ -67,7 +72,14 @@ export function MyStatus({ term, text, remember, inCart, onLoad, onClear, onAdd 
           gösterir. Metin yalnızca bu tarayıcıda işlenir, hiçbir yere gönderilmez.
         </p>
         <label htmlFor={id}>SIS → Öğrenci Bilgileri → Mevcut Müfredat sayfasını yapıştır</label>
-        <textarea id={id} rows={4} value={draft} onChange={(e) => setDraft(e.target.value)} />
+        <textarea
+          id={id}
+          rows={4}
+          value={draft}
+          autoComplete="off"
+          spellCheck={false}
+          onChange={(e) => setDraft(e.target.value)}
+        />
         <label className="check">
           <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
           Bu cihazda hatırla
@@ -132,7 +144,14 @@ export function MyStatus({ term, text, remember, inCart, onLoad, onClear, onAdd 
         </>
       )}
       <p className="muted small">Öneri ve uyarılardır; son karar SIS ve danışmanındır.</p>
-      <button type="button" className="link" onClick={onClear}>
+      <button
+        type="button"
+        className="link"
+        onClick={() => {
+          setKeep(false);
+          onClear();
+        }}
+      >
         Verilerimi sil
       </button>
     </section>

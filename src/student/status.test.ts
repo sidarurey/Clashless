@@ -32,8 +32,9 @@ describe('buildStatus', () => {
     expect([...status.ineligible].sort()).toEqual(['CMPE 101', 'CMPE 302']);
   });
 
-  it('mevcut yıl = IP içeren en büyük yıl', () => {
-    expect(status.currentYear).toBe(1);
+  it('son notlu (ya da IP) dönem: 2. yıl güz', () => {
+    expect(status.lastOrdinal).toBe(4);
+    expect(status.currentYear).toBe(2);
   });
 
   it('tekrar alınan derste son kayıt kazanır', () => {

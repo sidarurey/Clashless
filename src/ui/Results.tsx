@@ -19,9 +19,9 @@ export function Results({ result, courses, index, onIndex }: Props) {
   const inSchedule = new Set(current.options.map((o) => o.courseCode));
   const load = termLoad(courses.filter((c) => inSchedule.has(c.code)));
   return (
-    <section className="results-panel" aria-live="polite">
+    <section className="results-panel">
       <div className="results-bar">
-        <p className="results-count">
+        <p className="results-count" aria-live="polite">
           <strong>{n} program bulundu</strong>
           {result.truncated && <span className="muted">İlk {n} program gösteriliyor</span>}
         </p>

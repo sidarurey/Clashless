@@ -49,6 +49,7 @@ export function Cart({
               <button
                 type="button"
                 className={`chip ${item.required ? 'chip-on' : ''}`}
+                aria-pressed={item.required}
                 onClick={() => onToggleRequired(item.courseCode)}
                 title={item.required ? 'Program bu ders olmadan kurulmaz' : 'Sığmazsa bırakılabilir'}
               >
