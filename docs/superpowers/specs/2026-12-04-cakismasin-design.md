@@ -174,3 +174,10 @@ Proje sahibi: Ocak sürümü yalnızca mühendislik için değil, **tüm fakült
 - **Dil seçmelileri:** devam zorunlu, ama notlar genelde yüksek ve geçmesi kolay. Puanlamada düşük zorluk (yaklaşık 2–3) verilir. "Devam zorunlu" etiketi eklenir.
 - **Genel kural:** Öğrencilerin bilinen deneyimleri (proje sahibinin ve ileride öğrenci puanlarının) müfredattan çıkan tahminin önüne geçer. Claude puanlarken `docs/zorluk-olcegi.md`'deki "öğrenci bilgisi" notlarını uygular.
 - **Etiket:** "Devam zorunlu" — ECTS detayında değerlendirmede "Katılım/Devam" kalemi varsa, "Gereksinimler ve Politikalar" metninde devam şartı geçiyorsa veya ders bir dil dersiyse.
+
+## 12. Terim ve uygulama notları (4 Aralık 2026)
+
+- **Terim:** Bilgi öğrencileri "şube" yerine **"section"** diyor. Arayüz, hata mesajları ve README "section" kullanır ("Section'lar (5)", "Başka section'ın labına izin ver"). Kod içinde tip adı zaten `Section`.
+- **Faz 1 incelemesi sonrası (bağımsız gözden geçirme):** çapraz lab kendi teorisiyle çakışıyorsa seçenek üretilmez. Çözücü dal-sınır yöntemine geçti (her adımda en kısıtlı ders, ileri kontrol, puan alt sınırıyla budama, süre bütçesi). Yer imi dönem kimliğini dosyaya yazar ve tek section filtresi açıksa, dönem okunamazsa ya da hiç section okunamazsa reddeder. Birleştirme başka döneme ait dosyayı reddeder. Gün sütunları tablo başlığındaki colspan'lerden hesaplanır.
+- **Açık doğrulamalar (Task 11'de gerçek sayfalarla):** (a) Lab ve PS'in aynı derste ayrı ayrı zorunlu olup olmadığı. Şu an bir teori section'ının tüm alt section'ları tek grup sayılıyor. (b) Online section'lı ve aynı saatte birden çok section'lı gerçek sayfa örnekleri.
+- **Önerilen eklenti — yapay zekâ asistanı (proje sahibinden, karar bekliyor):** Sitede öğrencinin sorularını cevaplayan bir asistan. Örnek sorular: "Cuma boş, kolay seçmeli öner", "CMPE 351'in ön koşulu ne?". Statik sitede API anahtarı tutulamayacağı için küçük bir sunucu fonksiyonu (Vercel), dönem verisi üzerinde araç çağrıları, kullanım/harcama sınırı ve kötüye kullanım koruması gerekir. Tasarımı ayrı yapılacak.

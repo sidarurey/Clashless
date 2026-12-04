@@ -10,6 +10,13 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-04-cakismasin-design.md`
 
+## Durum (4 Aralık 2026)
+
+- ✅ Task 1–10 tamamlandı (iskelet, şema, ECTS ayrıştırıcı, bookmarklet + birleştirme, maskeler, çözücü, açıklama/uyarılar, durum + worker + paylaşım linki, arayüz). 115 test geçiyor.
+- ✅ Faz 1 bağımsız incelemesi yapıldı, 6 önemli bulgu düzeltildi (ayrıntı: spec §12).
+- ⏳ Sırada: 10a (ders detayı), 10b (zorluk), 10c–10d (öğrenci durumu, seçmeliler), 11 (gerçek veri), 12 (yayın).
+- Terim: arayüzde "şube" yerine "section".
+
 ## Global Constraints
 
 - Arayüz dili Türkçe.

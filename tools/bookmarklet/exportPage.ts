@@ -13,7 +13,10 @@ export function exportPage(doc: Document, url: string): ExportResult {
     if (/\/Course\/Schedule$/i.test(path)) {
       const page = parseEctsSchedulePage(doc, url);
       if (!page.allSections)
-        return { ok: false, error: "Önce 'All Sections' görünümünü seç; şu an yalnızca bir şube görünüyor." };
+        return {
+          ok: false,
+          error: "Önce 'All Sections' görünümünü seç; şu an yalnızca bir section görünüyor.",
+        };
       if (page.panelCount > 0 && page.course.sections.length === 0)
         return { ok: false, error: `Sayfada ders var ama hiçbiri okunamadı:\n${page.warnings.join('\n')}` };
       if (!page.termId)

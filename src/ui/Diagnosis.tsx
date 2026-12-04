@@ -15,7 +15,7 @@ export function DiagnosisPanel({ diagnosis, maxConflictHours, onAllowConflicts }
       <ul>
         {diagnosis.unplaceable.map((c) => (
           <li key={c}>
-            {c} tercihlerine uyan hiçbir şubeye yerleşemiyor (boş gün, en erken saat ya da sabitleme
+            {c} tercihlerine uyan hiçbir section'a yerleşemiyor (boş gün, en erken saat ya da sabitleme
             yüzünden).
           </li>
         ))}

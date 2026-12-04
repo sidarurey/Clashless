@@ -72,7 +72,7 @@ export function Cart({
                   aria-expanded={isOpen}
                   onClick={() => setOpen(isOpen ? null : item.courseCode)}
                 >
-                  Şubeler ({course.sections.length})
+                  Section'lar ({course.sections.length})
                 </button>
                 {isOpen && (
                   <div className="cart-detail">
@@ -82,7 +82,7 @@ export function Cart({
                         checked={item.allowCrossLab}
                         onChange={(e) => onCrossLab(item.courseCode, e.target.checked)}
                       />
-                      Başka şubenin labına izin ver (hoca onayı gerekir)
+                      Başka section'ın labına izin ver (hoca onayı gerekir)
                     </label>
                     <SectionPicker
                       course={course}

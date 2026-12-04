@@ -7,23 +7,87 @@
 ## Problem
 
 SIS, ders çakışmasını ancak ders seçildikten sonra gösteriyor. Alttan/üstten ders alan öğrenciler uygun
-şube kombinasyonunu elle, deneme-yanılmayla arıyor. Clashless, almak istediğin dersleri seçtiğinde
-**seçmeden önce** çakışmaları gösterir ve tüm uygun programları tercihlerine göre sıralar.
+section kombinasyonunu elle, deneme-yanılmayla arıyor. (Bu projenin çıkış noktası: bir öğrencinin 2026 Güz
+programında 4 ayrı çakışma, toplam 5 saat.)
+
+Clashless, almak istediğin dersleri seçtiğinde **seçmeden önce** çakışmaları gösterir ve tüm uygun programları
+tercihlerine göre sıralar.
+
+## Özellikler
+
+- **Ders ara, sepete ekle:** kod ya da adla, Türkçe karakter ve boşluk duyarsız (`cmpe351`, `veritabanı`).
+- **Seçmeden önce uyarı:** her section'ın yanında "⚠ EEEN 103 ile Salı 16:00'da çakışır".
+- **Otomatik program üretici:** her ders için teori + kendi lab/PS section'ı kombinasyonları; tüm çakışmasız
+  programlar puana göre sıralı (en fazla 200).
+- **Tercihler:** boş gün, en erken ders saati, boşlukları azalt, section sabitle/hariç tut.
+- **Zorunlu / isteğe bağlı dersler:** tam sepet sığmazsa isteğe bağlı dersleri bırakır ve söyler.
+- **"Neden olmuyor?" açıklaması:** her durumda çakışan ders çiftleri ve "şu ders bırakılırsa N program var" önerileri.
+- **Kontrollü çakışma modu:** alttan ders gibi durumlar için en fazla N saat çakışmaya izin verir, çakışmaları
+  danışmana götürülecek şekilde kırmızıyla işaretler.
+- **Çapraz lab:** hoca onayıyla başka section'ın labını almak için ders bazında seçenek.
+- **SIS'e benzer haftalık tablo**, açık/koyu tema, mobil uyumlu.
+- **Paylaşım linki:** sepet ve tercihler URL'de; öğrenci notları asla linke girmez.
+
+Yolda (Ocak 2027 sürümü): ders zorluk puanları (ara sınav / final / proje ayrı), SIS "Mevcut Müfredat"
+yapıştırarak öğrenci durumu (geçilen dersleri gizleme, alttan dersleri otomatik ekleme, ön koşul uyarısı,
+seçmeli paket önerileri), tüm fakülteler.
+
+## Nasıl çalışır?
+
+```
+ECTS ders sayfası ──(yer imi, kullanıcı tıklar)──▶ data-raw/<dönem>/*.schedule.json
+                                                        │ npm run merge
+                                                        ▼
+                                             public/data/<dönem>.json (statik)
+                                                        │ fetch
+                                                        ▼
+  React arayüzü ──istek──▶ Web Worker: çözücü ──sonuç / açıklama──▶ haftalık tablo
+```
+
+**Çözücü** (`src/solver/`): her ders için olası (teori + lab) seçenekleri, haftayı 7 × 14 bitlik maskeyle
+temsil eder (`WeekMask`). Arama, dal-sınır yöntemli geri izlemedir:
+
+- her adımda **en az uyumlu seçeneği kalan ders** yerleştirilir; hiçbir yere sığmayan ders kalırsa dal anında kesilir,
+- seçenekler artış maliyetine göre denenir,
+- sonuç listesi dolunca, alt sınırı (çakışma saati × 10 + kampüs günü × 2) en kötü sonuçtan kötü olmayan
+  dallar budanır,
+- süre bütçesi (1,5 sn) tam sepet ve "isteğe bağlı ders bırakma" seviyeleri arasında paylaştırılır.
+
+Doğruluk, küçük sepetlerde kaba kuvvet referansıyla test edilir.
 
 ## Veri etiği
 
 Ders saatleri üniversitenin herkese açık ECTS kataloğundan alınır. Sitenin `robots.txt` kuralına uyulur:
 otomatik bot yoktur; veri, sayfayı tarayıcıda açan bir kişinin tıkladığı bir yer imi (bookmarklet) ile
-ders ders kaydedilir. Kişisel veri toplanmaz.
+ders ders kaydedilir. Yer imi yanlış dönemde ya da tek section filtresiyle açılmış sayfayı reddeder.
+Kişisel veri toplanmaz. Ayrıntı: [docs/veri-guncelleme.md](docs/veri-guncelleme.md).
 
 ## Yerelde çalıştırma
+
+Node.js 22 gerekir.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Testler: `npm test` · Lint: `npm run lint` · Build: `npm run build`
+| Komut                                                      | Ne yapar                                                     |
+| ---------------------------------------------------------- | ------------------------------------------------------------ |
+| `npm test`                                                 | Vitest birim/bileşen testleri                                |
+| `npm run lint`                                             | ESLint + Prettier kontrolü                                   |
+| `npm run build`                                            | Tip kontrolü + üretim derlemesi                              |
+| `npm run bookmarklet`                                      | Veri toplama yer imini üretir (`dist-tools/bookmarklet.txt`) |
+| `npm run merge -- --term 2026-2 --label "2026-2027 Bahar"` | Ders dosyalarını dönem verisinde birleştirir                 |
+
+## Teknoloji
+
+Vite · React 18 · TypeScript (strict) · Tailwind CSS · zod · zustand · Web Worker · Vitest + Testing Library ·
+GitHub Actions
+
+## Proje belgeleri
+
+- Tasarım: [docs/superpowers/specs/2026-12-04-cakismasin-design.md](docs/superpowers/specs/2026-12-04-cakismasin-design.md)
+- Uygulama planı: [docs/superpowers/plans/2026-12-04-cakismasin.md](docs/superpowers/plans/2026-12-04-cakismasin.md)
 
 ## Lisans
 

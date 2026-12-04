@@ -13,7 +13,7 @@ describe('DiagnosisPanel', () => {
     render(<DiagnosisPanel diagnosis={diagnosis} maxConflictHours={0} onAllowConflicts={() => {}} />);
     expect(screen.getByText("CMPE 331 ve EEEN 103 her durumda Salı 10:00'da çakışıyor.")).toBeInTheDocument();
     expect(screen.getByText('CMPE 411 bırakılırsa 3 program var.')).toBeInTheDocument();
-    expect(screen.getByText(/MATH 101 tercihlerine uyan hiçbir şubeye yerleşemiyor/)).toBeInTheDocument();
+    expect(screen.getByText(/MATH 101 tercihlerine uyan hiçbir section'a yerleşemiyor/)).toBeInTheDocument();
   });
 
   it('çakışmaya izin ver düğmesi sınırı bir artırır', async () => {

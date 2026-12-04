@@ -43,8 +43,8 @@ describe('Cart', () => {
         {...h}
       />,
     );
-    await userEvent.click(screen.getByRole('button', { name: /Şubeler/ }));
-    await userEvent.click(screen.getByRole('checkbox', { name: /Başka şubenin labına izin ver/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Section'lar/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: /Başka section'ın labına izin ver/ }));
     expect(h.onCrossLab).toHaveBeenCalledWith('CMPE 351', true);
   });
 });

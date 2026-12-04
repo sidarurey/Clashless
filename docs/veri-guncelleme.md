@@ -14,9 +14,11 @@ adı "Clashless dışa aktar", URL'si bu metin olsun.
 
 ## 2. Ders sayfalarını dışa aktar
 
-1. `https://ects.bilgi.edu.tr/Course` sayfasında dersi ara ve **Ders Programı** sayfasını aç
-   ("All Sections" seçili olmalı, dönem doğru olmalı).
-2. Yer imine tıkla → `CMPE_351.schedule.json` gibi bir dosya iner.
+1. `https://ects.bilgi.edu.tr/Course` sayfasında dersi ara ve **Ders Programı** sayfasını aç.
+2. Doğru dönem düğmesinin (örn. `2026/2`) ve **All Sections** görünümünün seçili olduğundan emin ol.
+3. Yer imine tıkla → `CMPE_351.schedule.json` gibi bir dosya iner. Dosyada dönem kimliği (`termId`) de yazar.
+   Yer imi şu durumlarda dosya indirmez ve nedenini söyler: tek section filtresi açık, dönem okunamadı,
+   sayfada ders var ama hiçbiri okunamadı. Bazı paneller okunamazsa dosya iner ama uyarıları gösterir.
 3. İnen dosyaları `data-raw/<dönem>/` klasörüne koy (örn. `data-raw/2026-2/`).
 
 Dönem kimliği: akademik yılın ilk yılı + dönem (`1` = Güz, `2` = Bahar). 2026-2027 Bahar → `2026-2`.
@@ -28,3 +30,4 @@ npm run merge -- --term 2026-2 --label "2026-2027 Bahar"
 ```
 
 Çıktı: `public/data/2026-2.json` ve `public/data/terms.json`. Hata olursa mesajda ders kodu yazar.
+Başka döneme ait bir dosya (`termId` ≠ `--term`) birleştirmeyi durdurur.

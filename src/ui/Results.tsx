@@ -47,7 +47,7 @@ export function Results({ result, courses, index, onIndex }: Props) {
           Bu program danışman onayı gerektirir: {slotsSentence(current.conflictSlots)} çakışma var.
         </p>
       )}
-      {crossLab && <p className="note">Başka şubenin labı seçildi; hoca onayı gerekir.</p>}
+      {crossLab && <p className="note">Başka section'ın labı seçildi; hoca onayı gerekir.</p>}
       <WeeklyGrid options={current.options} courses={courses} conflictSlots={current.conflictSlots} />
     </section>
   );

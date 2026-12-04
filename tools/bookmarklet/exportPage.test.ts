@@ -42,7 +42,7 @@ describe('exportPage — veri kalitesi korumaları', () => {
     );
     expect(exportPage(doc, url)).toEqual({
       ok: false,
-      error: "Önce 'All Sections' görünümünü seç; şu an yalnızca bir şube görünüyor.",
+      error: "Önce 'All Sections' görünümünü seç; şu an yalnızca bir section görünüyor.",
     });
   });
 

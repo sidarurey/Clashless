@@ -87,7 +87,7 @@ const courseSchema = z
       if (s.parent !== null && !codes.has(s.parent)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: `${course.code}: ${s.code} şubesinin teori şubesi ${s.parent} bulunamadı`,
+          message: `${course.code}: ${s.code} section'ının teori section'ı ${s.parent} bulunamadı`,
         });
       }
     }

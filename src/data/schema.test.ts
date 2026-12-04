@@ -58,7 +58,7 @@ describe('parseTerm', () => {
   it('teori şubesi olmayan labı açıklayıcı mesajla reddeder', () => {
     const t = clone();
     t.courses[0]!.sections = t.courses[0]!.sections.filter((s) => s.code !== '02');
-    expect(() => parseTerm(t)).toThrow('CMPE 351: 02/0201 şubesinin teori şubesi 02 bulunamadı');
+    expect(() => parseTerm(t)).toThrow("CMPE 351: 02/0201 section'ının teori section'ı 02 bulunamadı");
   });
 
   it('nesne olmayan girdiyi reddeder', () => {
