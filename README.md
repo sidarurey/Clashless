@@ -35,6 +35,7 @@ tercihlerine göre sıralar.
 - **İnternetsiz çalışma:** site bir kez açıldıktan sonra kayıt günü ağ yavaşlasa ya da kesilse de son görülen ders
   verisiyle çalışır (PWA); telefona uygulama gibi eklenebilir.
 - **Section türü:** teori, lab ve PS ayrı tutulur; bir ders hem lab hem PS istiyorsa ikisi de programa girer.
+- **Planlarım:** birden çok planı (A planı, B planı…) adlandırıp kaydet, kayıt günü tek tıkla aralarında geç.
 - **Paylaşım linki:** sepet ve tercihler URL'de; öğrenci notları asla linke girmez.
 
 - **Ders zorluk puanları:** ara sınav, final ve proje/ödev için ayrı 1–10 puan ve gerekçe; genel puan not

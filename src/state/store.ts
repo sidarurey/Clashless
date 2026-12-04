@@ -5,6 +5,14 @@ import { safeStorage } from './safeStorage.ts';
 
 export const STORAGE_KEY = 'clashless:v1';
 
+export interface SavedPlan {
+  name: string;
+  termId: string;
+  cart: CartItem[];
+  prefs: Preferences;
+  savedAt: string;
+}
+
 interface State {
   termId: string;
   cart: CartItem[];
@@ -12,6 +20,8 @@ interface State {
   /** SIS "Mevcut Müfredat" metni — yalnızca bu tarayıcıda; rememberStatus kapalıysa diske yazılmaz. */
   curriculumText: string;
   rememberStatus: boolean;
+  /** Adlandırılmış planlar (öğrenci notu içermez) */
+  savedPlans: SavedPlan[];
 }
 
 interface Actions {
@@ -27,6 +37,9 @@ interface Actions {
   setCurriculum(text: string, remember: boolean): void;
   clearStatus(): void;
   replace(s: Pick<State, 'termId' | 'cart' | 'prefs'>): void;
+  savePlan(name: string): void;
+  loadPlan(name: string): void;
+  deletePlan(name: string): void;
   reset(): void;
 }
 
@@ -36,6 +49,7 @@ const initial = (): State => ({
   prefs: { ...DEFAULT_PREFS },
   curriculumText: '',
   rememberStatus: false,
+  savedPlans: [],
 });
 
 const toggle = (list: string[] | undefined, id: string) =>
@@ -67,6 +81,34 @@ export const useStore = create<State & Actions>()(
         setCurriculum: (text, remember) => set({ curriculumText: text, rememberStatus: remember }),
         clearStatus: () => set({ curriculumText: '', rememberStatus: false }),
         replace: (next) => set({ termId: next.termId, cart: next.cart, prefs: next.prefs }),
+        savePlan: (name) =>
+          set((s) => {
+            const plan: SavedPlan = {
+              name,
+              termId: s.termId,
+              cart: structuredClone(s.cart),
+              prefs: structuredClone(s.prefs),
+              savedAt: new Date().toISOString(),
+            };
+            const rest = s.savedPlans.filter((p) => p.name !== name);
+            const idx = s.savedPlans.findIndex((p) => p.name === name);
+            return {
+              savedPlans:
+                idx === -1 ? [...rest, plan] : s.savedPlans.map((p) => (p.name === name ? plan : p)),
+            };
+          }),
+        loadPlan: (name) =>
+          set((s) => {
+            const p = s.savedPlans.find((x) => x.name === name);
+            return p
+              ? {
+                  termId: p.termId,
+                  cart: structuredClone(p.cart),
+                  prefs: { ...DEFAULT_PREFS, ...structuredClone(p.prefs) },
+                }
+              : s;
+          }),
+        deletePlan: (name) => set((s) => ({ savedPlans: s.savedPlans.filter((p) => p.name !== name) })),
         reset: () => set(initial()),
       };
     },
@@ -82,6 +124,7 @@ export const useStore = create<State & Actions>()(
         termId: s.termId,
         cart: s.cart,
         prefs: s.prefs,
+        savedPlans: s.savedPlans,
         ...(s.rememberStatus ? { curriculumText: s.curriculumText, rememberStatus: true } : {}),
       }),
     },

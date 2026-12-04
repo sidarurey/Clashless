@@ -405,6 +405,32 @@ select {
   border: 0;
 }
 
+/* Planlarım */
+.plans-title {
+  font-size: 1rem;
+  margin: 0 0 0.35rem;
+}
+.plans .chips {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.4rem;
+}
+.plan-chip {
+  display: inline-flex;
+  align-items: center;
+}
+.plans-save {
+  display: flex;
+  gap: 0.35rem;
+}
+.plans-save input {
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.35rem 0.5rem;
+  background: var(--panel);
+}
+
 /* Meşgul saatler */
 .blocked {
   display: flex;

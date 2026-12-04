@@ -13,6 +13,7 @@ import { DifficultyBadge } from './ui/DifficultyBadge.tsx';
 import { CourseSearch } from './ui/CourseSearch.tsx';
 import { DiagnosisPanel } from './ui/Diagnosis.tsx';
 import { MyStatus } from './ui/MyStatus.tsx';
+import { Plans } from './ui/Plans.tsx';
 import { PreferencesPanel } from './ui/Preferences.tsx';
 import { Results } from './ui/Results.tsx';
 import { TermSelect } from './ui/TermSelect.tsx';
@@ -203,6 +204,13 @@ export default function App() {
             )}
           />
           <PreferencesPanel prefs={store.prefs} onChange={store.setPrefs} />
+          <Plans
+            plans={store.savedPlans}
+            canSave={store.cart.length > 0}
+            onSave={store.savePlan}
+            onLoad={store.loadPlan}
+            onDelete={store.deletePlan}
+          />
           {store.cart.length > 0 && (
             <button type="button" className="secondary" onClick={share}>
               {copied ? 'Link kopyalandı' : 'Paylaşım linkini kopyala'}
