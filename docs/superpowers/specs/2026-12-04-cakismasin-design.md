@@ -168,3 +168,9 @@ Proje sahibi: Ocak sürümü yalnızca mühendislik için değil, **tüm fakült
 - **Ocak hedefi:** Arayüz, çözücü ve öğrenci durumu tüm bölümler için çalışır (kod bölümden bağımsız). Yayın anında hangi bölümlerin verisi varsa site o bölümleri gösterir, olmayanlar için "Bu bölümün verisi henüz yok, eklemek için…" mesajı çıkar.
 - **Zorluk puanları:** Claude, verisi gelen her dersin müfredatını okuyup puanlar (§7). Ders sayısı çok artacağı için toplu çalışma yardımcı ajanlarla yapılır, ölçek tanımı (`docs/zorluk-olcegi.md`) tutarlılığı sağlar.
 - Arama, bölüm/fakülte filtresi ve öğrencinin bölümünün ("Mevcut Müfredat" yapıştırıldıysa) varsayılan seçimi kazanır.
+
+## 11. Zorluk puanlamasına öğrenci bilgisi (proje sahibinden, 4 Aralık 2026)
+
+- **Dil seçmelileri:** devam zorunlu, ama notlar genelde yüksek ve geçmesi kolay. Puanlamada düşük zorluk (yaklaşık 2–3) verilir. "Devam zorunlu" etiketi eklenir.
+- **Genel kural:** Öğrencilerin bilinen deneyimleri (proje sahibinin ve ileride öğrenci puanlarının) müfredattan çıkan tahminin önüne geçer. Claude puanlarken `docs/zorluk-olcegi.md`'deki "öğrenci bilgisi" notlarını uygular.
+- **Etiket:** "Devam zorunlu" — ECTS detayında değerlendirmede "Katılım/Devam" kalemi varsa, "Gereksinimler ve Politikalar" metninde devam şartı geçiyorsa veya ders bir dil dersiyse.
