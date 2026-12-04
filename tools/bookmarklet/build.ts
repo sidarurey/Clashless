@@ -12,6 +12,7 @@ const out = await build({
 const code = out.outputFiles[0]!.text.trim();
 const href = 'javascript:' + encodeURIComponent(code);
 mkdirSync('dist-tools', { recursive: true });
+mkdirSync('public', { recursive: true }); // temiz klonda public/ yok (içindekiler git'te değil)
 writeFileSync('dist-tools/bookmarklet.txt', href + '\n');
 
 // Gönüllüler için kurulum sayfası (site ile birlikte yayınlanır: /yer-imi.html)
