@@ -77,6 +77,9 @@ export interface Term {
   label: string;
   /** ISO tarih, "2026-12-04" */
   updatedAt: string;
+  /** Dönemin ilk ders günü ve son ders günü ("2027-01-25"); takvim dışa aktarımı için */
+  startDate?: string;
+  endDate?: string;
   courses: Course[];
   /** Seçmeli listeleri (ECTS), ad → ders kodları */
   electiveLists?: { name: string; codes: string[] }[];
@@ -164,6 +167,14 @@ export const termSchema: z.ZodType<Term> = z.object({
   id: z.string().min(1),
   label: z.string(),
   updatedAt: z.string(),
+  startDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  endDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   courses: z.array(courseSchema),
   electiveLists: z.array(z.object({ name: z.string(), codes: z.array(z.string()) })).optional(),
 });

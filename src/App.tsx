@@ -225,7 +225,16 @@ export default function App() {
             </div>
           )}
           {solver.result && solver.result.schedules.length > 0 && (
-            <Results result={solver.result} courses={courses} index={index} onIndex={setIndex} />
+            <Results
+              result={solver.result}
+              courses={courses}
+              index={index}
+              onIndex={setIndex}
+              termDates={
+                term?.startDate && term.endDate ? { start: term.startDate, end: term.endDate } : undefined
+              }
+              onExclude={store.excludeSection}
+            />
           )}
           {solver.result?.timedOut && solver.result.schedules.length === 0 && (
             <p className="note" role="status">

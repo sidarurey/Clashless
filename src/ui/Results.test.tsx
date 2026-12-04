@@ -78,4 +78,38 @@ describe('Results', () => {
     render(<Results result={result(1)} courses={[c]} index={0} onIndex={() => {}} />);
     expect(screen.getByText('Ders yükü: 153 saat · ortalama zorluk 6.1/10')).toBeInTheDocument();
   });
+
+  it('dönem tarihleri varsa takvim dosyası indirir', async () => {
+    const create = vi.fn(() => 'blob:x');
+    const revoke = vi.fn();
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke }));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    render(
+      <Results
+        result={result(1)}
+        courses={[CMPE351]}
+        index={0}
+        onIndex={() => {}}
+        termDates={{ start: '2027-01-25', end: '2027-04-22' }}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Takvime aktar (.ics)' }));
+    expect(create).toHaveBeenCalled();
+    expect(click).toHaveBeenCalled();
+    click.mockRestore();
+  });
+
+  it('dönem tarihleri yoksa takvim düğmesi görünmez', () => {
+    render(<Results result={result(1)} courses={[CMPE351]} index={0} onIndex={() => {}} />);
+    expect(screen.queryByRole('button', { name: /Takvime aktar/ })).toBeNull();
+  });
+
+  it('"bu section dolarsa" ile section hariç tutulur', async () => {
+    const onExclude = vi.fn();
+    render(
+      <Results result={result(1)} courses={[CMPE351]} index={0} onIndex={() => {}} onExclude={onExclude} />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'CMPE 351.01 dolarsa alternatif bul' }));
+    expect(onExclude).toHaveBeenCalledWith('CMPE 351', 'CMPE 351.01');
+  });
 });

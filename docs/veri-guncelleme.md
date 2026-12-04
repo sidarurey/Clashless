@@ -39,8 +39,10 @@ sayfaysa yer imi bunu söyler; her sayfayı açıp tekrar tıkla. Genel Eğitim 
 ## 3. Birleştir
 
 ```bash
-npm run merge -- --term 2026-2 --label "2026-2027 Bahar"
+npm run merge -- --term 2026-2 --label "2026-2027 Bahar" --start 2027-01-25 --end 2027-04-22
 ```
+
+`--start` / `--end`: dönemin ilk ve son ders günü (akademik takvimden); "Takvime aktar" düğmesi bunlarla çalışır.
 
 Çıktı: `public/data/2026-2.json` ve `public/data/terms.json`. Hata olursa mesajda ders kodu yazar.
 Başka döneme ait bir dosya (`termId` ≠ `--term`) ya da başka akademik yıla ait detay dosyası birleştirmeyi

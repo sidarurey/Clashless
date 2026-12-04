@@ -13,6 +13,8 @@ export interface TermMeta {
   id: string;
   label: string;
   updatedAt: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 /** Ders JSON'larını tek dönem dosyasında birleştirir; geçersiz veride Error fırlatır. */
@@ -121,7 +123,9 @@ function main() {
   const id = arg('term');
   const label = arg('label');
   if (!id || !label) {
-    console.error('Kullanım: npm run merge -- --term 2026-2 --label "2026-2027 Bahar"');
+    console.error(
+      'Kullanım: npm run merge -- --term 2026-2 --label "2026-2027 Bahar" [--start 2027-01-25 --end 2027-04-22]',
+    );
     process.exit(1);
   }
   const rawDir = resolve('data-raw', id);
@@ -136,11 +140,15 @@ function main() {
     .map((f) => JSON.parse(readFileSync(join(rawDir, f), 'utf8')) as DetailFile);
   const now = new Date();
   const pad = (n: number) => String(n).padStart(2, '0');
+  const start = arg('start');
+  const end = arg('end');
   const meta = {
     id,
     label,
-    updatedAt: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
-  }; // yerel tarih
+    updatedAt: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`, // yerel tarih
+    ...(start ? { startDate: start } : {}),
+    ...(end ? { endDate: end } : {}),
+  };
   const ratingsPath = join(rawDir, 'difficulty.json');
   const ratings = existsSync(ratingsPath)
     ? difficultyFileSchema.parse(JSON.parse(readFileSync(ratingsPath, 'utf8')))

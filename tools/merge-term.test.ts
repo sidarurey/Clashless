@@ -222,3 +222,13 @@ describe('M7 — zorluk puanı eşleşme uyarıları', () => {
     expect(warnings).toContain('YOK 1: zorluk puanı var ama ders bu dönemde yok.');
   });
 });
+
+describe('mergeCourses — dönem tarihleri', () => {
+  it('başlangıç ve bitiş tarihini dönem dosyasına yazar', () => {
+    const { term } = mergeCourses([], { ...meta, startDate: '2027-01-25', endDate: '2027-04-22' });
+    expect(term).toMatchObject({ startDate: '2027-01-25', endDate: '2027-04-22' });
+  });
+  it('geçersiz tarih biçimini reddeder', () => {
+    expect(() => mergeCourses([], { ...meta, startDate: '25.01.2027', endDate: '2027-04-22' })).toThrow();
+  });
+});

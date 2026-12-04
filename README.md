@@ -26,6 +26,9 @@ tercihlerine göre sıralar.
   danışmana götürülecek şekilde kırmızıyla işaretler.
 - **Çapraz lab:** hoca onayıyla başka section'ın labını almak için ders bazında seçenek.
 - **SIS'e benzer haftalık tablo**, açık/koyu tema, mobil uyumlu.
+- **Takvime aktar (.ics):** seçtiğin program, dönem boyunca haftalık tekrarlayan etkinlikler olarak telefon/Google
+  Takvim'e aktarılır (İstanbul saati).
+- **"Bu section dolarsa" B planı:** kayıt günü bir section dolunca tek tıkla onu çıkar, alternatif programlar anında gelir.
 - **Paylaşım linki:** sepet ve tercihler URL'de; öğrenci notları asla linke girmez.
 
 - **Ders zorluk puanları:** ara sınav, final ve proje/ödev için ayrı 1–10 puan ve gerekçe; genel puan not
