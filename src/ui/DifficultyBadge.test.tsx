@@ -1,0 +1,36 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { DifficultyBadge } from './DifficultyBadge.tsx';
+
+const d = {
+  overall: 6.1,
+  workloadScore: 5.5,
+  tags: ['Proje ağırlıklı'],
+  components: [
+    { type: 'Proje', score: 7, reason: 'Dönem boyu proje.', percent: 50 },
+    { type: 'Ara Sınav', score: 5, reason: 'ER ve SQL.', percent: 25 },
+    { type: 'Dönem Sonu Sınavı', score: 6, reason: 'Normal formlar.', percent: 25 },
+  ],
+};
+
+describe('DifficultyBadge', () => {
+  it('özeti yazar', () => {
+    render(<DifficultyBadge difficulty={d} />);
+    expect(
+      screen.getByRole('button', { name: 'Zorluk 6.1/10 · Proje 7 · Ara sınav 5 · Final 6' }),
+    ).toBeInTheDocument();
+  });
+
+  it('tıklanınca gerekçeleri ve uyarıyı gösterir', async () => {
+    render(<DifficultyBadge difficulty={d} />);
+    await userEvent.click(screen.getByRole('button'));
+    expect(screen.getByText('Dönem boyu proje.')).toBeInTheDocument();
+    expect(screen.getByText('Proje ağırlıklı')).toBeInTheDocument();
+    expect(screen.getByText('Müfredata dayalı tahmindir, öğrenci görüşü değildir.')).toBeInTheDocument();
+  });
+
+  it('veri yoksa söyler', () => {
+    render(<DifficultyBadge />);
+    expect(screen.getByText('Zorluk: veri yok')).toBeInTheDocument();
+  });
+});

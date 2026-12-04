@@ -84,3 +84,40 @@ describe('mergeCourses — ders detayları', () => {
     ).toThrow('CMPE 351: detay dosyası 2025 akademik yılına ait, beklenen 2026');
   });
 });
+
+describe('mergeCourses — zorluk puanları', () => {
+  const detail = (h: number) => ({
+    ects: 6,
+    year: 3,
+    theoryHours: 3,
+    practiceHours: 2,
+    workloadHours: h,
+    assessment: [{ type: 'Proje', count: 1, percent: 100 }],
+    prereqCodes: [],
+    weeklyTopics: [],
+  });
+  const rating = (code: string, score: number) => ({
+    code,
+    components: [{ type: 'Proje', score, reason: 'r' }],
+  });
+
+  it('detay + puan olan derse zorluk ekler (yük yüzdeliği dönem içinden)', () => {
+    const { term } = mergeCourses(
+      [course('A 1'), course('B 1')],
+      meta,
+      [
+        { code: 'A 1', academicYear: 2026, detail: detail(100) },
+        { code: 'B 1', academicYear: 2026, detail: detail(200) },
+      ],
+      [rating('A 1', 5), rating('B 1', 5)],
+    );
+    expect(term.courses.map((c) => c.difficulty?.workloadScore)).toEqual([1, 10]);
+    expect(term.courses[0]!.difficulty?.overall).toBe(4.2);
+  });
+
+  it('detayı olmayan dersin puanını uyarıyla atlar', () => {
+    const { term, warnings } = mergeCourses([course('A 1')], meta, [], [rating('A 1', 5)]);
+    expect(term.courses[0]!.difficulty).toBeUndefined();
+    expect(warnings).toContain('A 1: zorluk puanı var ama detay sayfası yok; puan atlandı.');
+  });
+});

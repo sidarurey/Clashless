@@ -628,6 +628,56 @@ select {
   padding-left: 1.1rem;
 }
 
+/* Zorluk */
+.diff-wrap {
+  margin-top: 0.3rem;
+}
+.diff {
+  font-size: 0.75rem;
+  border-radius: 4px;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.diff-none {
+  cursor: default;
+  color: var(--ink-soft);
+}
+.diff-easy {
+  border-color: #2f9e62;
+}
+.diff-mid {
+  border-color: #c98a12;
+}
+.diff-hard {
+  border-color: var(--conflict);
+}
+.diff-detail {
+  font-size: 0.82rem;
+  margin-top: 0.35rem;
+}
+.diff-detail ul {
+  margin: 0;
+  padding-left: 1rem;
+}
+.diff-detail li + li {
+  margin-top: 0.25rem;
+}
+.tags {
+  margin: 0.35rem 0;
+}
+.tags .badge {
+  margin: 0 0.3rem 0 0;
+}
+.load {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

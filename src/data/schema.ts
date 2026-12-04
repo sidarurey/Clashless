@@ -46,6 +46,15 @@ export interface CourseDetail {
   policyText?: string;
 }
 
+export interface DifficultyEstimate {
+  /** 1–10, tek ondalık */
+  overall: number;
+  components: { type: string; score: number; reason: string; percent: number }[];
+  /** 1–10, ders yükü yüzdeliğinden */
+  workloadScore: number;
+  tags: string[];
+}
+
 export interface Course {
   code: string;
   name: string;
@@ -55,6 +64,7 @@ export interface Course {
   /** AKTS kredisi */
   ects?: number;
   detail?: CourseDetail;
+  difficulty?: DifficultyEstimate;
   sections: Section[];
 }
 
@@ -114,6 +124,21 @@ const courseSchema = z
         prereqCodes: z.array(z.string()),
         weeklyTopics: z.array(z.object({ week: z.number().int(), topic: z.string() })),
         policyText: z.string().optional(),
+      })
+      .optional(),
+    difficulty: z
+      .object({
+        overall: z.number().min(1).max(10),
+        components: z.array(
+          z.object({
+            type: z.string(),
+            score: z.number().min(1).max(10),
+            reason: z.string(),
+            percent: z.number(),
+          }),
+        ),
+        workloadScore: z.number().min(1).max(10),
+        tags: z.array(z.string()),
       })
       .optional(),
     sections: z.array(sectionSchema),

@@ -58,4 +58,24 @@ describe('Results', () => {
     render(<Results result={r} courses={[CMPE351]} index={0} onIndex={() => {}} />);
     expect(screen.getByText('Sığmadığı için bırakıldı: CMPE 411')).toBeInTheDocument();
   });
+
+  it('programın toplam ders yükünü ve ortalama zorluğunu gösterir', () => {
+    const detail = {
+      ects: 6,
+      year: 3,
+      theoryHours: 3,
+      practiceHours: 2,
+      workloadHours: 153,
+      assessment: [],
+      prereqCodes: [],
+      weeklyTopics: [],
+    };
+    const c = {
+      ...CMPE351,
+      detail,
+      difficulty: { overall: 6.1, components: [], workloadScore: 5, tags: [] },
+    };
+    render(<Results result={result(1)} courses={[c]} index={0} onIndex={() => {}} />);
+    expect(screen.getByText('Ders yükü: 153 saat · ortalama zorluk 6.1/10')).toBeInTheDocument();
+  });
 });

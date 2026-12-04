@@ -6,6 +6,7 @@ import { useSolver } from './solver/useSolver.ts';
 import { useStore } from './state/store.ts';
 import { decodeState, encodeState } from './state/urlState.ts';
 import { Cart } from './ui/Cart.tsx';
+import { DifficultyBadge } from './ui/DifficultyBadge.tsx';
 import { CourseSearch } from './ui/CourseSearch.tsx';
 import { DiagnosisPanel } from './ui/Diagnosis.tsx';
 import { PreferencesPanel } from './ui/Preferences.tsx';
@@ -111,6 +112,9 @@ export default function App() {
             onCrossLab={store.setAllowCrossLab}
             onPin={store.pinSection}
             onExclude={store.excludeSection}
+            extra={(code) => (
+              <DifficultyBadge difficulty={courses.find((c) => c.code === code)?.difficulty} />
+            )}
           />
           <PreferencesPanel prefs={store.prefs} onChange={store.setPrefs} />
           {store.cart.length > 0 && (

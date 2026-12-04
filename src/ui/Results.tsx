@@ -1,4 +1,5 @@
 import type { Course } from '../data/schema.ts';
+import { termLoad } from '../difficulty/estimate.ts';
 import type { SolveResult } from '../solver/solve.ts';
 import { slotsSentence } from './format.ts';
 import { WeeklyGrid } from './WeeklyGrid.tsx';
@@ -15,6 +16,8 @@ export function Results({ result, courses, index, onIndex }: Props) {
   const i = Math.min(index, n - 1);
   const current = result.schedules[i]!;
   const crossLab = current.options.some((o) => o.crossLab);
+  const inSchedule = new Set(current.options.map((o) => o.courseCode));
+  const load = termLoad(courses.filter((c) => inSchedule.has(c.code)));
   return (
     <section className="results-panel" aria-live="polite">
       <div className="results-bar">
@@ -39,6 +42,12 @@ export function Results({ result, courses, index, onIndex }: Props) {
           </button>
         </div>
       </div>
+      {load.workloadHours > 0 && (
+        <p className="load">
+          Ders yükü: {Math.round(load.workloadHours)} saat
+          {load.avgDifficulty !== null && ` · ortalama zorluk ${load.avgDifficulty}/10`}
+        </p>
+      )}
       {current.droppedCourses.length > 0 && (
         <p className="note">Sığmadığı için bırakıldı: {current.droppedCourses.join(', ')}</p>
       )}

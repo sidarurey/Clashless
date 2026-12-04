@@ -1,6 +1,12 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseTerm, type Course, type CourseDetail, type Term } from '../src/data/schema.ts';
+import {
+  combineDifficulty,
+  difficultyFileSchema,
+  workloadPercentiles,
+  type CourseRating,
+} from '../src/difficulty/estimate.ts';
 
 export interface TermMeta {
   id: string;
@@ -19,6 +25,7 @@ export function mergeCourses(
   courses: (Course & { termId?: string })[],
   meta: TermMeta,
   details?: DetailFile[],
+  ratings?: CourseRating[],
 ): { term: Term; warnings: string[] } {
   const warnings: string[] = [];
   const byCode = new Map<string, Course>();
@@ -41,6 +48,20 @@ export function mergeCourses(
       const d = detailByCode.get(c.code);
       if (d) c.detail = d;
       else warnings.push(`${c.code}: detay sayfası yok (zorluk ve ön koşul bilgisi eksik kalacak).`);
+    }
+  }
+  if (ratings) {
+    const pct = workloadPercentiles([...byCode.values()]);
+    for (const r of ratings) {
+      const c = byCode.get(r.code);
+      if (!c) continue;
+      if (!c.detail) {
+        warnings.push(`${r.code}: zorluk puanı var ama detay sayfası yok; puan atlandı.`);
+        continue;
+      }
+      c.difficulty = combineDifficulty(r, c.detail, pct.get(c.code) ?? 0.5, {
+        hasLab: c.sections.some((s) => s.parent !== null),
+      });
     }
   }
   const sorted = [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code, 'tr'));
@@ -67,7 +88,11 @@ function main() {
     .filter((f) => f.endsWith('.detail.json'))
     .map((f) => JSON.parse(readFileSync(join(rawDir, f), 'utf8')) as DetailFile);
   const meta = { id, label, updatedAt: new Date().toISOString().slice(0, 10) };
-  const { term, warnings } = mergeCourses(courses, meta, details);
+  const ratingsPath = join(rawDir, 'difficulty.json');
+  const ratings = existsSync(ratingsPath)
+    ? difficultyFileSchema.parse(JSON.parse(readFileSync(ratingsPath, 'utf8')))
+    : undefined;
+  const { term, warnings } = mergeCourses(courses, meta, details, ratings);
   warnings.forEach((w) => console.warn('⚠', w));
 
   const outDir = resolve('public', 'data');
