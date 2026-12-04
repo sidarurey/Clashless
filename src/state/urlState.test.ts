@@ -35,3 +35,18 @@ describe('urlState', () => {
     expect(r?.state.prefs).toEqual(DEFAULT_PREFS);
   });
 });
+
+describe('urlState — gizlilik', () => {
+  it('öğrenci müfredatı/notları paylaşım linkine girmez', () => {
+    const withStudent = { ...state, curriculumText: 'CMPE 101\t6\t2024/Bahar\tCMPE 101\tD+' } as SharedState;
+    const hash = encodeState(withStudent);
+    const json = new TextDecoder().decode(
+      Uint8Array.from(
+        atob(hash.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((hash.length + 3) % 4)),
+        (ch) => ch.charCodeAt(0),
+      ),
+    );
+    expect(json).not.toContain('D+');
+    expect(json).not.toContain('2024/Bahar');
+  });
+});

@@ -28,9 +28,14 @@ tercihlerine göre sıralar.
 - **SIS'e benzer haftalık tablo**, açık/koyu tema, mobil uyumlu.
 - **Paylaşım linki:** sepet ve tercihler URL'de; öğrenci notları asla linke girmez.
 
-Yolda (Ocak 2027 sürümü): ders zorluk puanları (ara sınav / final / proje ayrı), SIS "Mevcut Müfredat"
-yapıştırarak öğrenci durumu (geçilen dersleri gizleme, alttan dersleri otomatik ekleme, ön koşul uyarısı,
-seçmeli paket önerileri), tüm fakülteler.
+- **Ders zorluk puanları:** ara sınav, final ve proje/ödev için ayrı 1–10 puan ve gerekçe; genel puan not
+  ağırlıkları ve ders yüküyle hesaplanır ([ölçek](docs/zorluk-olcegi.md)). Program başına toplam ders yükü.
+- **Ders durumum (isteğe bağlı):** SIS "Mevcut Müfredat" sayfasını yapıştır → C ve üstüyle geçilen dersler
+  aramada gizlenir, C-/D+/D "tekrar alınabilir" etiketi alır, kalınan dersler otomatik "zorunlu" eklenir,
+  ön koşul ve "SIS: uygun değil" uyarıları, müfredat ve **seçmeli paket** önerileri. Metin yalnızca tarayıcıda
+  işlenir; sunucuya gitmez, paylaşım linkine girmez, "Bu cihazda hatırla" seçilmezse diske yazılmaz.
+
+Yolda (Ocak 2027 sürümü): gerçek Bahar 2027 verisi, tüm fakülteler, yayın.
 
 ## Nasıl çalışır?
 

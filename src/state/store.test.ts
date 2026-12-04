@@ -64,3 +64,22 @@ describe('store', () => {
     spy.mockRestore();
   });
 });
+
+describe('store — öğrenci durumu', () => {
+  it("hatırla kapalıyken müfredat localStorage'a yazılmaz", () => {
+    const spy = vi.spyOn(Storage.prototype, 'setItem');
+    useStore.getState().setCurriculum('GİZLİ-NOT', false);
+    const written = spy.mock.calls.map((c) => String(c[1])).join('');
+    expect(written).not.toContain('GİZLİ-NOT');
+    expect(useStore.getState().curriculumText).toBe('GİZLİ-NOT');
+    spy.mockRestore();
+  });
+
+  it('hatırla açıkken yazılır, "Verilerimi sil" siler', () => {
+    useStore.getState().setCurriculum('NOT-1', true);
+    expect(localStorage.getItem('clashless:v1')).toContain('NOT-1');
+    useStore.getState().clearStatus();
+    expect(useStore.getState().curriculumText).toBe('');
+    expect(localStorage.getItem('clashless:v1') ?? '').not.toContain('NOT-1');
+  });
+});

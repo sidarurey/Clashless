@@ -5,10 +5,13 @@ import type { SolveRequest } from './solver/solve.ts';
 import { useSolver } from './solver/useSolver.ts';
 import { useStore } from './state/store.ts';
 import { decodeState, encodeState } from './state/urlState.ts';
+import { parseCurriculum } from './student/parseCurriculum.ts';
+import { buildStatus, prereqWarning } from './student/status.ts';
 import { Cart } from './ui/Cart.tsx';
 import { DifficultyBadge } from './ui/DifficultyBadge.tsx';
 import { CourseSearch } from './ui/CourseSearch.tsx';
 import { DiagnosisPanel } from './ui/Diagnosis.tsx';
+import { MyStatus } from './ui/MyStatus.tsx';
 import { PreferencesPanel } from './ui/Preferences.tsx';
 import { Results } from './ui/Results.tsx';
 import { TermSelect } from './ui/TermSelect.tsx';
@@ -76,6 +79,29 @@ export default function App() {
   const shown = solver.result?.schedules[Math.min(index, (solver.result?.schedules.length ?? 1) - 1)];
   const inCart = useMemo(() => new Set(store.cart.map((c) => c.courseCode)), [store.cart]);
 
+  // Öğrenci durumu (yalnızca tarayıcıda): geçilenleri gizle, durum etiketleri ve uyarılar.
+  const status = useMemo(
+    () => (store.curriculumText ? buildStatus(parseCurriculum(store.curriculumText)) : null),
+    [store.curriculumText],
+  );
+  const { hidden, badges } = useMemo(() => {
+    const hidden = new Set<string>();
+    const badges = new Map<string, string[]>();
+    for (const c of courses) {
+      const list: string[] = [];
+      const st = status?.states.get(c.code);
+      if (st === 'passed-locked' || st === 'in-progress') hidden.add(c.code);
+      if (st === 'passed-retakeable') list.push('Tekrar alınabilir');
+      if (st === 'failed') list.push('Alttan');
+      if (status?.ineligible.has(c.code)) list.push('SIS: uygun değil');
+      if (status && c.detail && prereqWarning(c.detail.prereqCodes, c.prereqText, status))
+        list.push('Ön koşul eksik');
+      if (c.difficulty) list.push(`Zorluk ${c.difficulty.overall}`);
+      if (list.length) badges.set(c.code, list);
+    }
+    return { hidden, badges };
+  }, [courses, status]);
+
   const share = async () => {
     const url = `${window.location.origin}${window.location.pathname}${HASH_PREFIX}${encodeState(store)}`;
     try {
@@ -102,7 +128,24 @@ export default function App() {
               {notice}
             </p>
           )}
-          <CourseSearch courses={courses} inCart={inCart} onAdd={store.addCourse} />
+          {term && (
+            <MyStatus
+              term={term}
+              text={store.curriculumText}
+              remember={store.rememberStatus}
+              inCart={inCart}
+              onLoad={store.setCurriculum}
+              onClear={store.clearStatus}
+              onAdd={store.addCourse}
+            />
+          )}
+          <CourseSearch
+            courses={courses}
+            inCart={inCart}
+            onAdd={(code) => store.addCourse(code)}
+            hidden={hidden}
+            badges={badges}
+          />
           <Cart
             items={store.cart}
             courses={courses}

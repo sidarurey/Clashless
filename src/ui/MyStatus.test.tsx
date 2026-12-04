@@ -1,0 +1,62 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import type { Term } from '../data/schema.ts';
+import { course, sec } from '../test-data/courses.ts';
+import { MyStatus } from './MyStatus.tsx';
+
+const sample = readFileSync(resolve(process.cwd(), 'src/student/fixtures/mufredat-ornek.txt'), 'utf8');
+const c = (code: string) => course(code, [sec(code, '01', [[0, [9]]])]);
+const term: Term = {
+  id: '2026-2',
+  label: 'Bahar',
+  updatedAt: '2026-12-04',
+  courses: ['MATH 102', 'CMPE 305', 'CMPE 343'].map(c),
+  electiveLists: [{ name: 'CMPE Bölüm Listesi', codes: ['CMPE 305', 'CMPE 343'] }],
+};
+
+function setup(text = '') {
+  const props = {
+    term,
+    text,
+    remember: false,
+    inCart: new Set<string>(),
+    onLoad: vi.fn(),
+    onClear: vi.fn(),
+    onAdd: vi.fn(),
+  };
+  render(<MyStatus {...props} />);
+  return props;
+}
+
+describe('MyStatus', () => {
+  it('yapıştırılan metni yükler, alttan dersleri otomatik ekler', async () => {
+    const p = setup();
+    fireEvent.change(screen.getByLabelText(/Mevcut Müfredat/), { target: { value: sample } });
+    await userEvent.click(screen.getByRole('button', { name: 'Ders durumumu yükle' }));
+    expect(p.onLoad).toHaveBeenCalledWith(sample, false);
+    expect(p.onAdd).toHaveBeenCalledWith('MATH 102', true);
+  });
+
+  it('yüklüyken özet ve seçmeli boşluklarını gösterir', () => {
+    setup(sample);
+    expect(screen.getByText(/1 ders alttan/)).toBeInTheDocument();
+    expect(screen.getByText('CMPE Bölüm Listesi (5 kr)')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'CMPE 305 ekle' }).length).toBeGreaterThan(0);
+  });
+
+  it('verilerimi sil', async () => {
+    const p = setup(sample);
+    await userEvent.click(screen.getByRole('button', { name: 'Verilerimi sil' }));
+    expect(p.onClear).toHaveBeenCalled();
+  });
+
+  it('tanınmayan metinde açıklayıcı hata', async () => {
+    const p = setup();
+    fireEvent.change(screen.getByLabelText(/Mevcut Müfredat/), { target: { value: 'alakasız metin' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Ders durumumu yükle' }));
+    expect(p.onLoad).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Müfredat satırı bulunamadı');
+  });
+});

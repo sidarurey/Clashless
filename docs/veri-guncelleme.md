@@ -29,6 +29,13 @@ Aynı dersin **Ders Bilgileri** (detay) sayfasını da aç (`/Course/Detail?...`
 yer imine tıkla → `CMPE_351.detail.json` iner. Bu dosya ders yükünü, değerlendirme dağılımını, ön koşulları ve
 haftalık konuları içerir. Bunu da aynı `data-raw/<dönem>/` klasörüne koy.
 
+### Seçmeli listeleri
+
+`https://ects.bilgi.edu.tr/Elective` sayfasında program tipini (Lisans) ve bölümü seç, listeyi aç
+(örn. "CMPE Fakülte Listesi"). Yer imine tıkla → `CMPE_Fak_lte_Listesi.p1.elective.json` iner. Liste birden çok
+sayfaysa yer imi bunu söyler; her sayfayı açıp tekrar tıkla. Genel Eğitim (GE) listeleri için bölüm yerine
+"Genel Eğitim Listeleri"ni seç. Listedeki derslerin program ve detay sayfaları da ayrıca dışa aktarılmalıdır.
+
 ## 3. Birleştir
 
 ```bash
@@ -37,4 +44,5 @@ npm run merge -- --term 2026-2 --label "2026-2027 Bahar"
 
 Çıktı: `public/data/2026-2.json` ve `public/data/terms.json`. Hata olursa mesajda ders kodu yazar.
 Başka döneme ait bir dosya (`termId` ≠ `--term`) ya da başka akademik yıla ait detay dosyası birleştirmeyi
-durdurur. Detay dosyası olmayan dersler için uyarı verilir.
+durdurur. Detay dosyası olmayan dersler ve eksik liste sayfaları için uyarı verilir.
+Zorluk puanları `data-raw/<dönem>/difficulty.json` dosyasından okunur ([ölçek](zorluk-olcegi.md)).

@@ -63,3 +63,32 @@ it('paylaşım linkinde bu dönemde olmayan dersi bildirir', async () => {
   render(<App />);
   expect(await screen.findByText('1 ders bu dönemde bulunamadı: YOK 999')).toBeInTheDocument();
 });
+
+it('ders durumu yüklüyken geçilen ders aramada gizlenir, tekrar alınabilir etiketlenir', async () => {
+  const { default: userEvent } = await import('@testing-library/user-event');
+  const twoCourses = {
+    ...term,
+    courses: [
+      { ...CMPE351, name: 'Veritabanı Sistemleri' },
+      { ...CMPE351, code: 'CMPE 352', name: 'İleri Veritabanı', sections: [] },
+    ],
+  };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => ({
+      ok: true,
+      json: async () => (url.endsWith('terms.json') ? terms : twoCourses),
+    })),
+  );
+  useStore
+    .getState()
+    .setCurriculum(
+      '3. YIL / GÜZ\nCMPE 351\t6\t2026/Güz\tCMPE 351\tB\t\t\nCMPE 352\t6\t2026/Güz\tCMPE 352\tD\t\t\n',
+      false,
+    );
+  render(<App />);
+  await screen.findByText('Veri güncellemesi: 4 Aralık 2026');
+  await userEvent.type(screen.getByRole('searchbox'), 'cmpe');
+  expect(screen.queryByRole('button', { name: /CMPE 351/ })).toBeNull();
+  expect(screen.getByRole('button', { name: /CMPE 352/ })).toHaveTextContent('Tekrar alınabilir');
+});

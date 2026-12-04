@@ -20,7 +20,7 @@ describe('exportPage', () => {
     const doc = new DOMParser().parseFromString('<p>x</p>', 'text/html');
     expect(exportPage(doc, 'https://www.bilgi.edu.tr/')).toEqual({
       ok: false,
-      error: 'Bu bir ECTS ders programı ya da ders detay sayfası değil',
+      error: 'Bu bir ECTS ders programı, ders detay ya da seçmeli liste sayfası değil',
     });
   });
 });
@@ -63,5 +63,18 @@ describe('exportPage — ders detay sayfası', () => {
     expect(out.filename).toBe('CMPE_351.detail.json');
     const data = JSON.parse(out.json);
     expect(data).toMatchObject({ code: 'CMPE 351', academicYear: 2026, detail: { workloadHours: 153 } });
+  });
+});
+
+describe('exportPage — seçmeli liste sayfası', () => {
+  it('<liste>.p<sayfa>.elective.json', () => {
+    const out = exportPage(
+      load('ects-elective-cmpe-fakulte.html'),
+      'https://ects.bilgi.edu.tr/Elective/Detail?catalog_electiveId=214209',
+    );
+    if (!out.ok) throw new Error(out.error);
+    expect(out.filename).toBe('CMPE_Fak_lte_Listesi.p1.elective.json');
+    expect(JSON.parse(out.json)).toMatchObject({ name: 'CMPE Fakülte Listesi', page: 1, pageCount: 2 });
+    expect(out.warnings).toEqual(['Bu liste 2 sayfa; diğer sayfaları da açıp yer imine tıkla.']);
   });
 });

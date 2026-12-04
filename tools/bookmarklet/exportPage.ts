@@ -1,4 +1,5 @@
 import { parseEctsDetail } from '../../src/ingest/parseEctsDetail.ts';
+import { parseEctsElectiveList } from '../../src/ingest/parseEctsElectiveList.ts';
 import { parseEctsSchedulePage } from '../../src/ingest/parseEctsSchedule.ts';
 
 export type ExportResult =
@@ -46,8 +47,20 @@ export function exportPage(doc: Document, url: string): ExportResult {
         warnings: [],
       };
     }
+    if (/\/Elective\/Detail$/i.test(path)) {
+      const list = parseEctsElectiveList(doc);
+      return {
+        ok: true,
+        filename: `${safe(list.name)}.p${list.page}.elective.json`,
+        json: JSON.stringify(list, null, 2),
+        warnings:
+          list.pageCount > 1
+            ? [`Bu liste ${list.pageCount} sayfa; diğer sayfaları da açıp yer imine tıkla.`]
+            : [],
+      };
+    }
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
-  return { ok: false, error: 'Bu bir ECTS ders programı ya da ders detay sayfası değil' };
+  return { ok: false, error: 'Bu bir ECTS ders programı, ders detay ya da seçmeli liste sayfası değil' };
 }

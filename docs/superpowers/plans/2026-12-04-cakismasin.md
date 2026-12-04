@@ -12,9 +12,10 @@
 
 ## Durum (4 Aralık 2026)
 
-- ✅ Task 1–10 tamamlandı (iskelet, şema, ECTS ayrıştırıcı, bookmarklet + birleştirme, maskeler, çözücü, açıklama/uyarılar, durum + worker + paylaşım linki, arayüz). 115 test geçiyor.
+- ✅ Task 1–10 tamamlandı (iskelet, şema, ECTS ayrıştırıcı, bookmarklet + birleştirme, maskeler, çözücü, açıklama/uyarılar, durum + worker + paylaşım linki, arayüz).
+- ✅ Task 10a–10d tamamlandı (ders detayı, zorluk puanları + ölçek, SIS müfredat ayrıştırıcı + not kuralları, seçmeli listeleri + "Ders durumum" paneli). Gerçek SIS biçimi doğrulandı (8 dönem başlığı, 50 satır, satır başına 7 hücre). 198 test geçiyor.
 - ✅ Faz 1 bağımsız incelemesi yapıldı, 6 önemli bulgu düzeltildi (ayrıntı: spec §12).
-- ⏳ Sırada: 10a (ders detayı), 10b (zorluk), 10c–10d (öğrenci durumu, seçmeliler), 11 (gerçek veri), 12 (yayın).
+- ⏳ Sırada: faz 2 bağımsız incelemesi, 11 (gerçek veri), 12 (yayın).
 - Terim: arayüzde "şube" yerine "section".
 
 ## Global Constraints

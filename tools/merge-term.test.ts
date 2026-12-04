@@ -121,3 +121,36 @@ describe('mergeCourses — zorluk puanları', () => {
     expect(warnings).toContain('A 1: zorluk puanı var ama detay sayfası yok; puan atlandı.');
   });
 });
+
+describe('mergeCourses — seçmeli listeleri', () => {
+  const page = (n: number, codes: string[], academicYear = 2026) => ({
+    name: 'CMPE Fakülte Listesi',
+    academicYear,
+    page: n,
+    pageCount: 2,
+    total: 3,
+    codes,
+  });
+
+  it('aynı listenin sayfalarını birleştirir', () => {
+    const { term, warnings } = mergeCourses([], meta, undefined, undefined, [
+      page(1, ['A 101', 'B 101']),
+      page(2, ['C 101']),
+    ]);
+    expect(term.electiveLists).toEqual([
+      { name: 'CMPE Fakülte Listesi', codes: ['A 101', 'B 101', 'C 101'] },
+    ]);
+    expect(warnings).toEqual([]);
+  });
+
+  it('eksik sayfayı uyarır', () => {
+    const { warnings } = mergeCourses([], meta, undefined, undefined, [page(1, ['A 101', 'B 101'])]);
+    expect(warnings).toContain('CMPE Fakülte Listesi: 2 sayfadan 1 tanesi var (eksik: 2).');
+  });
+
+  it('başka akademik yılın listesini reddeder', () => {
+    expect(() => mergeCourses([], meta, undefined, undefined, [page(1, [], 2025)])).toThrow(
+      'CMPE Fakülte Listesi: liste 2025 akademik yılına ait, beklenen 2026',
+    );
+  });
+});

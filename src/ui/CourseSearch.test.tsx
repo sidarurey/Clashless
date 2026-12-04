@@ -43,4 +43,21 @@ describe('CourseSearch', () => {
     await userEvent.click(screen.getByRole('button', { name: /CMPE 351/ }));
     expect(screen.getByRole('searchbox')).toHaveValue('');
   });
+
+  it('gizlenen dersi göstermez, etiketleri yazar', async () => {
+    render(
+      <CourseSearch
+        courses={courses}
+        inCart={new Set()}
+        onAdd={() => {}}
+        hidden={new Set(['İŞL 101'])}
+        badges={new Map([['CMPE 351', ['Tekrar alınabilir']]])}
+      />,
+    );
+    await userEvent.type(screen.getByRole('searchbox'), 'i');
+    expect(screen.queryByRole('button', { name: /İŞL 101/ })).toBeNull();
+    await userEvent.clear(screen.getByRole('searchbox'));
+    await userEvent.type(screen.getByRole('searchbox'), 'cmpe');
+    expect(screen.getByText('Tekrar alınabilir')).toBeInTheDocument();
+  });
 });

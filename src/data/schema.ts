@@ -76,6 +76,8 @@ export interface Term {
   /** ISO tarih, "2026-12-04" */
   updatedAt: string;
   courses: Course[];
+  /** Seçmeli listeleri (ECTS), ad → ders kodları */
+  electiveLists?: { name: string; codes: string[] }[];
 }
 
 const daySchema = z.union([
@@ -160,6 +162,7 @@ export const termSchema: z.ZodType<Term> = z.object({
   label: z.string(),
   updatedAt: z.string(),
   courses: z.array(courseSchema),
+  electiveLists: z.array(z.object({ name: z.string(), codes: z.array(z.string()) })).optional(),
 });
 
 /** Geçersiz veride, ilk sorunu açıklayan bir Error fırlatır. */

@@ -1,5 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import type { ElectiveListPage } from '../src/ingest/parseEctsElectiveList.ts';
 import { parseTerm, type Course, type CourseDetail, type Term } from '../src/data/schema.ts';
 import {
   combineDifficulty,
@@ -26,6 +27,7 @@ export function mergeCourses(
   meta: TermMeta,
   details?: DetailFile[],
   ratings?: CourseRating[],
+  electivePages?: ElectiveListPage[],
 ): { term: Term; warnings: string[] } {
   const warnings: string[] = [];
   const byCode = new Map<string, Course>();
@@ -65,7 +67,30 @@ export function mergeCourses(
     }
   }
   const sorted = [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code, 'tr'));
-  const term = parseTerm({ ...meta, courses: sorted });
+  let electiveLists: Term['electiveLists'];
+  if (electivePages?.length) {
+    const year = Number(meta.id.split('-')[0]);
+    const byName = new Map<string, ElectiveListPage[]>();
+    for (const p of electivePages) {
+      if (p.academicYear !== year)
+        throw new Error(`${p.name}: liste ${p.academicYear} akademik yılına ait, beklenen ${year}`);
+      byName.set(p.name, [...(byName.get(p.name) ?? []), p]);
+    }
+    electiveLists = [...byName.entries()]
+      .map(([name, pages]) => {
+        const have = new Set(pages.map((p) => p.page));
+        const count = Math.max(...pages.map((p) => p.pageCount));
+        const missing = Array.from({ length: count }, (_, i) => i + 1).filter((n) => !have.has(n));
+        if (missing.length)
+          warnings.push(`${name}: ${count} sayfadan ${have.size} tanesi var (eksik: ${missing.join(', ')}).`);
+        const codes = [...new Set(pages.flatMap((p) => p.codes))].sort((a, b) => a.localeCompare(b, 'tr'));
+        return { name, codes };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+  }
+  const term = parseTerm(
+    electiveLists ? { ...meta, courses: sorted, electiveLists } : { ...meta, courses: sorted },
+  );
   return { term, warnings };
 }
 
@@ -92,7 +117,10 @@ function main() {
   const ratings = existsSync(ratingsPath)
     ? difficultyFileSchema.parse(JSON.parse(readFileSync(ratingsPath, 'utf8')))
     : undefined;
-  const { term, warnings } = mergeCourses(courses, meta, details, ratings);
+  const electivePages = readdirSync(rawDir)
+    .filter((f) => f.endsWith('.elective.json'))
+    .map((f) => JSON.parse(readFileSync(join(rawDir, f), 'utf8')) as ElectiveListPage);
+  const { term, warnings } = mergeCourses(courses, meta, details, ratings, electivePages);
   warnings.forEach((w) => console.warn('⚠', w));
 
   const outDir = resolve('public', 'data');
