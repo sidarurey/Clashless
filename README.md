@@ -2,18 +2,25 @@
 
 _Bilgi'nin dersleri, senin programın._
 
-İstanbul Bilgi Üniversitesi öğrencileri için **çakışmasız ders programı planlayıcı**.
+İstanbul Bilgi Üniversitesi öğrencilerinin **en iyi ders programını en rahat, en kolay ve en hızlı şekilde**
+kurması için bir planlayıcı: doğru dersleri (alttan, müfredat, seçmeli paketleri) bulur, kolay ve zor dersleri
+dengeler, çakışmaları seçmeden önce gösterir ve haftanı senin tercihlerine göre kurar.
 
 > ⚠️ Resmi değildir. Ders saatlerini kayıttan önce SIS'ten doğrulayın.
 
 ## Problem
 
-SIS, ders çakışmasını ancak ders seçildikten sonra gösteriyor. Alttan/üstten ders alan öğrenciler uygun
-section kombinasyonunu elle, deneme-yanılmayla arıyor. (Bu projenin çıkış noktası: bir öğrencinin 2026 Güz
-programında 4 ayrı çakışma, toplam 5 saat.)
+Bilgi'de bir dönemin programını kurmak birkaç ayrı derdin üst üste binmesi:
 
-Clashless, almak istediğin dersleri seçtiğinde **seçmeden önce** çakışmaları gösterir ve tüm uygun programları
-tercihlerine göre sıralar.
+- **Hangi dersleri almalıyım?** Alttan kalanlar, müfredatta sırası gelenler, seçmeli paketlerinden uygun olanlar
+  ve ön koşullar SIS'te dağınık; öğrenci bunları elle eşleştiriyor.
+- **Hangisi kolay, hangisi zor?** Seçmeli seçerken ya da dönemi dengelerken dersin yükü ve zorluğu görünmüyor.
+- **Hangi section'lar sığar?** SIS çakışmayı ancak ders seçildikten sonra gösteriyor; uygun kombinasyon
+  deneme-yanılmayla aranıyor. (Çıkış noktası: bir öğrencinin 2026 Güz programında 4 çakışma, toplam 5 saat.)
+- **Haftam nasıl olacak?** Boş gün, iş/kulüp saatleri, öğle arası, kampüse kaç gün gelineceği hesaba katılmıyor.
+
+Clashless bunları tek yerde çözer: ders durumunu yapıştırırsın, doğru dersler ve kolay seçmeliler önerilir,
+tercihlerini seçersin, en iyi programlar saniyeler içinde sıralanır; danışmana gidecek metin, takvim ve resim tek tıkla hazır.
 
 ## Özellikler
 

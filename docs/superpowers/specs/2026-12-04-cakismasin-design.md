@@ -6,7 +6,13 @@
 
 İstanbul Bilgi Üniversitesi'nde ders seçimi SIS üzerinden yapılıyor. SIS çakışmayı **ancak ders seçildikten sonra** (kırmızıyla) gösteriyor; seçmeden önce "bu şubeyi alırsan şununla çakışır" demiyor. Alttan/üstten ders alan öğrenciler uygun şube kombinasyonunu elle, deneme-yanılmayla arıyor. (Örnek: proje sahibinin 2026 Güz programında 4 çakışma var: Salı 10–11 EEEN 103 ↔ CMPE 331, Salı 16 EEEN 103 lab ↔ CMPE 321, Çarşamba 11 CMPE 411 ↔ CMPE 351 lab, Cuma 16 CMPE 411 lab ↔ BUS 211 lab.)
 
-**Clashless**, öğrencinin almak istediği dersleri seçtiği, seçmeden önce çakışmaları gösteren ve tüm çakışmasız program seçeneklerini tercihlere göre sıralayıp listeleyen bir web sitesidir.
+**Clashless**, öğrencinin **en iyi ders programını en rahat, en kolay ve en hızlı şekilde** kurmasını sağlayan bir web sitesidir (proje sahibinin 5 Aralık 2026 tanımı). Çakışma kontrolü bunun yalnızca bir parçasıdır:
+- **Doğru dersler:** alttan kalanlar, müfredatta sırası gelenler, seçmeli paketlerinden uygun olanlar, ön koşullar.
+- **Doğru denge:** ders zorluğu ve yükü görünür; kolay/uygun seçmeliler öne çıkar.
+- **Rahat hafta:** boş gün, meşgul saatler, öğle arası, kampüse daha az gün.
+- **Hız:** birkaç tıkla program; danışman metni, takvim ve resim hazır.
+
+İlk tanım ("çakışmasız program planlayıcı") bu amacın daraltılmış haliydi; ürün kararları bu bütün hedefe göre verilir.
 
 **Neden şimdi / başarı ölçütü:** Proje, 3. sınıf bilgisayar mühendisliği öğrencisinin GitHub'ında CV'sini güçlendirecek özgün bir iş olacak. Başarı:
 - Bahar 2026-2027 ders kayıt döneminden önce yayında olması,

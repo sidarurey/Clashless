@@ -11,7 +11,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'zorluk.html', 'yer-imi.html'],
       manifest: {
-        name: 'Clashless — çakışmasız ders programı',
+        name: 'Clashless — Bilgi ders programı planlayıcı',
         short_name: 'Clashless',
         lang: 'tr',
         start_url: '/',
