@@ -1,5 +1,5 @@
 import type { Course } from '../data/schema.ts';
-import { orMask, sessionsToMask, type WeekMask } from './masks.ts';
+import { orMask, overlapCount, sessionsToMask, type WeekMask } from './masks.ts';
 
 export interface CourseOption {
   courseCode: string;
@@ -35,6 +35,8 @@ export function buildOptions(course: Course, opts: { allowCrossLab?: boolean } =
     }
     for (const lab of candidates) {
       const labMask = sessionsToMask(lab.sessions);
+      // Kendi teorisiyle çakışan lab seçilemez (öğrenci aynı anda iki yerde olamaz).
+      if (overlapCount(lecMask, labMask) > 0) continue;
       out.push({
         courseCode: course.code,
         sectionIds: [lec.id, lab.id],

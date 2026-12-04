@@ -9,10 +9,16 @@ export interface TermMeta {
 }
 
 /** Ders JSON'larını tek dönem dosyasında birleştirir; geçersiz veride Error fırlatır. */
-export function mergeCourses(courses: Course[], meta: TermMeta): { term: Term; warnings: string[] } {
+export function mergeCourses(
+  courses: (Course & { termId?: string })[],
+  meta: TermMeta,
+): { term: Term; warnings: string[] } {
   const warnings: string[] = [];
   const byCode = new Map<string, Course>();
-  for (const c of courses) {
+  for (const raw of courses) {
+    const { termId, ...c } = raw;
+    if (termId !== undefined && termId !== meta.id)
+      throw new Error(`${c.code}: dosya ${termId} dönemine ait, beklenen ${meta.id}`);
     if (byCode.has(c.code)) warnings.push(`${c.code} iki kez geldi; sonuncusu kullanıldı.`);
     byCode.set(c.code, c);
   }

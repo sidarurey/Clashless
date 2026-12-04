@@ -31,6 +31,8 @@ export interface Course {
   sourceUrl: string;
   prereqText?: string;
   restrictionText?: string;
+  /** AKTS kredisi */
+  ects?: number;
   sections: Section[];
 }
 
@@ -76,6 +78,7 @@ const courseSchema = z
     sourceUrl: z.string(),
     prereqText: z.string().optional(),
     restrictionText: z.string().optional(),
+    ects: z.number().positive().optional(),
     sections: z.array(sectionSchema),
   })
   .superRefine((course, ctx) => {

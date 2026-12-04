@@ -53,7 +53,6 @@ export interface SolveResult {
 }
 
 const CONFLICT_PENALTY = 10;
-const MAX_NODES = 2_000_000;
 const TIME_BUDGET_MS = 1500;
 
 export function allowedOptions(course: Course, item: CartItem, prefs: Preferences): CourseOption[] {
@@ -92,8 +91,23 @@ function* combinations<T>(arr: T[], k: number, start = 0, acc: T[] = []): Genera
   for (let i = start; i < arr.length; i++) yield* combinations(arr, k, i + 1, [...acc, arr[i]!]);
 }
 
+const popDays = (m: WeekMask) => {
+  let d = 0;
+  for (let i = 0; i < 7; i++) if (m[i]) d++;
+  return d;
+};
+
+/**
+ * Dal-sınır aramalı çözücü:
+ * - her adımda en az uyumlu seçeneği kalan ders seçilir (MRV) ve uyumsuz kalan ders olursa dal kesilir,
+ * - seçenekler artış maliyetine göre denenir,
+ * - sonuç listesi dolunca, alt sınırı (çakışma × 10 + gün × 2; ikisi de dal boyunca azalmaz) en kötü sonuçtan
+ *   kötü olmayan dallar budanır,
+ * - süre bütçesi ders bırakma seviyelerine paylaştırılır.
+ */
 export function solve(req: SolveRequest): SolveResult {
   const started = performance.now();
+  const globalDeadline = started + TIME_BUDGET_MS;
   const limit = req.limit ?? 200;
   const { prefs } = req;
   const byCode = new Map(req.courses.map((c) => [c.code, c]));
@@ -110,54 +124,97 @@ export function solve(req: SolveRequest): SolveResult {
   });
   if (items.length === 0) return done([], false);
 
-  let nodes = 0;
   let found = 0;
-  let outOfBudget = false;
-  let best: Schedule[] = [];
+  let hitDeadline = false;
+  const best: Schedule[] = [];
+  const worst = () => (best.length >= limit ? best[best.length - 1]!.score : Infinity);
+  const insert = (s: Schedule) => {
+    let lo = 0;
+    let hi = best.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (best[mid]!.score <= s.score) lo = mid + 1;
+      else hi = mid;
+    }
+    best.splice(lo, 0, s);
+    if (best.length > limit) best.pop();
+  };
 
-  const search = (subset: typeof items, dropped: string[]) => {
-    const order = [...subset].sort((a, b) => a.options.length - b.options.length);
-    if (order.some((x) => x.options.length === 0)) return;
+  const search = (subset: typeof items, dropped: string[], deadline: number) => {
+    const n = subset.length;
+    if (subset.some((x) => x.options.length === 0)) return;
+    const used = new Array<boolean>(n).fill(false);
     const chosen: CourseOption[] = [];
-    const rec = (i: number, mask: WeekMask, conflicts: number) => {
-      if (outOfBudget) return;
-      if (++nodes > MAX_NODES || (nodes % 4096 === 0 && performance.now() - started > TIME_BUDGET_MS)) {
-        outOfBudget = true;
+    let nodes = 0;
+    let stop = false;
+
+    const rec = (depth: number, mask: WeekMask, conflicts: number) => {
+      if (stop) return;
+      if ((++nodes & 1023) === 0 && performance.now() > deadline) {
+        stop = true;
+        hitDeadline = true;
         return;
       }
-      if (i === order.length) {
+      const days = popDays(mask);
+      if (conflicts * CONFLICT_PENALTY + days * 2 >= worst()) return;
+      if (depth === n) {
         found++;
         const score = scoreSchedule(mask, prefs) + conflicts * CONFLICT_PENALTY;
-        if (best.length < limit || score < best[best.length - 1]!.score) {
+        if (score < worst()) {
           const options = [...chosen];
-          best.push({ options, droppedCourses: dropped, conflictSlots: conflictSlotsOf(options), score });
-          best.sort((a, b) => a.score - b.score);
-          if (best.length > limit) best = best.slice(0, limit);
+          insert({ options, droppedCourses: dropped, conflictSlots: conflictSlotsOf(options), score });
         }
         return;
       }
-      for (const opt of order[i]!.options) {
-        const c = conflicts + overlapCount(mask, opt.mask);
-        if (c > prefs.maxConflictHours) continue;
-        chosen.push(opt);
-        rec(i + 1, orMask(mask, opt.mask), c);
-        chosen.pop();
+      // MRV + ileri kontrol
+      let pick = -1;
+      let pickOpts: { opt: CourseOption; c: number; m: WeekMask; cost: number }[] = [];
+      for (let i = 0; i < n; i++) {
+        if (used[i]) continue;
+        const compat: typeof pickOpts = [];
+        for (const opt of subset[i]!.options) {
+          const c = conflicts + overlapCount(mask, opt.mask);
+          if (c > prefs.maxConflictHours) continue;
+          const m = orMask(mask, opt.mask);
+          compat.push({ opt, c, m, cost: (c - conflicts) * CONFLICT_PENALTY + (popDays(m) - days) * 2 });
+        }
+        if (compat.length === 0) return; // bu ders artık hiçbir yere sığmıyor
+        if (pick === -1 || compat.length < pickOpts.length) {
+          pick = i;
+          pickOpts = compat;
+        }
       }
+      pickOpts.sort((a, b) => a.cost - b.cost);
+      used[pick] = true;
+      for (const { opt, c, m } of pickOpts) {
+        chosen.push(opt);
+        rec(depth + 1, m, c);
+        chosen.pop();
+        if (stop) break;
+      }
+      used[pick] = false;
     };
     rec(0, emptyMask(), 0);
   };
 
   const optional = items.filter((x) => !x.item.required);
-  for (let k = 0; k <= optional.length && best.length === 0 && !outOfBudget; k++) {
-    for (const drop of combinations(optional, k)) {
+  for (let k = 0; k <= optional.length && best.length === 0; k++) {
+    const combos = [...combinations(optional, k)];
+    for (let ci = 0; ci < combos.length; ci++) {
+      const now = performance.now();
+      if (now >= globalDeadline) break;
+      const remaining = globalDeadline - now;
+      // Tam sepet zamanın en fazla yarısını alır; sonraki seviyelerde süre kombinasyonlara eşit bölünür.
+      const share = k === 0 && optional.length > 0 ? remaining / 2 : remaining / (combos.length - ci);
+      const drop = combos[ci]!;
       const dropSet = new Set(drop);
       const dropped = drop.map((x) => x.item.courseCode).sort((a, b) => a.localeCompare(b, 'tr'));
       search(
         items.filter((x) => !dropSet.has(x)),
         dropped,
+        now + share,
       );
-      if (outOfBudget) break;
     }
   }
-  return done(best, outOfBudget || found > limit);
+  return done(best, hitDeadline || found > limit);
 }

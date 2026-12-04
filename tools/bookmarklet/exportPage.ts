@@ -1,6 +1,8 @@
-import { parseEctsSchedule } from '../../src/ingest/parseEctsSchedule.ts';
+import { parseEctsSchedulePage } from '../../src/ingest/parseEctsSchedule.ts';
 
-export type ExportResult = { ok: true; filename: string; json: string } | { ok: false; error: string };
+export type ExportResult =
+  | { ok: true; filename: string; json: string; warnings: string[] }
+  | { ok: false; error: string };
 
 const safe = (code: string) => code.replace(/[^A-Za-z0-9]+/g, '_');
 
@@ -9,11 +11,21 @@ export function exportPage(doc: Document, url: string): ExportResult {
   try {
     const path = new URL(url).pathname;
     if (/\/Course\/Schedule$/i.test(path)) {
-      const course = parseEctsSchedule(doc, url);
+      const page = parseEctsSchedulePage(doc, url);
+      if (!page.allSections)
+        return { ok: false, error: "Önce 'All Sections' görünümünü seç; şu an yalnızca bir şube görünüyor." };
+      if (page.panelCount > 0 && page.course.sections.length === 0)
+        return { ok: false, error: `Sayfada ders var ama hiçbiri okunamadı:\n${page.warnings.join('\n')}` };
+      if (!page.termId)
+        return {
+          ok: false,
+          error: 'Seçili dönem okunamadı; dönem düğmesini (örn. 2026/2) seçip tekrar dene.',
+        };
       return {
         ok: true,
-        filename: `${safe(course.code)}.schedule.json`,
-        json: JSON.stringify(course, null, 2),
+        filename: `${safe(page.course.code)}.schedule.json`,
+        json: JSON.stringify({ termId: page.termId, ...page.course }, null, 2),
+        warnings: page.warnings,
       };
     }
   } catch (e) {

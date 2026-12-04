@@ -12,4 +12,6 @@ if (!result.ok) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  if (result.warnings.length)
+    alert(`Clashless: ${result.filename} indirildi, ama uyarılar var:\n${result.warnings.join('\n')}`);
 }

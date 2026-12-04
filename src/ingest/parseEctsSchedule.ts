@@ -41,8 +41,22 @@ function readPanel(panel: Element): Omit<RawSlot, 'day' | 'hour'> | null {
   return { courseCode: m[1]!, sectionCode: m[2]!, room: clean(room), instructors };
 }
 
-function collectSlots(table: HTMLTableElement): RawSlot[] {
+/** Başlık satırındaki gün sütunlarının colspan'lerinden, gövde sütun indeksini gün indeksine çeviren tablo. */
+function dayColumns(table: HTMLTableElement): number[] {
+  const header = table.querySelector('tr');
+  const map: number[] = [];
+  Array.from(header?.children ?? [])
+    .slice(1)
+    .forEach((th, day) => {
+      const span = Number(th.getAttribute('colspan') ?? '1') || 1;
+      for (let i = 0; i < span; i++) map.push(day);
+    });
+  return map;
+}
+
+function collectSlots(table: HTMLTableElement, warnings: string[]): RawSlot[] {
   const slots: RawSlot[] = [];
+  const colToDay = dayColumns(table);
   const rows = Array.from(table.querySelectorAll('tr')).slice(1);
   for (const row of rows) {
     const cells = Array.from(row.children);
@@ -57,10 +71,15 @@ function collectSlots(table: HTMLTableElement): RawSlot[] {
       for (const panel of Array.from(cell.querySelectorAll('div.panel'))) {
         const data = readPanel(panel);
         if (!data) {
-          console.warn(`[parseEctsSchedule] ayrıştırılamayan panel atlandı: "${clean(panel.textContent)}"`);
+          warnings.push(`Ayrıştırılamayan panel atlandı: "${clean(panel.textContent)}"`);
           continue;
         }
-        slots.push({ ...data, day: online ? null : (col as Day), hour });
+        const day = colToDay[col];
+        if (!online && (day === undefined || day > 6)) {
+          warnings.push(`${data.courseCode}.${data.sectionCode}: gün sütunu belirlenemedi (sütun ${col}).`);
+          continue;
+        }
+        slots.push({ ...data, day: online ? null : (day as Day), hour });
       }
       col += span;
     }
@@ -68,7 +87,32 @@ function collectSlots(table: HTMLTableElement): RawSlot[] {
   return slots;
 }
 
+export interface SchedulePage {
+  course: Course;
+  /** "2026-1" (akademik yılın ilk yılı + dönem numarası) ya da okunamazsa null */
+  termId: string | null;
+  /** "All Sections" görünümünde mi (şube filtresi kapalı) */
+  allSections: boolean;
+  /** Ders paneli sayısı (ayrıştırılamayanlar dahil) */
+  panelCount: number;
+  warnings: string[];
+}
+
+function readTermId(doc: Document): string | null {
+  const selected = doc.querySelector('a.btn-danger[id^="Term_"]');
+  const m = /^(\d{4})\/(\d)$/.exec(clean(selected?.textContent));
+  if (m) return `${m[1]}-${m[2]}`;
+  return null;
+}
+
 export function parseEctsSchedule(doc: Document, url: string): Course {
+  const page = parseEctsSchedulePage(doc, url);
+  page.warnings.forEach((w) => console.warn(`[parseEctsSchedule] ${w}`));
+  return page.course;
+}
+
+export function parseEctsSchedulePage(doc: Document, url: string): SchedulePage {
+  const warnings: string[] = [];
   const links = doc.querySelectorAll('h1.panel-title a');
   const code = clean(links[0]?.textContent);
   const name = clean(links[1]?.textContent);
@@ -77,8 +121,11 @@ export function parseEctsSchedule(doc: Document, url: string): Course {
   if (!table) throw new Error(`${code}: ders programı tablosu bulunamadı.`);
 
   const bySection = new Map<string, { slots: RawSlot[]; online: boolean }>();
-  for (const s of collectSlots(table)) {
-    if (s.courseCode !== code) continue; // başka dersin paneli (çapraz listeleme) — bu derse ait değil
+  for (const s of collectSlots(table, warnings)) {
+    if (s.courseCode !== code) {
+      warnings.push(`Başka derse ait panel atlandı: ${s.courseCode}.${s.sectionCode}`);
+      continue;
+    }
     const entry = bySection.get(s.sectionCode) ?? { slots: [], online: false };
     if (s.day === null) entry.online = true;
     else entry.slots.push(s);
@@ -113,12 +160,22 @@ export function parseEctsSchedule(doc: Document, url: string): Course {
   }
   sections.sort((a, b) => a.code.localeCompare(b.code));
 
-  return {
+  const ects = Number(labelAfter(doc, 'AKTS Kredisi'));
+  const course: Course = {
     code,
     name,
     sourceUrl: url,
     prereqText: labelAfter(doc, 'Özel Koşul'),
     restrictionText: labelAfter(doc, 'Kısıt'),
     sections,
+  };
+  if (Number.isFinite(ects) && ects > 0) course.ects = ects;
+  const filter = doc.querySelector<HTMLInputElement>('#selectedcoursecode-control')?.value;
+  return {
+    course,
+    termId: readTermId(doc),
+    allSections: filter === undefined || filter === 'CourseCode_',
+    panelCount: table.querySelectorAll('div.panel').length,
+    warnings,
   };
 }

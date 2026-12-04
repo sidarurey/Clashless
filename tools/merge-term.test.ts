@@ -41,3 +41,15 @@ describe('mergeCourses', () => {
     expect(() => mergeCourses([bad], meta)).toThrow(/CMPE 351/);
   });
 });
+
+describe('mergeCourses — dönem kontrolü', () => {
+  it('başka döneme ait dosyayı reddeder', () => {
+    const c = { ...course('CMPE 351'), termId: '2025-1' };
+    expect(() => mergeCourses([c], meta)).toThrow('CMPE 351: dosya 2025-1 dönemine ait, beklenen 2026-1');
+  });
+
+  it('dönem kimliğini çıktıya taşımaz', () => {
+    const c = { ...course('CMPE 351'), termId: '2026-1' };
+    expect(mergeCourses([c], meta).term.courses[0]).not.toHaveProperty('termId');
+  });
+});
