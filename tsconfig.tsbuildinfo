@@ -1,1 +1,1 @@
-{"root":["./src/app.test.tsx","./src/app.tsx","./src/main.tsx","./src/test-setup.ts","./src/data/schema.test.ts","./src/data/schema.ts","./vite.config.ts"],"version":"5.6.3"}
+{"root":["./src/app.test.tsx","./src/app.tsx","./src/main.tsx","./src/test-setup.ts","./src/data/schema.test.ts","./src/data/schema.ts","./src/ingest/parseectsschedule.test.ts","./src/ingest/parseectsschedule.ts","./vite.config.ts"],"version":"5.6.3"}
