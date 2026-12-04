@@ -70,5 +70,24 @@ export function scheduleToIcs(
       }
     }
   lines.push('END:VCALENDAR');
-  return lines.join('\r\n') + '\r\n';
+  return lines.map(fold).join('\r\n') + '\r\n';
+}
+
+/** RFC 5545: 75 bayttan uzun satırı böl; devam satırı bir boşlukla başlar. UTF-8 karakterleri bölünmez. */
+function fold(line: string): string {
+  const enc = new TextEncoder();
+  if (enc.encode(line).length <= 75) return line;
+  const parts: string[] = [];
+  let cur = '';
+  let limit = 75;
+  for (const ch of line) {
+    if (enc.encode(cur + ch).length > limit) {
+      parts.push(cur);
+      cur = ' ';
+      limit = 75;
+    }
+    cur += ch;
+  }
+  parts.push(cur);
+  return parts.join('\r\n');
 }

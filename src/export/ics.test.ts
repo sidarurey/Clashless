@@ -64,3 +64,16 @@ describe('scheduleToIcs — ardışık olmayan saatler', () => {
     expect(out).toContain('DTSTART:20270125T100000Z');
   });
 });
+
+describe('scheduleToIcs — satır katlama (RFC 5545)', () => {
+  it('75 bayttan uzun satırları böler, katlanmış satır boşlukla başlar', () => {
+    const c = {
+      ...CMPE351,
+      name: 'Çok uzun Türkçe ders adı: İleri Düzey Veritabanı Sistemleri ve Dağıtık Sorgu İşleme Teknikleri',
+    };
+    const out = scheduleToIcs([opt], [c], { start: '2027-01-25', end: '2027-04-22' }, '20261204T120000Z');
+    const enc = new TextEncoder();
+    for (const line of out.split('\r\n')) expect(enc.encode(line).length).toBeLessThanOrEqual(75);
+    expect(out.replace(/\r\n /g, '')).toContain(`DESCRIPTION:${c.name.replace(':', ':')}`);
+  });
+});
