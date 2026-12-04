@@ -202,6 +202,9 @@ export default function App() {
       <footer className="foot">
         <p>Resmi değildir. Ders saatlerini kayıttan önce SIS&apos;ten doğrulayın.</p>
         {term && <p>Veri güncellemesi: {formatDate(term.updatedAt)}</p>}
+        <p>
+          <a href="/yer-imi.html">Bölümünün dersleri eksik mi? Ekle</a>
+        </p>
       </footer>
     </div>
   );

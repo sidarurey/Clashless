@@ -10,6 +10,38 @@ const out = await build({
   write: false,
 });
 const code = out.outputFiles[0]!.text.trim();
+const href = 'javascript:' + encodeURIComponent(code);
 mkdirSync('dist-tools', { recursive: true });
-writeFileSync('dist-tools/bookmarklet.txt', 'javascript:' + encodeURIComponent(code) + '\n');
-console.log(`✓ dist-tools/bookmarklet.txt (${code.length} bayt)`);
+writeFileSync('dist-tools/bookmarklet.txt', href + '\n');
+
+// Gönüllüler için kurulum sayfası (site ile birlikte yayınlanır: /yer-imi.html)
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+writeFileSync(
+  'public/yer-imi.html',
+  `<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clashless — bölümünü ekle</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1b2430;background:#f4f6f5}
+a.bm{display:inline-block;padding:.6rem 1rem;border-radius:8px;background:#2f5bea;color:#fff;text-decoration:none;font-weight:600}
+code{background:#e3e8ee;padding:0 .25rem;border-radius:4px}
+@media (prefers-color-scheme:dark){body{background:#12161c;color:#e6eaf0}code{background:#29313c}}
+</style></head><body>
+<h1>Bölümünü Clashless'a ekle</h1>
+<p>Ders saatlerini üniversitenin herkese açık ECTS kataloğundan, sayfayı kendin açıp bir yer imine tıklayarak
+kaydediyorsun. Otomatik bot yok; her tıklama tek bir sayfayı okur ve bilgisayarına bir dosya indirir.</p>
+<ol>
+<li>Bu düğmeyi tarayıcının yer imleri çubuğuna <b>sürükle</b>: <a class="bm" href="${esc(href)}">Clashless dışa aktar</a></li>
+<li><a href="https://ects.bilgi.edu.tr/Course">ECTS Ders Kataloğu</a>'nda bölümünün dersini ara, <b>Ders Programı</b>
+sayfasını aç; doğru dönem ve <b>All Sections</b> seçili olsun. Yer imine tıkla.</li>
+<li>Aynı dersin <b>Ders Bilgileri</b> (detay) sayfasında da tıkla.</li>
+<li>Bölümünün seçmeli listelerini <a href="https://ects.bilgi.edu.tr/Elective">Seçmeli Ders Listeleri</a>'nden aç;
+her sayfada tıkla.</li>
+<li>İnen <code>.json</code> dosyalarını proje sahibine gönder ya da GitHub'da
+<code>data-raw/&lt;dönem&gt;/</code> klasörüne pull request aç.</li>
+</ol>
+<p>Teşekkürler! Resmi değildir; veriler SIS ile karşılaştırılarak kontrol edilir.</p>
+</body></html>
+`,
+);
+console.log(`✓ dist-tools/bookmarklet.txt ve public/yer-imi.html (${code.length} bayt)`);
