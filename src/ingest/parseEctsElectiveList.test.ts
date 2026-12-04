@@ -35,4 +35,22 @@ describe('parseEctsElectiveList', () => {
   it('liste sayfası değilse hata', () => {
     expect(() => parseEctsElectiveList(load('<p>x</p>'))).toThrow('ECTS seçmeli liste sayfası değil');
   });
+
+  it('filtre yokken filtered false; ders kodu ya da dönem filtresi seçiliyse true', () => {
+    expect(r.filtered).toBe(false);
+    const byCode = html.replace(
+      '<option value="CMPE">CMPE</option>',
+      '<option value="CMPE" selected="selected">CMPE</option>',
+    );
+    expect(parseEctsElectiveList(load(byCode)).filtered).toBe(true);
+    const byTerm = html
+      .replace('<option selected="selected" value="-1">', '<option value="-1">')
+      .replace('<option value="20">Bahar', '<option value="20" selected="selected">Bahar');
+    expect(parseEctsElectiveList(load(byTerm)).filtered).toBe(true);
+  });
+
+  it('sayfa sayısını toplam sonuçtan da hesaplar (sayfalama gizli olsa bile)', () => {
+    const noPager = html.replace(/<ul class="pagination">[\s\S]*?<\/ul>/, '');
+    expect(parseEctsElectiveList(load(noPager)).pageCount).toBe(2);
+  });
 });

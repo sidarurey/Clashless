@@ -108,7 +108,7 @@ const popDays = (m: WeekMask) => {
 export function solve(req: SolveRequest): SolveResult {
   const started = performance.now();
   const globalDeadline = started + TIME_BUDGET_MS;
-  const limit = req.limit ?? 200;
+  const limit = Math.max(1, req.limit ?? 200);
   const { prefs } = req;
   const byCode = new Map(req.courses.map((c) => [c.code, c]));
   const items = req.cart

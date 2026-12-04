@@ -49,6 +49,12 @@ export function exportPage(doc: Document, url: string): ExportResult {
     }
     if (/\/Elective\/Detail$/i.test(path)) {
       const list = parseEctsElectiveList(doc);
+      if (list.filtered)
+        return {
+          ok: false,
+          error:
+            'Önce liste filtrelerini (dönem, ders kodu, dil) temizle; şu an listenin bir kısmı görünüyor.',
+        };
       return {
         ok: true,
         filename: `${safe(list.name)}.p${list.page}.elective.json`,

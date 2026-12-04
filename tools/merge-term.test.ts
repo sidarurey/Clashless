@@ -26,8 +26,8 @@ describe('mergeCourses', () => {
   });
 
   it('aynı ders iki kez gelirse sonuncusu kazanır ve uyarı verir', () => {
-    const first = course('CMPE 351', [lecture('CMPE 351', '01')]);
-    const second = course('CMPE 351', [lecture('CMPE 351', '02')]);
+    const first = { ...course('CMPE 351', [lecture('CMPE 351', '01')]), termId: '2026-1' };
+    const second = { ...course('CMPE 351', [lecture('CMPE 351', '02')]), termId: '2026-1' };
     const { term, warnings } = mergeCourses([first, second], meta);
     expect(term.courses).toHaveLength(1);
     expect(term.courses[0]!.sections[0]!.code).toBe('02');
@@ -129,6 +129,7 @@ describe('mergeCourses — seçmeli listeleri', () => {
     page: n,
     pageCount: 2,
     total: 3,
+    filtered: false,
     codes,
   });
 
@@ -151,6 +152,29 @@ describe('mergeCourses — seçmeli listeleri', () => {
   it('başka akademik yılın listesini reddeder', () => {
     expect(() => mergeCourses([], meta, undefined, undefined, [page(1, [], 2025)])).toThrow(
       'CMPE Fakülte Listesi: liste 2025 akademik yılına ait, beklenen 2026',
+    );
+  });
+});
+
+describe('mergeCourses — seçmeli liste toplamı ve eski dosyalar', () => {
+  it('birleşik ders sayısı sayfadaki toplamla uyuşmazsa uyarır', () => {
+    const p1 = {
+      name: 'L',
+      academicYear: 2026,
+      page: 1,
+      pageCount: 1,
+      total: 3,
+      filtered: false,
+      codes: ['A 101', 'B 101'],
+    };
+    const { warnings } = mergeCourses([], meta, undefined, undefined, [p1]);
+    expect(warnings).toContain('L: sayfada 3 ders yazıyor, dosyalarda 2 ders var.');
+  });
+
+  it('dönem kimliği olmayan (eski) program dosyasını uyarır', () => {
+    const { warnings } = mergeCourses([course('CMPE 351')], meta);
+    expect(warnings).toContain(
+      'CMPE 351: dosyada dönem kimliği yok (eski dışa aktarım olabilir); yeniden dışa aktar.',
     );
   });
 });

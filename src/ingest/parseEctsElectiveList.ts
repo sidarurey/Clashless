@@ -7,6 +7,8 @@ export interface ElectiveListPage {
   page: number;
   pageCount: number;
   total: number | null;
+  /** Dönem, ders kodu ya da dil filtresi seçili mi (liste eksik görünür) */
+  filtered: boolean;
   codes: string[];
 }
 
@@ -24,12 +26,27 @@ export function parseEctsElectiveList(doc: Document): ElectiveListPage {
   const codes = Array.from(doc.querySelectorAll('h1.panel-title a:first-child'))
     .map((a) => clean(a.textContent))
     .filter((c) => COURSE_CODE.test(c));
+  const selected = (id: string) =>
+    doc
+      .querySelector<HTMLSelectElement>(`select#${id}`)
+      ?.querySelector('option[selected]')
+      ?.getAttribute('value') ??
+    (doc.querySelector<HTMLSelectElement>(`select#${id}`)?.value || '');
+  const offer = selected('OfferStyleId');
+  const filtered =
+    (offer !== '' && offer !== '-1') || selected('CourseAbbr') !== '' || selected('LanguageID') !== '';
+  const visiblePages = Math.max(1, ...pages.map((p) => p.n));
+  const totalN = total ? Number(total) : null;
+  const perPage = codes.length;
+  const page = pages.find((p) => p.active)?.n ?? 1;
+  const fromTotal = totalN && perPage && page === 1 ? Math.ceil(totalN / perPage) : 1;
   return {
     name: title[2]!,
     academicYear: Number(title[1]),
-    page: pages.find((p) => p.active)?.n ?? 1,
-    pageCount: Math.max(1, ...pages.map((p) => p.n)),
-    total: total ? Number(total) : null,
+    page,
+    pageCount: Math.max(visiblePages, fromTotal),
+    total: totalN,
+    filtered,
     codes: [...new Set(codes)],
   };
 }

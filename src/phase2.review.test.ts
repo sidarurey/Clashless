@@ -77,3 +77,12 @@ describe('I6 — muafiyet/geçti notları ve ondalık kredi', () => {
     expect(rows[0]!.credits).toBe(7.5);
   });
 });
+
+describe('M2 — limit 0 çökmez', () => {
+  it('limit 0 en az 1 sayılır', () => {
+    const A = course('A 101', [sec('A 101', '01', [[0, [9]]])]);
+    expect(
+      solve({ courses: [A], cart: [item('A 101')], prefs: DEFAULT_PREFS, limit: 0 }).schedules,
+    ).toHaveLength(1);
+  });
+});

@@ -8,10 +8,15 @@ interface Props {
 }
 
 export function DiagnosisPanel({ diagnosis, maxConflictHours, onAllowConflicts }: Props) {
+  const MAX = 6; // Tercihler panelindeki en büyük değer
   const next = maxConflictHours + 1;
   return (
     <section className="diagnosis" aria-live="polite">
-      <h2>Bu derslerle çakışmasız program yok</h2>
+      <h2>
+        {maxConflictHours === 0
+          ? 'Bu derslerle çakışmasız program yok'
+          : `${maxConflictHours} saate kadar çakışmayla da program yok`}
+      </h2>
       <ul>
         {diagnosis.unplaceable.map((c) => (
           <li key={c}>
@@ -38,9 +43,11 @@ export function DiagnosisPanel({ diagnosis, maxConflictHours, onAllowConflicts }
         </>
       )}
       <p className="muted">Alttan ders gibi durumlarda danışman onayıyla çakışmalı kayıt mümkün olabilir.</p>
-      <button type="button" className="primary" onClick={() => onAllowConflicts(next)}>
-        {next} saat çakışmaya izin ver
-      </button>
+      {next <= MAX && (
+        <button type="button" className="primary" onClick={() => onAllowConflicts(next)}>
+          {next} saat çakışmaya izin ver
+        </button>
+      )}
     </section>
   );
 }

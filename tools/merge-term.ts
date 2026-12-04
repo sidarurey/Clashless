@@ -33,6 +33,8 @@ export function mergeCourses(
   const byCode = new Map<string, Course>();
   for (const raw of courses) {
     const { termId, ...c } = raw;
+    if (termId === undefined)
+      warnings.push(`${c.code}: dosyada dönem kimliği yok (eski dışa aktarım olabilir); yeniden dışa aktar.`);
     if (termId !== undefined && termId !== meta.id)
       throw new Error(`${c.code}: dosya ${termId} dönemine ait, beklenen ${meta.id}`);
     if (byCode.has(c.code)) warnings.push(`${c.code} iki kez geldi; sonuncusu kullanıldı.`);
@@ -84,6 +86,9 @@ export function mergeCourses(
         if (missing.length)
           warnings.push(`${name}: ${count} sayfadan ${have.size} tanesi var (eksik: ${missing.join(', ')}).`);
         const codes = [...new Set(pages.flatMap((p) => p.codes))].sort((a, b) => a.localeCompare(b, 'tr'));
+        const total = Math.max(0, ...pages.map((p) => p.total ?? 0));
+        if (total && total !== codes.length)
+          warnings.push(`${name}: sayfada ${total} ders yazıyor, dosyalarda ${codes.length} ders var.`);
         return { name, codes };
       })
       .sort((a, b) => a.name.localeCompare(b.name, 'tr'));

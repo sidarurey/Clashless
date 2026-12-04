@@ -26,4 +26,10 @@ describe('DiagnosisPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: '1 saat çakışmaya izin ver' }));
     expect(onAllow).toHaveBeenCalledWith(1);
   });
+
+  it('çakışma izni en fazla 6 saate kadar artar ve başlık moda göre değişir', () => {
+    render(<DiagnosisPanel diagnosis={diagnosis} maxConflictHours={6} onAllowConflicts={() => {}} />);
+    expect(screen.queryByRole('button', { name: /çakışmaya izin ver/ })).toBeNull();
+    expect(screen.getByText('6 saate kadar çakışmayla da program yok')).toBeInTheDocument();
+  });
 });
