@@ -73,6 +73,11 @@ export const useStore = create<State & Actions>()(
     {
       name: STORAGE_KEY,
       storage: createJSONStorage(() => safeStorage),
+      // Eski sürümlerden kalan kayıtlarda olmayan tercih alanlarını varsayılanla doldur.
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<State>;
+        return { ...current, ...p, prefs: { ...DEFAULT_PREFS, ...(p.prefs ?? {}) } };
+      },
       partialize: (s) => ({
         termId: s.termId,
         cart: s.cart,

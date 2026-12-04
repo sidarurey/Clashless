@@ -1,7 +1,7 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import type { Day } from '../data/schema.ts';
 import type { Preferences } from '../solver/solve.ts';
-import { DAY_NAMES, DAY_SHORT } from './format.ts';
+import { DAY_NAMES, DAY_SHORT, sessionLabel } from './format.ts';
 
 interface Props {
   prefs: Preferences;
@@ -55,6 +55,23 @@ export function PreferencesPanel({ prefs, onChange }: Props) {
         />
         Dersler arası boşlukları azalt
       </label>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={prefs.lunchBreak}
+          onChange={(e) => onChange({ lunchBreak: e.target.checked })}
+        />
+        Öğle arası (12:00–13:50 arasında en az bir saat boş)
+      </label>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={prefs.fewerDays}
+          onChange={(e) => onChange({ fewerDays: e.target.checked })}
+        />
+        Kampüse daha az gün geleyim
+      </label>
+      <BlockedTimes prefs={prefs} onChange={onChange} />
       <label htmlFor={conflictId}>İzin verilen çakışma</label>
       <select
         id={conflictId}
@@ -68,5 +85,92 @@ export function PreferencesPanel({ prefs, onChange }: Props) {
         ))}
       </select>
     </fieldset>
+  );
+}
+
+const HOURS = Array.from({ length: 14 }, (_, i) => 9 + i);
+
+function BlockedTimes({ prefs, onChange }: Props) {
+  const [day, setDay] = useState<Day>(0);
+  const [from, setFrom] = useState(13);
+  const [to, setTo] = useState(14);
+  const ids = { d: useId(), f: useId(), t: useId() };
+  const label = (b: { day: Day; from: number; to: number }) =>
+    sessionLabel({
+      day: b.day,
+      hours: Array.from({ length: b.to - b.from + 1 }, (_, i) => b.from + i),
+      room: '',
+      instructors: [],
+    });
+  return (
+    <div className="blocked">
+      <span className="prefs-label">Meşgul saatlerim (iş, kulüp…)</span>
+      {prefs.blocked.length > 0 && (
+        <ul className="blocked-list">
+          {prefs.blocked.map((b, i) => (
+            <li key={`${b.day}-${b.from}-${b.to}-${i}`}>
+              <span>{label(b)}</span>
+              <button
+                type="button"
+                className="icon"
+                aria-label={`${label(b)} meşgul saatini kaldır`}
+                onClick={() => onChange({ blocked: prefs.blocked.filter((_, j) => j !== i) })}
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="blocked-add">
+        <label htmlFor={ids.d} className="sr-only">
+          Meşgul gün
+        </label>
+        <select id={ids.d} value={day} onChange={(e) => setDay(Number(e.target.value) as Day)}>
+          {DAY_NAMES.slice(0, 6).map((n, i) => (
+            <option key={n} value={i}>
+              {n}
+            </option>
+          ))}
+        </select>
+        <label htmlFor={ids.f} className="sr-only">
+          Meşgul başlangıç
+        </label>
+        <select
+          id={ids.f}
+          value={from}
+          onChange={(e) => {
+            const v = Number(e.target.value);
+            setFrom(v);
+            if (to < v) setTo(v);
+          }}
+        >
+          {HOURS.map((h) => (
+            <option key={h} value={h}>
+              {h}:00
+            </option>
+          ))}
+        </select>
+        <span aria-hidden="true">–</span>
+        <label htmlFor={ids.t} className="sr-only">
+          Meşgul bitiş
+        </label>
+        <select id={ids.t} value={to} onChange={(e) => setTo(Number(e.target.value))}>
+          {HOURS.filter((h) => h >= from).map((h) => (
+            <option key={h} value={h}>
+              {h}:50
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className="chip"
+          aria-label="Meşgul saat ekle"
+          onClick={() => onChange({ blocked: [...prefs.blocked, { day, from, to }] })}
+        >
+          + Ekle
+        </button>
+      </div>
+    </div>
   );
 }

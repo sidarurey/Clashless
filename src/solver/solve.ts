@@ -1,7 +1,7 @@
 import { FIRST_HOUR, type Course, type Day } from '../data/schema.ts';
 import { emptyMask, orMask, overlapCount, overlapSlots, type WeekMask } from './masks.ts';
 import { buildOptions, type CourseOption } from './options.ts';
-import { scoreSchedule } from './score.ts';
+import { dayWeight, scoreSchedule } from './score.ts';
 
 export interface CartItem {
   courseCode: string;
@@ -11,11 +11,25 @@ export interface CartItem {
   excludedSectionIds?: string[];
 }
 
+export interface BlockedTime {
+  day: Day;
+  /** İlk dolu saat bloğu (13 = 13:00) */
+  from: number;
+  /** Son dolu saat bloğu (15 = 15:00–15:50) */
+  to: number;
+}
+
 export interface Preferences {
   freeDays: Day[];
   earliestHour: number | null;
   minimizeGaps: boolean;
   maxConflictHours: number;
+  /** "Salı 13–15 işteyim": bu saatlere ders konmaz */
+  blocked: BlockedTime[];
+  /** Ders olan her gün 12:00 ya da 13:00 bloklarından en az biri boş kalsın */
+  lunchBreak: boolean;
+  /** Kampüse gelinen gün sayısı puanda daha ağır basar */
+  fewerDays: boolean;
 }
 
 export const DEFAULT_PREFS: Preferences = {
@@ -23,6 +37,16 @@ export const DEFAULT_PREFS: Preferences = {
   earliestHour: null,
   minimizeGaps: true,
   maxConflictHours: 0,
+  blocked: [],
+  lunchBreak: false,
+  fewerDays: false,
+};
+
+/** Öğle arası bitleri: 12:00 ve 13:00 blokları */
+export const LUNCH_BITS = (1 << (12 - FIRST_HOUR)) | (1 << (13 - FIRST_HOUR));
+export const violatesLunch = (m: WeekMask) => {
+  for (let d = 0; d < 7; d++) if ((m[d]! & LUNCH_BITS) === LUNCH_BITS) return true;
+  return false;
 };
 
 export interface ConflictSlot {
@@ -70,6 +94,9 @@ export function allowedOptions(course: Course, item: CartItem, prefs: Preference
       return false;
     if (item.excludedSectionIds?.some((id) => o.sectionIds.includes(id))) return false;
     for (const d of prefs.freeDays) if (o.mask[d]) return false;
+    for (const b of prefs.blocked ?? [])
+      for (let h = b.from; h <= b.to; h++) if (o.mask[b.day]! & (1 << (h - FIRST_HOUR))) return false;
+    if (prefs.lunchBreak && violatesLunch(o.mask)) return false;
     if (early) for (let d = 0; d < 7; d++) if (o.mask[d]! & early) return false;
     return true;
   });
@@ -145,6 +172,7 @@ export function solve(req: SolveRequest): SolveResult {
   let hitDeadline = false;
   let prunedWhileFull = false;
   const best: Schedule[] = [];
+  const dw = dayWeight(prefs);
   const worst = () => (best.length >= limit ? best[best.length - 1]!.score : Infinity);
   const insert = (s: Schedule) => {
     let lo = 0;
@@ -179,7 +207,7 @@ export function solve(req: SolveRequest): SolveResult {
         return;
       }
       const days = popDays(mask);
-      if (conflicts * CONFLICT_PENALTY + days * 2 >= worst()) {
+      if (conflicts * CONFLICT_PENALTY + days * dw >= worst()) {
         prunedWhileFull = true; // liste dolu ve bu dalda daha fazla (daha kötü olmayan değil) program olabilir
         return;
       }
@@ -205,7 +233,8 @@ export function solve(req: SolveRequest): SolveResult {
           const c = conflicts + overlapCount(mask, opt.mask);
           if (c > allow) continue;
           const m = orMask(mask, opt.mask);
-          compat.push({ opt, c, m, cost: (c - conflicts) * CONFLICT_PENALTY + (popDays(m) - days) * 2 });
+          if (prefs.lunchBreak && violatesLunch(m)) continue;
+          compat.push({ opt, c, m, cost: (c - conflicts) * CONFLICT_PENALTY + (popDays(m) - days) * dw });
         }
         if (compat.length === 0) return; // bu ders artık hiçbir yere sığmıyor
         // Alt sınır: bu ders, şu ana kadarki programla en az bu kadar çakışacak (kalan derslerin
@@ -219,7 +248,7 @@ export function solve(req: SolveRequest): SolveResult {
           pickOpts = compat;
         }
       }
-      if ((conflicts + lbConflicts) * CONFLICT_PENALTY + days * 2 >= worst()) {
+      if ((conflicts + lbConflicts) * CONFLICT_PENALTY + days * dw >= worst()) {
         prunedWhileFull = true;
         return;
       }

@@ -11,6 +11,9 @@ describe('store', () => {
       earliestHour: null,
       minimizeGaps: true,
       maxConflictHours: 0,
+      blocked: [],
+      lunchBreak: false,
+      fewerDays: false,
     });
   });
 

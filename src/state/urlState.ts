@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Day } from '../data/schema.ts';
 import { DEFAULT_PREFS, type CartItem, type Preferences } from '../solver/solve.ts';
 
 export interface SharedState {
@@ -24,6 +25,17 @@ const wireSchema = z.object({
   h: z.number().int().min(9).max(22).nullable().optional(),
   g: z.boolean().optional(),
   m: z.number().int().min(0).max(20).optional(),
+  b: z
+    .array(
+      z.tuple([
+        z.number().int().min(0).max(6),
+        z.number().int().min(9).max(22),
+        z.number().int().min(9).max(22),
+      ]),
+    )
+    .optional(),
+  l: z.boolean().optional(),
+  w: z.boolean().optional(),
 });
 
 const toBase64Url = (s: string) =>
@@ -54,6 +66,9 @@ export function encodeState(s: SharedState): string {
       h: s.prefs.earliestHour ?? undefined,
       g: s.prefs.minimizeGaps,
       m: s.prefs.maxConflictHours || undefined,
+      b: s.prefs.blocked.length ? s.prefs.blocked.map((x) => [x.day, x.from, x.to]) : undefined,
+      l: s.prefs.lunchBreak || undefined,
+      w: s.prefs.fewerDays || undefined,
     }),
   );
 }
@@ -88,6 +103,9 @@ export function decodeState(
     earliestHour: parsed.h ?? DEFAULT_PREFS.earliestHour,
     minimizeGaps: parsed.g ?? DEFAULT_PREFS.minimizeGaps,
     maxConflictHours: parsed.m ?? DEFAULT_PREFS.maxConflictHours,
+    blocked: (parsed.b ?? []).map(([day, from, to]) => ({ day: day as Day, from, to })),
+    lunchBreak: parsed.l ?? false,
+    fewerDays: parsed.w ?? false,
   };
   return { state: { termId: parsed.t, cart, prefs }, unknownCourses };
 }

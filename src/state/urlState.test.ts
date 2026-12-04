@@ -7,7 +7,15 @@ const state: SharedState = {
     { courseCode: 'CMPE 351', required: true, allowCrossLab: false, pinnedSectionIds: ['CMPE 351.02'] },
     { courseCode: 'TÜRK 101', required: false, allowCrossLab: true, excludedSectionIds: ['TÜRK 101.01'] },
   ],
-  prefs: { freeDays: [4], earliestHour: 10, minimizeGaps: false, maxConflictHours: 1 },
+  prefs: {
+    freeDays: [4],
+    earliestHour: 10,
+    minimizeGaps: false,
+    maxConflictHours: 1,
+    blocked: [],
+    lunchBreak: false,
+    fewerDays: false,
+  },
 };
 const known = new Set(['CMPE 351', 'TÜRK 101']);
 
@@ -48,5 +56,20 @@ describe('urlState — gizlilik', () => {
     );
     expect(json).not.toContain('D+');
     expect(json).not.toContain('2024/Bahar');
+  });
+});
+
+describe('urlState — yeni tercihler', () => {
+  it('meşgul saatler, öğle arası ve az gün linkte taşınır', () => {
+    const s2 = {
+      ...state,
+      prefs: {
+        ...state.prefs,
+        blocked: [{ day: 1 as const, from: 13, to: 15 }],
+        lunchBreak: true,
+        fewerDays: true,
+      },
+    };
+    expect(decodeState(encodeState(s2), known)?.state.prefs).toEqual(s2.prefs);
   });
 });
