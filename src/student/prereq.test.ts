@@ -16,9 +16,9 @@ describe('parsePrereq', () => {
   });
 
   it('"ve" "veya"dan önce bağlar (parantezsiz)', () => {
-    const e = parsePrereq('A 101 veya B 101 ve C 101');
-    expect(unmetParts(e, ok(['A 101']))).toEqual([]);
-    expect(unmetParts(e, ok(['B 101']))).toEqual(['A 101 veya B 101 ve C 101']);
+    const e = parsePrereq('AA 101 veya BB 101 ve CC 101');
+    expect(unmetParts(e, ok(['AA 101']))).toEqual([]);
+    expect(unmetParts(e, ok(['BB 101']))).toEqual(['AA 101 veya BB 101 ve CC 101']);
   });
 
   it('İngilizce and/or ve büyük-küçük harf', () => {
@@ -35,5 +35,23 @@ describe('parsePrereq', () => {
   it('bozuk parantezde çökmez, kodları yine bulur', () => {
     const e = parsePrereq('( MATH 217 veya MATH 259 ve MATH 240');
     expect(prereqCodes(e)).toEqual(['MATH 217', 'MATH 259', 'MATH 240']);
+  });
+});
+
+describe('faz 3 I1 — düz metinden sahte ders kodu çıkmaz', () => {
+  it('"en az 120 AKTS" ders kodu değildir', () => {
+    expect(prereqCodes(parsePrereq('en az 120 AKTS'))).toEqual([]);
+    expect(prereqCodes(parsePrereq('at least 120 ECTS'))).toEqual([]);
+  });
+
+  it('"veya hoca izni" gibi ders dışı seçenek korunur ve uyarıda görünür', () => {
+    const e = parsePrereq('MATH 101 or consent of instructor');
+    expect(prereqCodes(e)).toEqual(['MATH 101']);
+    expect(unmetParts(e, () => false)).toEqual(['MATH 101 veya consent of instructor']);
+    expect(unmetParts(e, (c) => c === 'MATH 101')).toEqual([]);
+  });
+
+  it('küçük harfli kelimeler ders kodu sayılmaz, gerçek kodlar bulunur', () => {
+    expect(prereqCodes(parsePrereq('CMPE 101 ve en az 60 AKTS'))).toEqual(['CMPE 101']);
   });
 });

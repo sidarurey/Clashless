@@ -59,6 +59,7 @@ export interface CourseDetail {
 
 export type PrereqExpr =
   | { type: 'course'; code: string }
+  | { type: 'other'; text: string }
   | { type: 'and'; items: PrereqExpr[] }
   | { type: 'or'; items: PrereqExpr[] };
 
@@ -134,6 +135,7 @@ const sectionSchema = z.object({
 const prereqSchema: z.ZodType<PrereqExpr> = z.lazy(() =>
   z.union([
     z.object({ type: z.literal('course'), code: z.string() }),
+    z.object({ type: z.literal('other'), text: z.string() }),
     z.object({ type: z.literal('and'), items: z.array(prereqSchema) }),
     z.object({ type: z.literal('or'), items: z.array(prereqSchema) }),
   ]),
