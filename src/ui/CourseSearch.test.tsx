@@ -36,4 +36,11 @@ describe('CourseSearch', () => {
     rerender(<CourseSearch courses={courses} inCart={new Set(['CMPE 351'])} onAdd={onAdd} />);
     expect(screen.queryByRole('button', { name: /CMPE 351/ })).toBeNull();
   });
+
+  it('ekledikten sonra arama kutusunu temizler', async () => {
+    render(<CourseSearch courses={courses} inCart={new Set()} onAdd={() => {}} />);
+    await userEvent.type(screen.getByRole('searchbox'), 'cmpe');
+    await userEvent.click(screen.getByRole('button', { name: /CMPE 351/ }));
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+  });
 });

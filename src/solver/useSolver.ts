@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { compute, type SolveOutput } from './compute.ts';
 import type { SolveRequest } from './solve.ts';
 
@@ -11,6 +11,15 @@ function requestKey(req: SolveRequest | null): string {
   return JSON.stringify([req.courses.length, req.courses[0]?.code, req.cart, req.prefs, req.limit]);
 }
 
+function createWorker(): Worker | null {
+  if (typeof Worker === 'undefined') return null;
+  try {
+    return new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  } catch {
+    return null;
+  }
+}
+
 /** Çözücüyü Web Worker'da çalıştırır; eski isteklerin cevaplarını yok sayar. Worker yoksa eşzamanlı çalışır. */
 export function useSolver(req: SolveRequest | null): SolverState {
   const [state, setState] = useState<SolverState>({ running: false });
@@ -20,19 +29,18 @@ export function useSolver(req: SolveRequest | null): SolverState {
   const reqRef = useRef(req);
   reqRef.current = req;
 
-  const worker = useMemo(() => {
-    if (typeof Worker === 'undefined') return null;
-    try {
-      return new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-    } catch {
-      return null;
-    }
-  }, []);
-
+  // Worker efekt içinde oluşturulur: StrictMode'un temizle-yeniden kur döngüsünde kapanan worker yeniden yaratılır.
+  /** undefined = henüz kurulmadı, null = kullanılamıyor (eşzamanlı yedek). */
+  const [worker, setWorker] = useState<Worker | null | undefined>(undefined);
   useEffect(() => {
-    workerRef.current = worker;
-    return () => worker?.terminate();
-  }, [worker]);
+    const w = createWorker();
+    workerRef.current = w;
+    setWorker(w);
+    return () => {
+      w?.terminate();
+      if (workerRef.current === w) workerRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     const current = reqRef.current;
@@ -42,8 +50,8 @@ export function useSolver(req: SolveRequest | null): SolverState {
     }
     const id = ++seq.current;
     setState((s) => ({ ...s, running: true }));
-    const w = workerRef.current;
-    if (!w) {
+    if (worker === undefined) return; // worker kuruluyor; hazır olunca efekt yeniden çalışır
+    if (worker === null) {
       const out = compute(current);
       if (id === seq.current) setState({ ...out, running: false });
       return;
@@ -54,10 +62,10 @@ export function useSolver(req: SolveRequest | null): SolverState {
       void _ignored;
       setState({ ...out, running: false });
     };
-    w.addEventListener('message', onMessage);
-    w.postMessage({ id, req: current });
-    return () => w.removeEventListener('message', onMessage);
-  }, [key]);
+    worker.addEventListener('message', onMessage);
+    worker.postMessage({ id, req: current });
+    return () => worker.removeEventListener('message', onMessage);
+  }, [key, worker]);
 
   return req ? state : { running: false };
 }

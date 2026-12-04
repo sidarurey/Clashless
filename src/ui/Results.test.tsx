@@ -1,0 +1,61 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { CMPE351 } from '../test-data/courses.ts';
+import { buildOptions } from '../solver/options.ts';
+import type { Schedule, SolveResult } from '../solver/solve.ts';
+import { Results } from './Results.tsx';
+
+const opts = buildOptions(CMPE351);
+const sched = (i: number, extra: Partial<Schedule> = {}): Schedule => ({
+  options: [opts[i % opts.length]!],
+  droppedCourses: [],
+  conflictSlots: [],
+  score: i,
+  ...extra,
+});
+const result = (n: number, truncated = false): SolveResult => ({
+  schedules: Array.from({ length: n }, (_, i) => sched(i)),
+  truncated,
+  elapsedMs: 3,
+});
+
+describe('Results', () => {
+  it('kaç program bulunduğunu söyler ve ilkini gösterir', () => {
+    render(<Results result={result(12)} courses={[CMPE351]} index={0} onIndex={() => {}} />);
+    expect(screen.getByText('12 program bulundu')).toBeInTheDocument();
+    expect(screen.getByText('1 / 12')).toBeInTheDocument();
+    expect(screen.getAllByText('CMPE 351.01').length).toBeGreaterThan(0);
+  });
+
+  it('sınır aşılınca ilk 200 notu', () => {
+    render(<Results result={result(200, true)} courses={[CMPE351]} index={0} onIndex={() => {}} />);
+    expect(screen.getByText('İlk 200 program gösteriliyor')).toBeInTheDocument();
+  });
+
+  it('sonraki programa geçer', async () => {
+    const onIndex = vi.fn();
+    render(<Results result={result(3)} courses={[CMPE351]} index={0} onIndex={onIndex} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Sonraki program' }));
+    expect(onIndex).toHaveBeenCalledWith(1);
+  });
+
+  it('çakışmalı programda danışman onayı uyarısı verir', () => {
+    const r: SolveResult = {
+      schedules: [sched(0, { conflictSlots: [{ day: 4, hour: 9, courses: ['A', 'B'] }] })],
+      truncated: false,
+      elapsedMs: 1,
+    };
+    render(<Results result={r} courses={[CMPE351]} index={0} onIndex={() => {}} />);
+    expect(screen.getByText(/Bu program danışman onayı gerektirir/)).toBeInTheDocument();
+  });
+
+  it('bırakılan isteğe bağlı dersleri söyler', () => {
+    const r: SolveResult = {
+      schedules: [sched(0, { droppedCourses: ['CMPE 411'] })],
+      truncated: false,
+      elapsedMs: 1,
+    };
+    render(<Results result={r} courses={[CMPE351]} index={0} onIndex={() => {}} />);
+    expect(screen.getByText('Sığmadığı için bırakıldı: CMPE 411')).toBeInTheDocument();
+  });
+});

@@ -28,3 +28,39 @@ describe('useSolver (Worker olmayan ortamda eşzamanlı yedek)', () => {
     expect(result.current).toEqual({ running: false });
   });
 });
+
+describe('useSolver (Worker ile, StrictMode)', () => {
+  class FakeWorker {
+    terminated = false;
+    private listeners: ((e: MessageEvent) => void)[] = [];
+    addEventListener(_: string, fn: (e: MessageEvent) => void) {
+      this.listeners.push(fn);
+    }
+    removeEventListener(_: string, fn: (e: MessageEvent) => void) {
+      this.listeners = this.listeners.filter((x) => x !== fn);
+    }
+    async postMessage(msg: { id: number; req: Parameters<typeof import('./compute.ts').compute>[0] }) {
+      if (this.terminated) return;
+      const { compute } = await import('./compute.ts');
+      const data = { id: msg.id, ...compute(msg.req) };
+      setTimeout(() => {
+        if (!this.terminated) this.listeners.forEach((fn) => fn({ data } as MessageEvent));
+      }, 0);
+    }
+    terminate() {
+      this.terminated = true;
+    }
+  }
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('StrictMode çift efekt çalıştırmasında da sonuç döner', async () => {
+    vi.stubGlobal('Worker', FakeWorker);
+    const { StrictMode, createElement } = await import('react');
+    const { result } = renderHook(
+      () => useSolver({ courses: [X], cart: [item('X 101')], prefs: DEFAULT_PREFS }),
+      { wrapper: ({ children }) => createElement(StrictMode, null, children) },
+    );
+    await waitFor(() => expect(result.current.result?.schedules).toHaveLength(1));
+  });
+});

@@ -40,7 +40,13 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden }: Props) 
         <ul className="results">
           {results.map(({ c }) => (
             <li key={c.code}>
-              <button type="button" onClick={() => onAdd(c.code)}>
+              <button
+                type="button"
+                onClick={() => {
+                  onAdd(c.code);
+                  setQ('');
+                }}
+              >
                 <b>{c.code}</b> {c.name}
                 {badges?.get(c.code)?.map((b) => (
                   <span key={b} className="badge">

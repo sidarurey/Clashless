@@ -1,12 +1,150 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useTerm } from './data/useTerm.ts';
+import { useTerms } from './data/useTerms.ts';
+import type { SolveRequest } from './solver/solve.ts';
+import { useSolver } from './solver/useSolver.ts';
+import { useStore } from './state/store.ts';
+import { decodeState, encodeState } from './state/urlState.ts';
+import { Cart } from './ui/Cart.tsx';
+import { CourseSearch } from './ui/CourseSearch.tsx';
+import { DiagnosisPanel } from './ui/Diagnosis.tsx';
+import { PreferencesPanel } from './ui/Preferences.tsx';
+import { Results } from './ui/Results.tsx';
+import { TermSelect } from './ui/TermSelect.tsx';
+import { WeeklyGrid } from './ui/WeeklyGrid.tsx';
+
+const HASH_PREFIX = '#p=';
+
+function formatDate(iso: string): string {
+  const d = new Date(`${iso}T12:00:00`);
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/** Paylaşım linkindeki dönem kimliği (dönem yüklenmeden önce gerekir). */
+function hashTermId(): string | null {
+  if (!window.location.hash.startsWith(HASH_PREFIX)) return null;
+  const r = decodeState(window.location.hash.slice(HASH_PREFIX.length), new Set());
+  return r?.state.termId ?? null;
+}
+
 export default function App() {
+  const store = useStore();
+  const { terms, error: termsError } = useTerms();
+  const [pendingHash] = useState(() =>
+    window.location.hash.startsWith(HASH_PREFIX) ? window.location.hash : '',
+  );
+  const [notice, setNotice] = useState<string | null>(null);
+  const [index, setIndex] = useState(0);
+  const [copied, setCopied] = useState(false);
+
+  // Dönem seçimi: paylaşım linki > kayıtlı seçim > en yeni dönem.
+  useEffect(() => {
+    if (terms.length === 0) return;
+    const fromHash = hashTermId();
+    const wanted = [fromHash, store.termId].find((id) => id && terms.some((t) => t.id === id));
+    const next = wanted ?? terms[0]!.id;
+    if (next !== store.termId) store.setTerm(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [terms]);
+
+  const { term, error: termError, loading } = useTerm(store.termId);
+
+  // Paylaşım linkini dönem yüklendikten sonra uygula (bilinmeyen dersleri ayıklamak için).
+  useEffect(() => {
+    if (!term || !pendingHash) return;
+    const r = decodeState(pendingHash.slice(HASH_PREFIX.length), new Set(term.courses.map((c) => c.code)));
+    if (r && r.state.termId === term.id) {
+      store.replace(r.state);
+      if (r.unknownCourses.length)
+        setNotice(`${r.unknownCourses.length} ders bu dönemde bulunamadı: ${r.unknownCourses.join(', ')}`);
+    }
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [term]);
+
+  const courses = useMemo(() => term?.courses ?? [], [term]);
+  const req: SolveRequest | null = useMemo(
+    () => (term && store.cart.length ? { courses, cart: store.cart, prefs: store.prefs } : null),
+    [term, courses, store.cart, store.prefs],
+  );
+  const solver = useSolver(req);
+  useEffect(() => setIndex(0), [solver.result]);
+
+  const shown = solver.result?.schedules[Math.min(index, (solver.result?.schedules.length ?? 1) - 1)];
+  const inCart = useMemo(() => new Set(store.cart.map((c) => c.courseCode)), [store.cart]);
+
+  const share = async () => {
+    const url = `${window.location.origin}${window.location.pathname}${HASH_PREFIX}${encodeState(store)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt('Bu linki kopyala:', url);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
-        <h1 className="text-xl font-bold">Clashless</h1>
+    <div className="app">
+      <header className="top">
+        <h1 className="brand">Clashless</h1>
+        <p className="tagline">Bilgi'de çakışmasız ders programı</p>
+        {terms.length > 0 && <TermSelect terms={terms} value={store.termId} onChange={store.setTerm} />}
       </header>
-      <main className="flex-1 px-4 py-4" />
-      <footer className="border-t border-slate-200 px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
-        Resmi değildir. Ders saatlerini kayıttan önce SIS&apos;ten doğrulayın.
+
+      <div className="layout">
+        <aside className="side">
+          {notice && (
+            <p className="note" role="status">
+              {notice}
+            </p>
+          )}
+          <CourseSearch courses={courses} inCart={inCart} onAdd={store.addCourse} />
+          <Cart
+            items={store.cart}
+            courses={courses}
+            chosen={shown?.options ?? []}
+            onRemove={store.removeCourse}
+            onToggleRequired={store.toggleRequired}
+            onCrossLab={store.setAllowCrossLab}
+            onPin={store.pinSection}
+            onExclude={store.excludeSection}
+          />
+          <PreferencesPanel prefs={store.prefs} onChange={store.setPrefs} />
+          {store.cart.length > 0 && (
+            <button type="button" className="secondary" onClick={share}>
+              {copied ? 'Link kopyalandı' : 'Paylaşım linkini kopyala'}
+            </button>
+          )}
+        </aside>
+
+        <main className="main">
+          {(termsError || termError) && <p className="note note-conflict">{termsError ?? termError}</p>}
+          {loading && <p className="muted">Ders saatleri yükleniyor…</p>}
+          {!loading && term && store.cart.length === 0 && (
+            <div className="empty-main">
+              <p>Almak istediğin dersleri soldan ekle. Çakışmasız tüm programlar burada sıralanır.</p>
+              <WeeklyGrid options={[]} courses={[]} />
+            </div>
+          )}
+          {solver.result && solver.result.schedules.length > 0 && (
+            <Results result={solver.result} courses={courses} index={index} onIndex={setIndex} />
+          )}
+          {solver.diagnosis && (
+            <DiagnosisPanel
+              diagnosis={solver.diagnosis}
+              maxConflictHours={store.prefs.maxConflictHours}
+              onAllowConflicts={(h) => store.setPrefs({ maxConflictHours: h })}
+            />
+          )}
+        </main>
+      </div>
+
+      <footer className="foot">
+        <p>Resmi değildir. Ders saatlerini kayıttan önce SIS&apos;ten doğrulayın.</p>
+        {term && <p>Veri güncellemesi: {formatDate(term.updatedAt)}</p>}
       </footer>
     </div>
   );
