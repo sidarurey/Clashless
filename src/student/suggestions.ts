@@ -26,7 +26,9 @@ export function buildSuggestions(status: StudentStatus, term: Term): Suggestions
   const state = (code: string) => status.states.get(code) ?? 'not-taken';
   const selectable = (code: string) => {
     const s = state(code);
-    return offered.has(code) && s !== 'passed-locked' && s !== 'in-progress' && s !== 'failed';
+    return (
+      offered.has(code) && s !== 'passed-locked' && s !== 'in-progress' && s !== 'failed' && s !== 'unknown'
+    );
   };
 
   const autoRequired = [...status.states.entries()]

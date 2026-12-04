@@ -58,6 +58,24 @@ export default function App() {
     if (initialLink === 'invalid') clearHash();
   }, [initialLink]);
 
+  // Açık sekmeye yapıştırılan paylaşım linki (M16): yeni bağlantıyı beklet ve dönem/sepet adımlarını yeniden çalıştır.
+  const [linkTick, setLinkTick] = useState(0);
+  useEffect(() => {
+    const onHash = () => {
+      const l = readPendingLink();
+      if (l === null) return;
+      if (l === 'invalid') {
+        setNotice('Paylaşım linki okunamadı; bozuk ya da eksik kopyalanmış olabilir.');
+        clearHash();
+        return;
+      }
+      pending.current = l;
+      setLinkTick((n) => n + 1);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
   // Dönem seçimi: paylaşım linki > kayıtlı seçim > en yeni dönem.
   useEffect(() => {
     if (terms.length === 0) return;
@@ -71,7 +89,7 @@ export default function App() {
     const next = wanted ?? terms[0]!.id;
     if (next !== store.termId) store.setTerm(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [terms]);
+  }, [terms, linkTick]);
 
   const { term, error: termError, loading, fromCache } = useTerm(store.termId);
 
@@ -88,7 +106,7 @@ export default function App() {
     pending.current = null;
     clearHash();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [term]);
+  }, [term, linkTick]);
 
   const courses = useMemo(() => term?.courses ?? [], [term]);
   const req: SolveRequest | null = useMemo(
@@ -265,6 +283,10 @@ export default function App() {
               }
               onExclude={store.excludeSection}
               termLabel={term?.label}
+              excluded={store.cart.flatMap((c) =>
+                (c.excludedSectionIds ?? []).map((sectionId) => ({ courseCode: c.courseCode, sectionId })),
+              )}
+              onUnexclude={store.excludeSection}
             />
           )}
           {solver.result?.timedOut && solver.result.schedules.length === 0 && (

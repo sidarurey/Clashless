@@ -2,7 +2,14 @@ import { COURSE_CODE_RE, type CurriculumRow } from './parseCurriculum.ts';
 import type { PrereqExpr } from '../data/schema.ts';
 import { parsePrereq, unmetParts } from './prereq.ts';
 
-export type CourseState = 'passed-locked' | 'passed-retakeable' | 'failed' | 'in-progress' | 'not-taken';
+/** unknown: I (eksik), NG gibi sonucu belirsiz notlar — önerilmez, gizlenmez. */
+export type CourseState =
+  | 'passed-locked'
+  | 'passed-retakeable'
+  | 'failed'
+  | 'in-progress'
+  | 'not-taken'
+  | 'unknown';
 
 // EX/MUAF: muaf, S/P: başarılı (notsuz), T: transfer — hepsi geçilmiş sayılır.
 const LOCKED = new Set(['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'EX', 'MUAF', 'S', 'P', 'T']);
@@ -16,6 +23,7 @@ export function gradeState(grade: string | null): CourseState {
   if (RETAKEABLE.has(g)) return 'passed-retakeable';
   if (FAILED.has(g)) return 'failed';
   if (g === 'IP') return 'in-progress';
+  if (g === 'I' || g === 'NG') return 'unknown';
   return 'not-taken';
 }
 
@@ -51,8 +59,12 @@ export function buildStatus(rows: CurriculumRow[]): StudentStatus {
     if ((rankOf.get(code) ?? -2) > rank) continue; // daha yeni kayıt zaten var
     rankOf.set(code, rank);
     states.set(code, gradeState(r.grade));
+    // Eşdeğer dersle karşılanan müfredat satırı: satırın kendi kodu da aynı durumu alır (M12).
+    if (!r.isElectiveSlot && r.takenCode && r.takenCode !== r.item && COURSE_CODE_RE.test(r.item))
+      states.set(r.item, gradeState(r.grade));
   }
-  const graded = rows.filter((r) => r.grade).map(semesterOrdinal);
+  // Seçmeli kalemleri sayma: ileri yıl seçmelisini erken doldurmak dönemi kaydırmasın (M10).
+  const graded = rows.filter((r) => r.grade && !r.isElectiveSlot).map(semesterOrdinal);
   const lastOrdinal = graded.length ? Math.max(...graded) : -1;
   const currentYear = lastOrdinal >= 0 ? Math.floor(lastOrdinal / 2) : 1;
   return { states, ineligible, rows, currentYear, lastOrdinal };

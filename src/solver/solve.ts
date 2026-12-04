@@ -299,6 +299,8 @@ export function solve(req: SolveRequest): SolveResult {
       }
     }
   }
+  // Herhangi bir aşamada süre dolup hiç program bulunamadıysa "sığmadı" deme (M3).
+  if (best.length === 0 && hitDeadline) timedOut = true;
   return done(
     best,
     hitDeadline || found > limit || (best.length >= limit && prunedWhileFull),

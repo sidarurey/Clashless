@@ -230,3 +230,22 @@ it('faz 3 I4 — kaldırılan alttan ders sayfa yenilenince geri gelmez', async 
   await new Promise((r) => setTimeout(r, 50));
   expect(useStore.getState().cart).toEqual([]);
 });
+
+it('faz 3 M16 — açık sekmeye yapıştırılan paylaşım linki de uygulanır', async () => {
+  mockFetch();
+  render(<App />);
+  await screen.findByText('Veri güncellemesi: 4 Aralık 2026');
+  const { encodeState } = await import('./state/urlState.ts');
+  const { act } = await import('@testing-library/react');
+  act(() => {
+    window.location.hash =
+      '#p=' +
+      encodeState({
+        termId: '2026-1',
+        cart: [{ courseCode: 'CMPE 351', required: true, allowCrossLab: false }],
+        prefs: useStore.getState().prefs,
+      });
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+  await waitFor(() => expect(useStore.getState().cart.map((c) => c.courseCode)).toEqual(['CMPE 351']));
+});

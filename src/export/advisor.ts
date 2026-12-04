@@ -20,6 +20,8 @@ export function advisorText(s: Schedule, courses: Course[], termLabel: string): 
   }
   lines.push('');
   if (s.droppedCourses.length) lines.push(`Sığmadığı için çıkarılan: ${s.droppedCourses.join(', ')}`);
+  const cross = s.options.filter((o) => o.crossLab).map((o) => o.courseCode);
+  if (cross.length) lines.push(`Başka section'ın labı (hoca onayı gerekir): ${cross.join(', ')}`);
   if (s.conflictSlots.length) {
     lines.push(
       `Çakışmalar (onayınız gerekir): ${s.conflictSlots

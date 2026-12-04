@@ -69,6 +69,7 @@ export function parseEctsDetail(doc: Document): { code: string; detail: CourseDe
     .map((d) => clean(d.textContent))
     .map((t) => /^(?:Özel Koşul|Ön Koşullar?)\s*:\s*(.+)$/.exec(t)?.[1])
     .filter(Boolean)
+    .map((t, _i, all) => (all.length > 1 ? `( ${t} )` : t!)) // birden çok satır: önceliği koru
     .join(' ve ');
 
   return {

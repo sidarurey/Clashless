@@ -33,8 +33,15 @@ export function parseEctsElectiveList(doc: Document): ElectiveListPage {
       ?.getAttribute('value') ??
     (doc.querySelector<HTMLSelectElement>(`select#${id}`)?.value || '');
   const offer = selected('OfferStyleId');
+  const controlsPresent = ['OfferStyleId', 'CourseAbbr', 'LanguageID'].every((id) =>
+    doc.querySelector(`select#${id}`),
+  );
+  // Filtre kutuları bulunamazsa (sayfa değişti) güvenli tarafta kal: eksik liste riski (M9).
   const filtered =
-    (offer !== '' && offer !== '-1') || selected('CourseAbbr') !== '' || selected('LanguageID') !== '';
+    !controlsPresent ||
+    (offer !== '' && offer !== '-1') ||
+    selected('CourseAbbr') !== '' ||
+    selected('LanguageID') !== '';
   const visiblePages = Math.max(1, ...pages.map((p) => p.n));
   const totalN = total ? Number(total) : null;
   const perPage = codes.length;

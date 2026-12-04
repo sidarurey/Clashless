@@ -11,6 +11,9 @@ export interface LayoutBlock {
   sub: string;
   color: number;
   conflict: boolean;
+  /** Aynı gün üst üste binen bloklar yan yana şeritlere bölünür */
+  lane: number;
+  lanes: number;
 }
 
 export interface GridLayout {
@@ -54,7 +57,7 @@ export function gridLayout(
   const days = (weekend ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4]) as Day[];
   const last = Math.max(17, ...raw.map((r) => r.to));
   const hours = Array.from({ length: last - 9 + 1 }, (_, i) => 9 + i);
-  const blocks = raw.map((r) => {
+  const blocks: LayoutBlock[] = raw.map((r) => {
     let conflict = false;
     for (let h = r.from; h <= r.to; h++) if (conflictSet.has(`${r.day}-${h}`)) conflict = true;
     return {
@@ -65,8 +68,21 @@ export function gridLayout(
       sub: r.sub,
       color: r.color,
       conflict,
+      lane: 0,
+      lanes: 1,
     };
   });
+  // Şerit ataması: aynı gün çakışan blokları yan yana diz (çakışmalı programda biri ötekini örtmesin).
+  for (const col of new Set(blocks.map((b) => b.col))) {
+    const dayBlocks = blocks.filter((b) => b.col === col).sort((a, b) => a.row - b.row);
+    const groups: LayoutBlock[][] = [];
+    for (const b of dayBlocks) {
+      const g = groups.find((gr) => gr.some((x) => x.row < b.row + b.rows && b.row < x.row + x.rows));
+      if (g) g.push(b);
+      else groups.push([b]);
+    }
+    for (const g of groups) g.forEach((b, i) => Object.assign(b, { lane: i, lanes: g.length }));
+  }
   return { days, hours, blocks };
 }
 
@@ -108,22 +124,23 @@ export async function renderPng(layout: GridLayout, title: string): Promise<Blob
     g.stroke();
   });
   for (const b of layout.blocks) {
-    const x = left + b.col * colW + 3;
+    const laneW = colW / b.lanes;
+    const x = left + b.col * colW + b.lane * laneW + 3;
     const y = top + b.row * rowH + 3;
     const h = b.rows * rowH - 6;
     g.fillStyle = FILL[b.color]!;
-    g.fillRect(x, y, colW - 6, h);
+    g.fillRect(x, y, laneW - 6, h);
     if (b.conflict) {
       g.strokeStyle = '#d6334b';
       g.lineWidth = 2;
-      g.strokeRect(x, y, colW - 6, h);
+      g.strokeRect(x, y, laneW - 6, h);
       g.lineWidth = 1;
     }
     g.fillStyle = INK[b.color]!;
     g.font = '700 12px system-ui, sans-serif';
-    g.fillText(b.label, x + 6, y + 16, colW - 18);
+    g.fillText(b.label, x + 6, y + 16, laneW - 18);
     g.font = '400 11px system-ui, sans-serif';
-    g.fillText(b.sub, x + 6, y + 31, colW - 18);
+    g.fillText(b.sub, x + 6, y + 31, laneW - 18);
   }
   g.fillStyle = '#5b6573';
   g.font = '400 11px system-ui, sans-serif';

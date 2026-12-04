@@ -122,3 +122,22 @@ describe('Results', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('Results — hariç tutulanları geri al (faz 3 M15)', () => {
+  it("hariç tutulan section'ları listeler ve geri alır", async () => {
+    const onUnexclude = vi.fn();
+    render(
+      <Results
+        result={result(1)}
+        courses={[CMPE351]}
+        index={0}
+        onIndex={() => {}}
+        onExclude={() => {}}
+        excluded={[{ courseCode: 'CMPE 351', sectionId: 'CMPE 351.02' }]}
+        onUnexclude={onUnexclude}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'CMPE 351.02 hariç tutmayı geri al' }));
+    expect(onUnexclude).toHaveBeenCalledWith('CMPE 351', 'CMPE 351.02');
+  });
+});

@@ -19,6 +19,9 @@ interface Props {
   onExclude?(courseCode: string, sectionId: string): void;
   /** "2026-2027 Bahar" — danışman metni ve resim başlığı */
   termLabel?: string;
+  /** Hariç tutulan section'lar ve geri alma (M15) */
+  excluded?: { courseCode: string; sectionId: string }[];
+  onUnexclude?(courseCode: string, sectionId: string): void;
 }
 
 function download(blob: Blob, filename: string) {
@@ -38,7 +41,17 @@ const nowStamp = () =>
     .replace(/[-:]/g, '')
     .replace(/\.\d{3}/, '');
 
-export function Results({ result, courses, index, onIndex, termDates, onExclude, termLabel = '' }: Props) {
+export function Results({
+  result,
+  courses,
+  index,
+  onIndex,
+  termDates,
+  onExclude,
+  termLabel = '',
+  excluded = [],
+  onUnexclude,
+}: Props) {
   const [copied, setCopied] = useState(false);
   const [pngError, setPngError] = useState<string | null>(null);
   const n = result.schedules.length;
@@ -143,6 +156,22 @@ export function Results({ result, courses, index, onIndex, termDates, onExclude,
           >
             Takvime aktar (.ics)
           </button>
+        )}
+        {excluded.length > 0 && onUnexclude && (
+          <div className="plan-b">
+            <span className="muted small">Hariç tutulanlar:</span>
+            {excluded.map((x) => (
+              <button
+                key={x.sectionId}
+                type="button"
+                className="chip"
+                aria-label={`${x.sectionId} hariç tutmayı geri al`}
+                onClick={() => onUnexclude(x.courseCode, x.sectionId)}
+              >
+                {x.sectionId} ↺
+              </button>
+            ))}
+          </div>
         )}
         {onExclude && (
           <div className="plan-b">
