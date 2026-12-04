@@ -7,6 +7,8 @@ export interface CourseOption {
   mask: WeekMask;
   /** Lab başka bir teori şubesinden alındı (hoca onayı gerekir). */
   crossLab: boolean;
+  /** Seçeneği oluşturan şubelerin ayrı maskeleri (uyarılarda hangi şubenin çakıştığını söylemek için). */
+  parts: { sectionId: string; mask: WeekMask }[];
 }
 
 /**
@@ -22,15 +24,26 @@ export function buildOptions(course: Course, opts: { allowCrossLab?: boolean } =
     const own = labs.filter((l) => l.parent === lec.code);
     const candidates = opts.allowCrossLab ? labs : own;
     if (own.length === 0) {
-      out.push({ courseCode: course.code, sectionIds: [lec.id], mask: lecMask, crossLab: false });
+      out.push({
+        courseCode: course.code,
+        sectionIds: [lec.id],
+        mask: lecMask,
+        crossLab: false,
+        parts: [{ sectionId: lec.id, mask: lecMask }],
+      });
       continue;
     }
     for (const lab of candidates) {
+      const labMask = sessionsToMask(lab.sessions);
       out.push({
         courseCode: course.code,
         sectionIds: [lec.id, lab.id],
-        mask: orMask(lecMask, sessionsToMask(lab.sessions)),
+        mask: orMask(lecMask, labMask),
         crossLab: lab.parent !== lec.code,
+        parts: [
+          { sectionId: lec.id, mask: lecMask },
+          { sectionId: lab.id, mask: labMask },
+        ],
       });
     }
   }

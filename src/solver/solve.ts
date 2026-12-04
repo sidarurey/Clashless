@@ -56,7 +56,7 @@ const CONFLICT_PENALTY = 10;
 const MAX_NODES = 2_000_000;
 const TIME_BUDGET_MS = 1500;
 
-function allowedOptions(course: Course, item: CartItem, prefs: Preferences): CourseOption[] {
+export function allowedOptions(course: Course, item: CartItem, prefs: Preferences): CourseOption[] {
   const early = prefs.earliestHour === null ? 0 : (1 << Math.max(0, prefs.earliestHour - FIRST_HOUR)) - 1;
   return buildOptions(course, { allowCrossLab: item.allowCrossLab }).filter((o) => {
     if (item.pinnedSectionIds?.length && !item.pinnedSectionIds.every((id) => o.sectionIds.includes(id)))
