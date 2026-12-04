@@ -126,6 +126,7 @@ export function solve(req: SolveRequest): SolveResult {
 
   let found = 0;
   let hitDeadline = false;
+  let prunedWhileFull = false;
   const best: Schedule[] = [];
   const worst = () => (best.length >= limit ? best[best.length - 1]!.score : Infinity);
   const insert = (s: Schedule) => {
@@ -156,10 +157,14 @@ export function solve(req: SolveRequest): SolveResult {
         return;
       }
       const days = popDays(mask);
-      if (conflicts * CONFLICT_PENALTY + days * 2 >= worst()) return;
+      if (conflicts * CONFLICT_PENALTY + days * 2 >= worst()) {
+        prunedWhileFull = true; // liste dolu ve bu dalda daha fazla (daha kötü olmayan değil) program olabilir
+        return;
+      }
       if (depth === n) {
         found++;
         const score = scoreSchedule(mask, prefs) + conflicts * CONFLICT_PENALTY;
+        if (score >= worst()) prunedWhileFull = true;
         if (score < worst()) {
           const options = [...chosen];
           insert({ options, droppedCourses: dropped, conflictSlots: conflictSlotsOf(options), score });
@@ -216,5 +221,5 @@ export function solve(req: SolveRequest): SolveResult {
       );
     }
   }
-  return done(best, hitDeadline || found > limit);
+  return done(best, hitDeadline || found > limit || (best.length >= limit && prunedWhileFull));
 }

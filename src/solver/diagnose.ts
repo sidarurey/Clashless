@@ -6,7 +6,7 @@ export interface Diagnosis {
   /** Her seçenek kombinasyonunda çakışan ders çiftleri (en az çakışan kombinasyonun saatleriyle). */
   blockingPairs: { a: string; b: string; slots: { day: Day; hour: number }[] }[];
   /** İsteğe bağlı bir dersi bırakınca kaç program çıktığı; azalan sırada. */
-  dropSuggestions: { courseCode: string; resultingCount: number }[];
+  dropSuggestions: { courseCode: string; resultingCount: number; required: boolean }[];
   /** Tercihler/sabitlemeler yüzünden hiç seçeneği kalmayan dersler. */
   unplaceable: string[];
 }
@@ -40,14 +40,15 @@ export function diagnose(req: SolveRequest): Diagnosis {
       }
     }
 
+  // Tüm dersler (zorunlular dahil) için: bu ders bırakılırsa, kalanların hepsiyle kaç program çıkar?
+  // solve isteğe bağlı dersleri zaten bırakmayı denediği için yalnız isteğe bağlılar sonuç vermez.
   const dropSuggestions = items
-    .filter((x) => !x.item.required)
     .map((x) => {
       const cart = req.cart
         .filter((c) => c.courseCode !== x.item.courseCode)
         .map((c) => ({ ...c, required: true }));
       const r = solve({ ...req, cart, limit: SUGGESTION_LIMIT });
-      return { courseCode: x.item.courseCode, resultingCount: r.schedules.length };
+      return { courseCode: x.item.courseCode, resultingCount: r.schedules.length, required: x.item.required };
     })
     .sort((a, b) => b.resultingCount - a.resultingCount || a.courseCode.localeCompare(b.courseCode, 'tr'));
 

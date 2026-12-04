@@ -20,8 +20,8 @@ describe('diagnose', () => {
     });
     expect(d.blockingPairs).toEqual([{ a: 'X 101', b: 'Y 101', slots: [{ day: 1, hour: 10 }] }]);
     expect(d.dropSuggestions).toEqual([
-      { courseCode: 'X 101', resultingCount: 1 },
-      { courseCode: 'Y 101', resultingCount: 1 },
+      { courseCode: 'X 101', resultingCount: 1, required: false },
+      { courseCode: 'Y 101', resultingCount: 1, required: false },
     ]);
   });
 
@@ -34,13 +34,16 @@ describe('diagnose', () => {
     expect(d.blockingPairs).toEqual([]);
   });
 
-  it('zorunlu dersleri bırakma önerisine koymaz', () => {
+  it('zorunlu dersleri de önerir ama zorunlu olarak işaretler', () => {
     const d = diagnose({
       courses: [X, Y],
       cart: [item('X 101', true), item('Y 101', false)],
       prefs: DEFAULT_PREFS,
     });
-    expect(d.dropSuggestions.map((s) => s.courseCode)).toEqual(['Y 101']);
+    expect(d.dropSuggestions.map((s) => [s.courseCode, s.required])).toEqual([
+      ['X 101', true],
+      ['Y 101', false],
+    ]);
   });
 
   it('boş sepette boş açıklama', () => {

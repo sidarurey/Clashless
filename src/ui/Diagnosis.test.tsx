@@ -5,7 +5,10 @@ import { DiagnosisPanel } from './Diagnosis.tsx';
 describe('DiagnosisPanel', () => {
   const diagnosis = {
     blockingPairs: [{ a: 'CMPE 331', b: 'EEEN 103', slots: [{ day: 1 as const, hour: 10 }] }],
-    dropSuggestions: [{ courseCode: 'CMPE 411', resultingCount: 3 }],
+    dropSuggestions: [
+      { courseCode: 'CMPE 411', resultingCount: 3, required: false },
+      { courseCode: 'EEEN 103', resultingCount: 2, required: true },
+    ],
     unplaceable: ['MATH 101'],
   };
 
@@ -13,6 +16,7 @@ describe('DiagnosisPanel', () => {
     render(<DiagnosisPanel diagnosis={diagnosis} maxConflictHours={0} onAllowConflicts={() => {}} />);
     expect(screen.getByText("CMPE 331 ve EEEN 103 her durumda Salı 10:00'da çakışıyor.")).toBeInTheDocument();
     expect(screen.getByText('CMPE 411 bırakılırsa 3 program var.')).toBeInTheDocument();
+    expect(screen.getByText('EEEN 103 (zorunlu) bırakılırsa 2 program var.')).toBeInTheDocument();
     expect(screen.getByText(/MATH 101 tercihlerine uyan hiçbir section'a yerleşemiyor/)).toBeInTheDocument();
   });
 

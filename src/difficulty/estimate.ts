@@ -63,7 +63,16 @@ export function workloadPercentiles(courses: Course[]): Map<string, number> {
     .filter((c) => c.detail)
     .sort((a, b) => a.detail!.workloadHours - b.detail!.workloadHours);
   const n = withLoad.length;
-  return new Map(withLoad.map((c, i) => [c.code, n > 1 ? i / (n - 1) : 0.5]));
+  // Eşit yüklere aynı (ortalama) sıra verilir; sonuç giriş sırasından bağımsızdır.
+  const out = new Map<string, number>();
+  for (let i = 0; i < n; ) {
+    let j = i;
+    while (j + 1 < n && withLoad[j + 1]!.detail!.workloadHours === withLoad[i]!.detail!.workloadHours) j++;
+    const rank = (i + j) / 2;
+    for (let k = i; k <= j; k++) out.set(withLoad[k]!.code, n > 1 ? rank / (n - 1) : 0.5);
+    i = j + 1;
+  }
+  return out;
 }
 
 export function termLoad(courses: Course[]): { workloadHours: number; avgDifficulty: number | null } {

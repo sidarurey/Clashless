@@ -33,7 +33,7 @@ export function parseCurriculum(text: string): CurriculumRow[] {
     if (!year || !line.includes('\t')) continue;
     const cells = line.split('\t');
     const item = cell(cells[0]);
-    const credits = Number(cell(cells[1]));
+    const credits = Number(cell(cells[1]).replace(',', '.'));
     if (!item || !Number.isFinite(credits) || cell(cells[1]) === '') continue; // başlık satırı vb.
     rows.push({
       year,

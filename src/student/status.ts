@@ -3,13 +3,14 @@ import { parsePrereq, unmetParts } from './prereq.ts';
 
 export type CourseState = 'passed-locked' | 'passed-retakeable' | 'failed' | 'in-progress' | 'not-taken';
 
-const LOCKED = new Set(['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C']);
+// EX/MUAF: muaf, S/P: başarılı (notsuz), T: transfer — hepsi geçilmiş sayılır.
+const LOCKED = new Set(['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'EX', 'MUAF', 'S', 'P', 'T']);
 const RETAKEABLE = new Set(['C-', 'D+', 'D']);
-const FAILED = new Set(['F', 'FF', 'FX', 'NA', 'FD']);
+const FAILED = new Set(['F', 'FF', 'FX', 'NA', 'FD', 'U']);
 
 /** Bilgi kuralı (proje sahibinden): C ve üstü tekrar alınamaz; C-, D+, D tekrar alınabilir; F kaldı. */
 export function gradeState(grade: string | null): CourseState {
-  const g = (grade ?? '').trim().toUpperCase();
+  const g = (grade ?? '').trim().toLocaleUpperCase('tr').replace('İ', 'I');
   if (LOCKED.has(g)) return 'passed-locked';
   if (RETAKEABLE.has(g)) return 'passed-retakeable';
   if (FAILED.has(g)) return 'failed';

@@ -30,7 +30,9 @@ export function DiagnosisPanel({ diagnosis, maxConflictHours, onAllowConflicts }
             {diagnosis.dropSuggestions
               .filter((s) => s.resultingCount > 0)
               .map((s) => (
-                <li key={s.courseCode}>{`${s.courseCode} bırakılırsa ${s.resultingCount} program var.`}</li>
+                <li key={s.courseCode}>
+                  {`${s.courseCode}${s.required ? ' (zorunlu)' : ''} bırakılırsa ${s.resultingCount} program var.`}
+                </li>
               ))}
           </ul>
         </>
