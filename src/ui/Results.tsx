@@ -70,6 +70,12 @@ export function Results({ result, courses, index, onIndex, termDates, onExclude 
           {load.avgDifficulty !== null && ` · ortalama zorluk ${load.avgDifficulty}/10`}
         </p>
       )}
+      {result.complete === false && (
+        <p className="note">
+          Arama süresi doldu; bulunan en iyi programlar gösteriliyor. Birkaç section sabitlemek aramayı
+          hızlandırır.
+        </p>
+      )}
       {current.droppedCourses.length > 0 && (
         <p className="note">Sığmadığı için bırakıldı: {current.droppedCourses.join(', ')}</p>
       )}

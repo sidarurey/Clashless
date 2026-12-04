@@ -1,6 +1,8 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { ElectiveListPage } from '../src/ingest/parseEctsElectiveList.ts';
+import { parsePrereq } from '../src/student/prereq.ts';
+import { sectionKind } from '../src/data/schema.ts';
 import { parseTerm, type Course, type CourseDetail, type Term } from '../src/data/schema.ts';
 import {
   combineDifficulty,
@@ -41,6 +43,10 @@ export function mergeCourses(
       throw new Error(`${c.code}: dosya ${termId} dönemine ait, beklenen ${meta.id}`);
     if (byCode.has(c.code)) warnings.push(`${c.code} iki kez geldi; sonuncusu kullanıldı.`);
     byCode.set(c.code, c);
+  }
+  for (const c of byCode.values()) {
+    // Section türü (hoca önerisi): eski dosyalarda yoksa yaz.
+    c.sections = c.sections.map((sec) => ({ ...sec, kind: sectionKind(sec) }));
   }
   if (details) {
     const year = Number(meta.id.split('-')[0]);
@@ -83,7 +89,24 @@ export function mergeCourses(
         );
     }
   }
+  // Ön koşullar (hoca önerisi): bir kez burada çözümlenir; sorun varsa yayından önce görülür.
+  for (const c of byCode.values()) {
+    const text = c.prereqText ?? c.detail?.prereqText;
+    if (!text) continue;
+    const expr = parsePrereq(text);
+    if (expr) c.prereq = expr;
+    else warnings.push(`${c.code}: ön koşul metni ders kodu içermiyor, olduğu gibi gösterilecek: "${text}"`);
+  }
   const sorted = [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code, 'tr'));
+  const difficultyInfo =
+    ratings && ratings.length
+      ? {
+          method:
+            'Ders müfredatından tahmin: haftalık konular, değerlendirme dağılımı, ön koşullar ve ders yükü okunarak kalem başına 1–10 puan; genel puan = 0,8 × not ağırlıklı ortalama + 0,2 × ders yükü.',
+          by: 'Clashless (yapay zekâ desteğiyle, proje sahibi tarafından gözden geçirildi). Hoca ya da section değerlendirmesi değildir.',
+          date: meta.updatedAt,
+        }
+      : undefined;
   let electiveLists: Term['electiveLists'];
   if (electivePages?.length) {
     const year = Number(meta.id.split('-')[0]);
@@ -108,9 +131,12 @@ export function mergeCourses(
       })
       .sort((a, b) => a.name.localeCompare(b.name, 'tr'));
   }
-  const term = parseTerm(
-    electiveLists ? { ...meta, courses: sorted, electiveLists } : { ...meta, courses: sorted },
-  );
+  const term = parseTerm({
+    ...meta,
+    ...(difficultyInfo ? { difficultyInfo } : {}),
+    courses: sorted,
+    ...(electiveLists ? { electiveLists } : {}),
+  });
   return { term, warnings };
 }
 

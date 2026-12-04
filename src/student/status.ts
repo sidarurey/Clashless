@@ -1,4 +1,5 @@
 import { COURSE_CODE_RE, type CurriculumRow } from './parseCurriculum.ts';
+import type { PrereqExpr } from '../data/schema.ts';
 import { parsePrereq, unmetParts } from './prereq.ts';
 
 export type CourseState = 'passed-locked' | 'passed-retakeable' | 'failed' | 'in-progress' | 'not-taken';
@@ -58,6 +59,16 @@ export function buildStatus(rows: CurriculumRow[]): StudentStatus {
 }
 
 const SATISFIED: CourseState[] = ['passed-locked', 'passed-retakeable', 'in-progress'];
+
+/** Dersin hazır ön koşul ifadesini (varsa) ya da metnini kullanarak uyarı üretir. */
+export function prereqWarningFor(
+  c: { prereq?: PrereqExpr; prereqText?: string; detail?: { prereqText?: string } },
+  status: StudentStatus,
+): string | null {
+  const expr = c.prereq ?? parsePrereq(c.prereqText ?? c.detail?.prereqText);
+  const unmet = unmetParts(expr, (code) => SATISFIED.includes(status.states.get(code) ?? 'not-taken'));
+  return unmet.length ? `Ön koşul ${unmet.join(' ve ')} ders durumunda görünmüyor` : null;
+}
 
 /** Ön koşul ifadesindeki eksik parçalar için uyarı metni ya da null. Uyarıdır, engel değil. */
 export function prereqWarning(prereqText: string | undefined, status: StudentStatus): string | null {

@@ -154,6 +154,7 @@ export function parseEctsSchedulePage(doc: Document, url: string): SchedulePage 
       id: `${code}.${sectionCode}`,
       code: sectionCode,
       parent: slash === -1 ? null : sectionCode.slice(0, slash),
+      kind: slash === -1 ? 'teori' : 'uygulama',
       sessions,
       online: online && sessions.length === 0,
     });

@@ -23,6 +23,15 @@ export interface Section {
   /** Boş dizi = saatsiz (online) şube */
   sessions: Session[];
   online: boolean;
+  /** Section türü. ECTS lab ile PS'i ayırmıyor: belli değilse "uygulama". Eski veride yoksa sectionKind() çıkarır. */
+  kind?: SectionKind;
+}
+
+export type SectionKind = 'teori' | 'lab' | 'ps' | 'uygulama';
+
+/** Section türü; alanı olmayan eski veride üst section'a göre çıkarılır. */
+export function sectionKind(s: { parent: string | null; kind?: SectionKind }): SectionKind {
+  return s.kind ?? (s.parent === null ? 'teori' : 'uygulama');
 }
 
 export interface AssessmentItem {
@@ -48,7 +57,14 @@ export interface CourseDetail {
   policyText?: string;
 }
 
+export type PrereqExpr =
+  | { type: 'course'; code: string }
+  | { type: 'and'; items: PrereqExpr[] }
+  | { type: 'or'; items: PrereqExpr[] };
+
 export interface DifficultyEstimate {
+  /** Puanın kaynağı: şimdilik yalnızca müfredattan tahmin (öğrenci görüşü değil, hoca değerlendirmesi değil). */
+  source?: 'mufredat-tahmini';
   /** 1–10, tek ondalık */
   overall: number;
   components: { type: string; score: number; reason: string; percent: number }[];
@@ -65,6 +81,8 @@ export interface Course {
   restrictionText?: string;
   /** AKTS kredisi */
   ects?: number;
+  /** Ön koşul ifadesi, veri hazırlanırken bir kez çözümlenmiş hali */
+  prereq?: PrereqExpr;
   detail?: CourseDetail;
   difficulty?: DifficultyEstimate;
   sections: Section[];
@@ -80,6 +98,8 @@ export interface Term {
   /** Dönemin ilk ders günü ve son ders günü ("2027-01-25"); takvim dışa aktarımı için */
   startDate?: string;
   endDate?: string;
+  /** Zorluk puanlarının nasıl ve kim tarafından üretildiği */
+  difficultyInfo?: { method: string; by: string; date: string };
   courses: Course[];
   /** Seçmeli listeleri (ECTS), ad → ders kodları */
   electiveLists?: { name: string; codes: string[] }[];
@@ -108,7 +128,16 @@ const sectionSchema = z.object({
   parent: z.string().nullable(),
   sessions: z.array(sessionSchema),
   online: z.boolean(),
+  kind: z.enum(['teori', 'lab', 'ps', 'uygulama']).optional(),
 });
+
+const prereqSchema: z.ZodType<PrereqExpr> = z.lazy(() =>
+  z.union([
+    z.object({ type: z.literal('course'), code: z.string() }),
+    z.object({ type: z.literal('and'), items: z.array(prereqSchema) }),
+    z.object({ type: z.literal('or'), items: z.array(prereqSchema) }),
+  ]),
+);
 
 const courseSchema = z
   .object({
@@ -118,6 +147,7 @@ const courseSchema = z
     prereqText: z.string().optional(),
     restrictionText: z.string().optional(),
     ects: z.number().positive().optional(),
+    prereq: prereqSchema.optional(),
     detail: z
       .object({
         ects: z.number().min(0),
@@ -147,6 +177,7 @@ const courseSchema = z
         ),
         workloadScore: z.number().min(1).max(10),
         tags: z.array(z.string()),
+        source: z.literal('mufredat-tahmini').optional(),
       })
       .optional(),
     sections: z.array(sectionSchema),
@@ -175,6 +206,7 @@ export const termSchema: z.ZodType<Term> = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
+  difficultyInfo: z.object({ method: z.string(), by: z.string(), date: z.string() }).optional(),
   courses: z.array(courseSchema),
   electiveLists: z.array(z.object({ name: z.string(), codes: z.array(z.string()) })).optional(),
 });

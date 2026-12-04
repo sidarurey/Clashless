@@ -50,6 +50,7 @@ export function combineDifficulty(
   for (const t of rating.tags ?? []) if (!tags.includes(t)) tags.push(t);
 
   return {
+    source: 'mufredat-tahmini',
     overall,
     components: components.length ? components : rating.components.map((c) => ({ ...c, percent: 0 })),
     workloadScore,

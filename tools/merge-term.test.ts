@@ -232,3 +232,66 @@ describe('mergeCourses — dönem tarihleri', () => {
     expect(() => mergeCourses([], { ...meta, startDate: '25.01.2027', endDate: '2027-04-22' })).toThrow();
   });
 });
+
+describe('mergeCourses — hoca geri bildirimi', () => {
+  it('section türü olmayan eski dosyalara türü yazar', () => {
+    const c = {
+      ...course('CMPE 351', [lecture('CMPE 351', '01'), { ...lecture('CMPE 351', '01/0101'), parent: '01' }]),
+      termId: '2026-1',
+    };
+    const { term } = mergeCourses([c], meta);
+    expect(term.courses[0]!.sections.map((s) => s.kind)).toEqual(['teori', 'uygulama']);
+  });
+
+  it('ön koşul ifadesini veri hazırlanırken çözümleyip yapılandırılmış olarak saklar', () => {
+    const c = {
+      ...course('CMPE 302'),
+      prereqText: '( MATH 217 veya MATH 259 ) ve MATH 240',
+      termId: '2026-1',
+    };
+    const { term } = mergeCourses([c], meta);
+    expect(term.courses[0]!.prereq).toEqual({
+      type: 'and',
+      items: [
+        {
+          type: 'or',
+          items: [
+            { type: 'course', code: 'MATH 217' },
+            { type: 'course', code: 'MATH 259' },
+          ],
+        },
+        { type: 'course', code: 'MATH 240' },
+      ],
+    });
+  });
+
+  it('ders kodu içermeyen ön koşul metnini uyarır (erken yakalama)', () => {
+    const c = { ...course('CMPE 302'), prereqText: 'Bölüm başkanı onayı', termId: '2026-1' };
+    const { term, warnings } = mergeCourses([c], meta);
+    expect(term.courses[0]!.prereq).toBeUndefined();
+    expect(warnings).toContain(
+      'CMPE 302: ön koşul metni ders kodu içermiyor, olduğu gibi gösterilecek: "Bölüm başkanı onayı"',
+    );
+  });
+
+  it('zorluk puanının kaynağını veriye yazar', () => {
+    const detail = {
+      ects: 6,
+      year: 3,
+      theoryHours: 3,
+      practiceHours: 2,
+      workloadHours: 150,
+      assessment: [{ type: 'Proje', count: 1, percent: 100 }],
+      prereqCodes: [],
+      weeklyTopics: [],
+    };
+    const { term } = mergeCourses(
+      [{ ...course('A 1'), termId: '2026-1' }],
+      meta,
+      [{ code: 'A 1', academicYear: 2026, detail }],
+      [{ code: 'A 1', components: [{ type: 'Proje', score: 5, reason: 'r' }] }],
+    );
+    expect(term.courses[0]!.difficulty?.source).toBe('mufredat-tahmini');
+    expect(term.difficultyInfo).toMatchObject({ method: expect.stringContaining('müfredat') });
+  });
+});

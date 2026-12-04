@@ -106,7 +106,7 @@ describe('solve — zorunlu / isteğe bağlı', () => {
 });
 
 describe('solve — performans', () => {
-  it('8 ders × 4 şube × 2 lab: 2 sn içinde, en fazla 200 sonuç', () => {
+  it('8 ders × 4 section × 2 lab: iş sınırı içinde, en fazla 200 sonuç', () => {
     let seed = 42;
     const rnd = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
     const courses: Course[] = [];
@@ -129,8 +129,10 @@ describe('solve — performans', () => {
       courses,
       cart: cartOf(courses.map((c) => c.code)),
       prefs: prefs({ maxConflictHours: 2 }),
+      timeBudgetMs: 60_000,
     });
-    expect(r.elapsedMs).toBeLessThan(2000);
+    expect(r.complete).toBe(true);
+    expect(r.nodes).toBeLessThan(1_000_000); // makine hızından bağımsız iş sınırı
     expect(r.schedules.length).toBeLessThanOrEqual(200);
     expect(r.schedules.length).toBeGreaterThan(0);
   });

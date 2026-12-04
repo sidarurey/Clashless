@@ -112,4 +112,13 @@ describe('Results', () => {
     await userEvent.click(screen.getByRole('button', { name: 'CMPE 351.01 dolarsa alternatif bul' }));
     expect(onExclude).toHaveBeenCalledWith('CMPE 351', 'CMPE 351.01');
   });
+
+  it('arama tamamlanmadıysa dürüst not gösterir', () => {
+    render(
+      <Results result={{ ...result(3), complete: false }} courses={[CMPE351]} index={0} onIndex={() => {}} />,
+    );
+    expect(
+      screen.getByText(/Arama süresi doldu; bulunan en iyi programlar gösteriliyor/),
+    ).toBeInTheDocument();
+  });
 });

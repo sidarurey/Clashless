@@ -67,3 +67,18 @@ describe('prereqWarning', () => {
     expect(prereqWarning(undefined, status)).toBeNull();
   });
 });
+
+describe('prereqWarningFor — hazır ifadeyle', () => {
+  it('veride hazır ifade varsa onu kullanır', async () => {
+    const { prereqWarningFor } = await import('./status.ts');
+    const expr = {
+      type: 'and' as const,
+      items: [
+        { type: 'course' as const, code: 'PHYS 101' },
+        { type: 'course' as const, code: 'CMPE 998' },
+      ],
+    };
+    expect(prereqWarningFor({ prereq: expr }, status)).toBe('Ön koşul CMPE 998 ders durumunda görünmüyor');
+    expect(prereqWarningFor({ prereqText: 'PHYS 101' }, status)).toBeNull();
+  });
+});

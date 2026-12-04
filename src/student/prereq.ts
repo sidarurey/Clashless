@@ -1,8 +1,6 @@
 /** ECTS ön koşul ifadeleri: "( MATH 217 veya MATH 259 ) ve MATH 240". "ve", "veya"dan önce bağlar. */
-export type PrereqExpr =
-  | { type: 'course'; code: string }
-  | { type: 'and'; items: PrereqExpr[] }
-  | { type: 'or'; items: PrereqExpr[] };
+import type { PrereqExpr } from '../data/schema.ts';
+export type { PrereqExpr };
 
 type Token = { t: 'code'; v: string } | { t: 'and' } | { t: 'or' } | { t: '(' } | { t: ')' };
 

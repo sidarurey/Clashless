@@ -53,6 +53,10 @@ export interface SolveResult {
   truncated: boolean;
   /** Tam sepet aranırken süre doldu ve sonuç bulunamadı: "sığmıyor" denemez. */
   timedOut?: boolean;
+  /** Arama süre bütçesi dolmadan bitti (sonuçlar sınır içinde en iyiler). */
+  complete?: boolean;
+  /** Ziyaret edilen arama düğümü sayısı (makine hızından bağımsız iş ölçüsü). */
+  nodes?: number;
   elapsedMs: number;
 }
 
@@ -121,9 +125,17 @@ export function solve(req: SolveRequest): SolveResult {
       const course = byCode.get(item.courseCode);
       return course ? [{ item, options: allowedOptions(course, item, prefs) }] : [];
     });
-  const done = (schedules: Schedule[], truncated: boolean, timedOut = false): SolveResult => ({
+  let totalNodes = 0;
+  const done = (
+    schedules: Schedule[],
+    truncated: boolean,
+    timedOut = false,
+    complete = true,
+  ): SolveResult => ({
     schedules,
     truncated,
+    complete,
+    nodes: totalNodes,
     ...(timedOut ? { timedOut: true } : {}),
     elapsedMs: performance.now() - started,
   });
@@ -153,9 +165,14 @@ export function solve(req: SolveRequest): SolveResult {
     const chosen: CourseOption[] = [];
     let nodes = 0;
     let stop = false;
+    // İki geçiş: önce çakışmasız programlar (hızlı, listeyi iyi puanlarla doldurur ve sınırı sıkılaştırır),
+    // sonra izin verilen çakışmayla en az 1 saat çakışan programlar (ilk geçişte bulunanlar tekrar eklenmez).
+    let allow = 0;
+    let minConflicts = 0;
 
     const rec = (depth: number, mask: WeekMask, conflicts: number) => {
       if (stop) return;
+      totalNodes++;
       if ((++nodes & 1023) === 0 && performance.now() > deadline) {
         stop = true;
         hitDeadline = true;
@@ -167,6 +184,7 @@ export function solve(req: SolveRequest): SolveResult {
         return;
       }
       if (depth === n) {
+        if (conflicts < minConflicts) return;
         found++;
         const score = scoreSchedule(mask, prefs) + conflicts * CONFLICT_PENALTY;
         if (score >= worst()) prunedWhileFull = true;
@@ -178,21 +196,32 @@ export function solve(req: SolveRequest): SolveResult {
       }
       // MRV + ileri kontrol
       let pick = -1;
+      let lbConflicts = 0;
       let pickOpts: { opt: CourseOption; c: number; m: WeekMask; cost: number }[] = [];
       for (let i = 0; i < n; i++) {
         if (used[i]) continue;
         const compat: typeof pickOpts = [];
         for (const opt of subset[i]!.options) {
           const c = conflicts + overlapCount(mask, opt.mask);
-          if (c > prefs.maxConflictHours) continue;
+          if (c > allow) continue;
           const m = orMask(mask, opt.mask);
           compat.push({ opt, c, m, cost: (c - conflicts) * CONFLICT_PENALTY + (popDays(m) - days) * 2 });
         }
         if (compat.length === 0) return; // bu ders artık hiçbir yere sığmıyor
+        // Alt sınır: bu ders, şu ana kadarki programla en az bu kadar çakışacak (kalan derslerin
+        // birbiriyle çakışması ancak ekler; toplam geçerli bir alt sınırdır).
+        let minInc = Infinity;
+        for (const x of compat) if (x.c - conflicts < minInc) minInc = x.c - conflicts;
+        lbConflicts += minInc;
+        if (conflicts + lbConflicts > allow) return;
         if (pick === -1 || compat.length < pickOpts.length) {
           pick = i;
           pickOpts = compat;
         }
+      }
+      if ((conflicts + lbConflicts) * CONFLICT_PENALTY + days * 2 >= worst()) {
+        prunedWhileFull = true;
+        return;
       }
       pickOpts.sort((a, b) => a.cost - b.cost);
       used[pick] = true;
@@ -205,6 +234,11 @@ export function solve(req: SolveRequest): SolveResult {
       used[pick] = false;
     };
     rec(0, emptyMask(), 0);
+    if (prefs.maxConflictHours > 0 && !stop) {
+      allow = prefs.maxConflictHours;
+      minConflicts = 1;
+      rec(0, emptyMask(), 0);
+    }
   };
 
   const optional = items.filter((x) => !x.item.required);
@@ -236,5 +270,10 @@ export function solve(req: SolveRequest): SolveResult {
       }
     }
   }
-  return done(best, hitDeadline || found > limit || (best.length >= limit && prunedWhileFull), timedOut);
+  return done(
+    best,
+    hitDeadline || found > limit || (best.length >= limit && prunedWhileFull),
+    timedOut,
+    !hitDeadline,
+  );
 }
