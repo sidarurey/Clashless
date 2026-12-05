@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { Course } from '../data/schema.ts';
 import { buildOptions } from '../solver/options.ts';
 import type { Schedule } from '../solver/solve.ts';
+import { CMPE351 } from '../test-data/courses.ts';
 import { RegistrationMode } from './RegistrationMode.tsx';
 
 const mk = (code: string, secs: [string, 0 | 1 | 2 | 3, number][]): Course => ({
@@ -30,11 +31,11 @@ const sched = (a: number): Schedule => ({
   conflictSlots: [],
   score: a,
 });
-const mode = (s: Schedule, termId = '2026-2') => (
+const mode = (s: Schedule, termId = '2026-2', courses: Course[] = [A, B]) => (
   <RegistrationMode
     schedule={s}
     schedules={[s]}
-    courses={[A, B]}
+    courses={courses}
     termId={termId}
     termLabel="Bahar"
     shareUrl="https://x"
@@ -162,6 +163,31 @@ describe('kayıt modunda kopyalama', () => {
       } else {
         Reflect.deleteProperty(navigator, 'clipboard');
       }
+    }
+  });
+});
+
+describe('kayıt modunda section kopyalama', () => {
+  it('section düğmesi tüm kodları virgülle ayırıp panoya kopyalar', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    const schedule: Schedule = {
+      options: [buildOptions(CMPE351)[0]!, buildOptions(B)[0]!],
+      droppedCourses: [],
+      conflictSlots: [],
+      score: 0,
+    };
+    try {
+      render(mode(schedule, '2026-2', [CMPE351, B]));
+      await userEvent.click(screen.getByRole('button', { name: "CMPE 351 section'larını kopyala" }));
+      expect(writeText).toHaveBeenCalledWith('01, 01/0101');
+      expect(screen.getByText('CMPE 351 section kodları kopyalandı')).toHaveAttribute('role', 'status');
+      // Ders kodu düğmesi "✓ Kopyalandı"ya dönmez: kopyalanan şey section kodlarıydı.
+      expect(screen.getByRole('button', { name: 'CMPE 351 kodunu kopyala' })).toBeInTheDocument();
+    } finally {
+      if (originalClipboard) Object.defineProperty(navigator, 'clipboard', originalClipboard);
+      else Reflect.deleteProperty(navigator, 'clipboard');
     }
   });
 });

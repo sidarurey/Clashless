@@ -158,6 +158,19 @@ export function RegistrationMode({
                       <span className="regmode-sections">
                         {o.sectionIds.map((id) => short(o.courseCode, id)).join(' + ')}
                       </span>
+                      <button
+                        type="button"
+                        className="secondary regmode-section-copy"
+                        aria-label={`${o.courseCode} section'larını kopyala`}
+                        onClick={() =>
+                          copy(
+                            o.sectionIds.map((id) => short(o.courseCode, id)).join(', '),
+                            `${o.courseCode} section kodları`,
+                          )
+                        }
+                      >
+                        Kopyala
+                      </button>
                     </div>
                     <label className="regmode-complete">
                       <input
