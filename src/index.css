@@ -1104,8 +1104,13 @@ button.block {
   .day-toggle,
   .term select,
   .prefs select,
-  .blocked-add select {
+  .blocked-add select,
+  .foot a {
     min-height: 44px;
+  }
+  .foot a {
+    display: inline-flex;
+    align-items: center;
   }
   .icon {
     min-width: 44px;
