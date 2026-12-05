@@ -51,7 +51,9 @@ describe('WeeklyGrid: bloğa dokununca ayrıntı', () => {
   it('ayrıntı panelini açar ve kapatır', async () => {
     render(<WeeklyGrid options={[opts[0]!]} courses={[course]} />);
     const id = opts[0]!.sectionIds[0]!;
-    await userEvent.click(screen.getAllByRole('button', { name: new RegExp(`${id} ayrıntı`) })[0]!);
+    await userEvent.click(
+      screen.getAllByRole('button', { name: new RegExp(`^${id.replace(/[./]/g, '\\$&')}\\s.*ayrıntı$`) })[0]!,
+    );
     const panel = screen.getByRole('region', { name: 'Section ayrıntısı' });
     expect(panel).toHaveTextContent('CMPE 351 · teori');
     expect(panel).toHaveTextContent('Dr. Örnek');

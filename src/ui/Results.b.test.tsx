@@ -69,7 +69,9 @@ describe('Results B', () => {
         favorites={new Set()}
       />,
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Favorilere ekle' }));
+    const fav = screen.getByRole('button', { name: /Favori/ });
+    expect(fav).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(fav);
     expect(onToggleFavorite).toHaveBeenCalledWith(scheduleKey(result.schedules[0]!));
     rerender(
       <Results
@@ -81,10 +83,7 @@ describe('Results B', () => {
         favorites={new Set([scheduleKey(result.schedules[0]!)])}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Favorilerden çıkar' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(screen.getByRole('button', { name: /Favori/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('arka arkaya farklı kampüs uyarısı', () => {

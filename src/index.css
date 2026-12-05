@@ -632,7 +632,7 @@ select {
 }
 .block-room,
 .block-who {
-  opacity: 0.85;
+  /* Opaklık yok: renkli zeminde kontrast (WCAG AA) korunur */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1082,7 +1082,6 @@ button.block {
 .day-kind,
 .day-meta {
   font-size: 0.8rem;
-  opacity: 0.85;
 }
 .day-name {
   font-size: 0.85rem;

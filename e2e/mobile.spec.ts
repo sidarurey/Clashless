@@ -29,7 +29,7 @@ test('telefonda gün gün liste açılır; tabloda bloğa dokununca ayrıntı', 
   await expect(page.getByTestId('day-list')).toContainText('CMPE 351');
   await page.getByRole('button', { name: 'Tablo' }).click();
   await page
-    .getByRole('button', { name: /CMPE 351\.\S+ ayrıntı/ })
+    .getByRole('button', { name: /^CMPE 351\.\S+.*ayrıntı$/ })
     .first()
     .click();
   await expect(page.getByRole('region', { name: 'Section ayrıntısı' })).toContainText(

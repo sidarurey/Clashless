@@ -183,7 +183,7 @@ export function Results({
               type="button"
               className={`chip ${isFav ? 'chip-on' : ''}`}
               aria-pressed={isFav}
-              aria-label={isFav ? 'Favorilerden çıkar' : 'Favorilere ekle'}
+              title={isFav ? 'Favorilerden çıkar' : 'Favorilere ekle'}
               onClick={() => onToggleFavorite(key)}
             >
               {isFav ? '★ Favori' : '☆ Favori'}

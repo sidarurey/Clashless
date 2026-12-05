@@ -1,0 +1,38 @@
+// Otomatik erişilebilirlik denetimi (axe): ciddi ve kritik ihlal olmamalı.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { mockData } from './fixtures';
+
+const scan = async (page: import('@playwright/test').Page) => {
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  return r.violations
+    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    .map(
+      (v) =>
+        `${v.id}: ${v.nodes
+          .map((n) => n.target.join(' '))
+          .slice(0, 3)
+          .join(' | ')}`,
+    );
+};
+
+test('ana sayfa ve sonuçlar erişilebilir', async ({ page }) => {
+  await mockData(page);
+  await page.goto('/');
+  await expect(page.getByText('Veri güncellemesi: 4 Aralık 2026')).toBeVisible();
+  expect(await scan(page)).toEqual([]);
+  const search = page.getByRole('searchbox');
+  await search.fill('cmpe351');
+  await search.press('Enter');
+  await expect(page.getByText(/program bulundu/)).toBeAttached();
+  expect(await scan(page)).toEqual([]);
+  // Ders durumu yüklüyken (öneri düğmeleri) ve gün gün listede de
+  await page.getByText('Ders durumumu ekle (isteğe bağlı)').click();
+  await page
+    .getByRole('textbox', { name: /Mevcut Müfredat/ })
+    .fill('1. YIL / GÜZ\nCMPE 321\t6\t\t\t\t\t\nCMPE 351\t6\t\t\t\t\t\n');
+  await page.getByRole('button', { name: 'Ders durumumu yükle' }).click();
+  await expect(page.getByRole('region', { name: 'Ders durumum' })).toBeVisible();
+  await page.getByRole('button', { name: 'Gün gün' }).click();
+  expect(await scan(page)).toEqual([]);
+});

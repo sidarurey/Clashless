@@ -152,12 +152,12 @@ function Block({ entry, onSelect }: { entry: Entry; onSelect(e: Entry): void }) 
     <button
       type="button"
       className={`block c${colorIndex(entry.courseCode)}`}
-      aria-label={`${entry.section.id} ayrıntı`}
       onClick={() => onSelect(entry)}
     >
       <b>{entry.section.id}</b>
       {entry.room && <span className="block-room">{entry.room}</span>}
       {entry.instructors.length > 0 && <span className="block-who">{entry.instructors.join(', ')}</span>}
+      <span className="sr-only"> ayrıntı</span>
     </button>
   );
 }
