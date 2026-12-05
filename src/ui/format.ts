@@ -23,6 +23,16 @@ const LOCATIVE: Record<number, string> = {
   21: 'de',
   22: 'de',
 };
+// Sayının son okunan kelimesine göre yönelme eki: 2'ye (iki), 6'ya (altı), 9'a (dokuz), 10'a (on), 100'e (yüz).
+const UNITS_DATIVE = ['', 'e', 'ye', 'e', 'e', 'e', 'ya', 'ye', 'e', 'a'];
+const TENS_DATIVE = ['', 'a', 'ye', 'a', 'a', 'ye', 'a', 'e', 'e', 'a'];
+/** "Program 2'ye geç" gibi: sayı + kesme işareti + doğru yönelme eki. */
+export function withDative(n: number): string {
+  const x = Math.abs(Math.trunc(n));
+  const suffix = x % 10 ? UNITS_DATIVE[x % 10] : x % 100 ? TENS_DATIVE[(x % 100) / 10] : 'e'; // yüz, bin → 'e'
+  return `${n}'${suffix}`;
+}
+
 export const hourWithSuffix = (h: number) => `${hourLabel(h)}'${LOCATIVE[h] ?? 'de'}`;
 
 /** "Salı 14:00–16:50"; ardışık olmayan saatler ayrı aralık olur. */

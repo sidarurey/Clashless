@@ -13,7 +13,7 @@ import {
   SORT_LABELS,
   type SortKey,
 } from '../solver/stats.ts';
-import { DAY_NAMES, hourLabel, slotsSentence } from './format.ts';
+import { DAY_NAMES, hourLabel, slotsSentence, withDative } from './format.ts';
 import { DayList } from './DayList.tsx';
 import { WeeklyGrid } from './WeeklyGrid.tsx';
 
@@ -85,25 +85,24 @@ const nowStamp = () =>
     .replace(/[-:]/g, '')
     .replace(/\.\d{3}/, '');
 
-function sectionLabel(courseCode: string, sectionIds: string[]): string {
-  return sectionIds
+const sectionLabel = (courseCode: string, sectionIds: string[]) =>
+  sectionIds
     .map((id) => id.slice(courseCode.length + 1))
     .sort()
     .join(' + ');
-}
 
-function changedCourseSections(current: Schedule, alternative: Schedule): string[] {
-  const currentByCode = new Map(current.options.map((option) => [option.courseCode, option]));
-  const alternativeByCode = new Map(alternative.options.map((option) => [option.courseCode, option]));
-  const codes = new Set([...currentByCode.keys(), ...alternativeByCode.keys()]);
-  return Array.from(codes).flatMap((code) => {
-    const selected = currentByCode.get(code);
-    const other = alternativeByCode.get(code);
-    if (!selected) return [code + ': yalnız yanındaki programda'];
-    if (!other) return [code + ': yalnız bu programda'];
-    const selectedSections = sectionLabel(code, selected.sectionIds);
-    const otherSections = sectionLabel(code, other.sectionIds);
-    return selectedSections === otherSections ? [] : [code + ': ' + selectedSections + ' → ' + otherSections];
+/** İki program arasında ders/section farkları: "CMPE 351: 01 → 02", bırakılan ya da eklenen ders. */
+function sectionChangesBetween(current: Schedule, other: Schedule): string[] {
+  const mine = new Map(current.options.map((o) => [o.courseCode, o]));
+  const theirs = new Map(other.options.map((o) => [o.courseCode, o]));
+  return [...new Set([...mine.keys(), ...theirs.keys()])].flatMap((code) => {
+    const a = mine.get(code);
+    const b = theirs.get(code);
+    if (!a) return [`${code}: yalnız diğer programda`];
+    if (!b) return [`${code}: yalnız bu programda`];
+    const from = sectionLabel(code, a.sectionIds);
+    const to = sectionLabel(code, b.sectionIds);
+    return from === to ? [] : [`${code}: ${from} → ${to}`];
   });
 }
 
@@ -148,10 +147,11 @@ export function Results({
   const inSchedule = new Set(current.options.map((o) => o.courseCode));
   const load = termLoad(courses.filter((c) => inSchedule.has(c.code)));
   const stats = scheduleStats(current.options, courses);
-  const comparisonIndex = n > 1 ? (i === n - 1 ? i - 1 : i + 1) : null;
-  const comparison = comparisonIndex === null ? null : result.schedules[comparisonIndex]!;
-  const comparisonStats = comparison ? scheduleStats(comparison.options, courses) : null;
-  const sectionChanges = comparison ? changedCourseSections(current, comparison) : [];
+  // Sonraki programla (sonuncudaysa öncekiyle) fark: sayfayı çevirmeden neyin değişeceğini görmek için.
+  const otherIndex = n > 1 ? (i === n - 1 ? i - 1 : i + 1) : null;
+  const other = otherIndex === null ? null : result.schedules[otherIndex]!;
+  const otherStats = other ? scheduleStats(other.options, courses) : null;
+  const sectionChanges = other ? sectionChangesBetween(current, other) : [];
   const campus = campusChanges(current.options, courses);
   const key = scheduleKey(current);
   const isFav = favorites?.has(key) ?? false;
@@ -258,20 +258,14 @@ export function Results({
         {stats.ects > 0 && ` · ${stats.ects} AKTS${stats.ectsUnknown ? '+' : ''}`}
         {load.avgDifficulty !== null && ` · ortalama zorluk ${load.avgDifficulty}/10`}
       </p>
-      {comparison && comparisonStats && comparisonIndex !== null && (
+      {other && otherStats && otherIndex !== null && (
         <details className="schedule-difference">
-          <summary>Yanındaki programla farkı</summary>
-          <p className="small muted">Bu program → Program {comparisonIndex + 1}</p>
+          <summary>{otherIndex > i ? 'Sonraki programla farkı' : 'Önceki programla farkı'}</summary>
+          <p className="small muted">{`Bu program (${i + 1}) → Program ${otherIndex + 1}`}</p>
           <ul>
-            <li>
-              Kampüs günleri: {stats.days} → {comparisonStats.days}
-            </li>
-            <li>
-              Ders arası boşluk: {stats.gapHours} → {comparisonStats.gapHours} saat
-            </li>
-            <li>
-              Haftalık ders: {stats.weeklyHours} → {comparisonStats.weeklyHours} saat
-            </li>
+            <li>{`Kampüs günü: ${stats.days} → ${otherStats.days}`}</li>
+            <li>{`Ders arası boşluk: ${stats.gapHours} → ${otherStats.gapHours} saat`}</li>
+            <li>{`Haftalık ders: ${stats.weeklyHours} → ${otherStats.weeklyHours} saat`}</li>
           </ul>
           {sectionChanges.length > 0 ? (
             <p>
@@ -280,8 +274,8 @@ export function Results({
           ) : (
             <p className="small">Ders ve section listesi aynı.</p>
           )}
-          <button type="button" className="secondary" onClick={() => onIndex(comparisonIndex)}>
-            Program {comparisonIndex + 1}'e geç
+          <button type="button" className="secondary" onClick={() => onIndex(otherIndex)}>
+            {`Program ${withDative(otherIndex + 1)} geç`}
           </button>
         </details>
       )}
