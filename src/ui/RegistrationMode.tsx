@@ -19,9 +19,9 @@ interface Props {
 
 function progressKeyFor(termLabel: string, schedule: Schedule): string {
   const signature = schedule.options
-    .map((option) => option.courseCode + ":" + option.sectionIds.slice().sort().join("+"))
+    .map((option) => option.courseCode + ':' + option.sectionIds.slice().sort().join('+'))
     .sort()
-    .join("|");
+    .join('|');
   return 'clashless:registration-progress:' + termLabel + ':' + signature;
 }
 
@@ -31,11 +31,7 @@ function readCompleted(key: string, validCodes: Set<string>): string[] {
     const saved: unknown = JSON.parse(window.sessionStorage.getItem(key) ?? '[]');
     if (!Array.isArray(saved)) return [];
     return Array.from(
-      new Set(
-        saved.filter(
-          (code): code is string => typeof code === 'string' && validCodes.has(code),
-        ),
-      ),
+      new Set(saved.filter((code): code is string => typeof code === 'string' && validCodes.has(code))),
     );
   } catch {
     return [];
@@ -90,7 +86,7 @@ export function RegistrationMode({
     setProgress({ key: progressKey, completed: next });
   };
   const resetProgress = () => {
-    if (typeof window !== "undefined") {
+    if (typeof window !== 'undefined') {
       try {
         window.sessionStorage.removeItem(progressKey);
       } catch {
@@ -165,12 +161,7 @@ export function RegistrationMode({
             <p id="regmode-progress-label" role="status" aria-live="polite">
               Kayıt ilerlemesi: {completedCount} / {schedule.options.length} ders
             </p>
-            <button
-              type="button"
-              className="link"
-              onClick={resetProgress}
-              disabled={completedCount === 0}
-            >
+            <button type="button" className="link" onClick={resetProgress} disabled={completedCount === 0}>
               Sıfırla
             </button>
           </div>
