@@ -164,7 +164,7 @@ Bölümünün verisini eklemek isteyen gönüllüler sitedeki **/yer-imi.html** 
 ya da kimlik bilgisi yoktur. Kullanım çerezsiz Vercel Web Analytics ve Speed Insights ile ölçülür: "program
 oluşturuldu" olayı yalnızca ders sayısını taşır, paylaşım linkinin `#` kısmı ölçümden çıkarılır. Yayında sıkı
 güvenlik başlıkları (CSP vb., `vercel.json`) kullanılır. Sayfanın altındaki "Cihazdaki verilerim" bölümü bu tarayıcıda saklananları (planlar,
-favoriler, kayıt günü işaretleri, hatırlanan ders durumu) gösterir ve tek tek siler. Ne nerede işlenir ve nasıl
+favoriler, kayıt günü işaretleri, hatırlanan ders durumu) gösterir, tek tek siler; paylaşılan cihaz için onaylı "Tümünü temizle" de var. Ne nerede işlenir ve nasıl
 silinir:
 [gizlilik sayfası](public/gizlilik.html). Veri güncelleme yöntemi: [docs/veri-guncelleme.md](docs/veri-guncelleme.md).
 

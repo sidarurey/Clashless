@@ -9,6 +9,8 @@ interface Props {
   onClearPlans(): void;
   onClearFavorites(): void;
   onClearStatus(): void;
+  /** Sepet, tercihler, planlar, favoriler ve ders durumu: hepsini sıfırla (paylaşılan cihaz) */
+  onClearAll?(): void;
   /** Silme geri alınabiliyorsa (planlar, favoriler) burada da gösterilir: alt bilgide kullanıcı ana bildirimi görmez */
   undoLabel?: string;
   onUndo?(): void;
@@ -22,11 +24,13 @@ export function DeviceData({
   onClearPlans,
   onClearFavorites,
   onClearStatus,
+  onClearAll,
   undoLabel,
   onUndo,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [markTerms, setMarkTerms] = useState<string[]>([]);
+  const [confirming, setConfirming] = useState(false);
   const rows: { label: string; value: string; deleteLabel: string; onDelete?: () => void }[] = [
     {
       label: 'Kayıtlı planlar',
@@ -91,6 +95,33 @@ export function DeviceData({
               </button>
             </p>
           )}
+          {onClearAll &&
+            (confirming ? (
+              <div className="device-data-confirm" role="group" aria-label="Tümünü temizle onayı">
+                <p>
+                  Bu cihazdaki bütün Clashless verileri silinecek (sepet, tercihler, planlar, favoriler,
+                  işaretler, ders durumu). Geri alınamaz.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearRegistrationMarks();
+                    setMarkTerms(registrationMarkTerms());
+                    onClearAll();
+                    setConfirming(false);
+                  }}
+                >
+                  Evet, hepsini sil
+                </button>
+                <button type="button" className="secondary" onClick={() => setConfirming(false)}>
+                  Vazgeç
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="secondary" onClick={() => setConfirming(true)}>
+                Tümünü temizle
+              </button>
+            ))}
           <p className="muted small">
             Sepet ve tercihler de bu tarayıcıda saklanır. Hepsi yalnız bu cihazdadır; Clashless sunucusuna
             gitmez.

@@ -644,6 +644,13 @@ export default function App() {
             store.setFavorites([]);
           }}
           onClearStatus={store.clearStatus}
+          onClearAll={() => {
+            // Dönem kişisel veri değil: sayfa dönemsiz kalmasın.
+            const termId = store.termId;
+            store.reset();
+            if (termId) store.setTerm(termId);
+            setUndo(null);
+          }}
           undoLabel={undo?.label}
           onUndo={undo ? restoreUndo : undefined}
         />
