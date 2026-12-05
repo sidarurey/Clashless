@@ -220,4 +220,23 @@ describe('kayıt modunda sıradaki ders', () => {
     const aa = screen.getByRole('listitem', { name: 'AA 101' });
     expect(aa).toHaveTextContent('Sal 09:00–09:50');
   });
+
+  it('link 1000 karakteri aşarsa QR okunabilirliği için not gösterir, kısa linkte göstermez', () => {
+    const long = `https://x/#p=${'a'.repeat(1000)}`;
+    const { unmount } = render(
+      <RegistrationMode
+        schedule={sched(0)}
+        schedules={[sched(0)]}
+        courses={[A, B]}
+        termId="2026-2"
+        termLabel="Bahar"
+        shareUrl={long}
+        onClose={() => {}}
+      />,
+    );
+    expect(screen.getByText(/Link uzun; QR kodu okunmayabilir/)).toBeInTheDocument();
+    unmount();
+    render(mode(sched(0)));
+    expect(screen.queryByText(/Link uzun/)).toBeNull();
+  });
 });

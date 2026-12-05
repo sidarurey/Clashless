@@ -8,6 +8,7 @@ import {
   type RegistrationStep,
 } from '../solver/stats.ts';
 import { sectionsTimeLabel } from './timeSummary.ts';
+import { LONG_LINK } from './registration.ts';
 import { QrCode } from './QrCode.tsx';
 
 interface Props {
@@ -299,6 +300,12 @@ export function RegistrationMode({
         <div className="regmode-qr">
           <QrCode text={shareUrl} label="Telefona aktar: bu kodu telefonun kamerasıyla okut" size={180} />
           <p className="small">Telefonun kamerasıyla okut: aynı program telefonunda açılır.</p>
+          {shareUrl.length > LONG_LINK && (
+            <p className="small muted">
+              Link uzun; QR kodu okunmayabilir. Okunmazsa yukarıdaki "Tümünü kopyala" ile listeyi kendine
+              gönder.
+            </p>
+          )}
         </div>
       </div>
     </div>
