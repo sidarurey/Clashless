@@ -69,6 +69,8 @@ Doğruluk: rastgele 1200 örnekte kaba kuvvet aramasıyla aynı sonucu verdiği 
   planlara ve analitiğe girmez (analitiğe giden adresten `#…` kısmı silinir).
 - Cihazdaki kayıt (`clashless:v1`) açılışta zod ile alan alan doğrulanır (`src/state/restore.ts`): bozuk alan
   varsayılana döner, bozuk sepet öğesi ya da plan atılır, sağlam alanlar kalır.
+- Paylaşım linki sürümlüdür (`v: 1`); yeni alanlar isteğe bağlı eklenir. Sabit eski linkler
+  (`src/state/urlState.compat.test.ts`) her değişiklikte açılmaya devam etmeli.
 - Analitik çerezsiz: Vercel Web Analytics (ziyaret) ve Speed Insights (açılış hızı).
 - Yazı tipi siteden yüklenir (Google'a istek gitmez). Sıkı CSP ve güvenlik başlıkları (`vercel.json`).
 
