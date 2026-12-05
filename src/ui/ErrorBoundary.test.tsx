@@ -24,4 +24,18 @@ describe('ErrorBoundary', () => {
     expect(replace).toHaveBeenCalledWith('/');
     vi.unstubAllGlobals();
   });
+
+  it('hata ayrıntısını kopyalar: yalnız sürüm ve teknik mesaj', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    render(
+      <ErrorBoundary>
+        <Boom />
+      </ErrorBoundary>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Hata ayrıntısını kopyala' }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/^Clashless \S+ · Error: boom$/));
+    expect(await screen.findByText('Kopyalandı')).toBeInTheDocument();
+  });
 });
