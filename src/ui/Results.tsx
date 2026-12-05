@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { advisorText } from '../export/advisor.ts';
 import { scheduleToIcs, type TermDates } from '../export/ics.ts';
 import { gridLayout, renderPng } from '../export/png.ts';
-import type { SolveResult } from '../solver/solve.ts';
+import type { Schedule, SolveResult } from '../solver/solve.ts';
 import {
   campusChanges,
   registrationList,
@@ -85,6 +85,28 @@ const nowStamp = () =>
     .replace(/[-:]/g, '')
     .replace(/\.\d{3}/, '');
 
+function sectionLabel(courseCode: string, sectionIds: string[]): string {
+  return sectionIds
+    .map((id) => id.slice(courseCode.length + 1))
+    .sort()
+    .join(' + ');
+}
+
+function changedCourseSections(current: Schedule, alternative: Schedule): string[] {
+  const currentByCode = new Map(current.options.map((option) => [option.courseCode, option]));
+  const alternativeByCode = new Map(alternative.options.map((option) => [option.courseCode, option]));
+  const codes = new Set([...currentByCode.keys(), ...alternativeByCode.keys()]);
+  return Array.from(codes).flatMap((code) => {
+    const selected = currentByCode.get(code);
+    const other = alternativeByCode.get(code);
+    if (!selected) return [code + ': yalnız yanındaki programda'];
+    if (!other) return [code + ': yalnız bu programda'];
+    const selectedSections = sectionLabel(code, selected.sectionIds);
+    const otherSections = sectionLabel(code, other.sectionIds);
+    return selectedSections === otherSections ? [] : [code + ': ' + selectedSections + ' → ' + otherSections];
+  });
+}
+
 export function Results({
   result,
   courses,
@@ -126,6 +148,10 @@ export function Results({
   const inSchedule = new Set(current.options.map((o) => o.courseCode));
   const load = termLoad(courses.filter((c) => inSchedule.has(c.code)));
   const stats = scheduleStats(current.options, courses);
+  const comparisonIndex = n > 1 ? (i === n - 1 ? i - 1 : i + 1) : null;
+  const comparison = comparisonIndex === null ? null : result.schedules[comparisonIndex]!;
+  const comparisonStats = comparison ? scheduleStats(comparison.options, courses) : null;
+  const sectionChanges = comparison ? changedCourseSections(current, comparison) : [];
   const campus = campusChanges(current.options, courses);
   const key = scheduleKey(current);
   const isFav = favorites?.has(key) ?? false;
@@ -232,6 +258,27 @@ export function Results({
         {stats.ects > 0 && ` · ${stats.ects} AKTS${stats.ectsUnknown ? '+' : ''}`}
         {load.avgDifficulty !== null && ` · ortalama zorluk ${load.avgDifficulty}/10`}
       </p>
+      {comparison && comparisonStats && comparisonIndex !== null && (
+        <details className="schedule-difference">
+          <summary>Yanındaki programla farkı</summary>
+          <p className="small muted">Bu program → Program {comparisonIndex + 1}</p>
+          <ul>
+            <li>Kampüs günleri: {stats.days} → {comparisonStats.days}</li>
+            <li>Ders arası boşluk: {stats.gapHours} → {comparisonStats.gapHours} saat</li>
+            <li>Haftalık ders: {stats.weeklyHours} → {comparisonStats.weeklyHours} saat</li>
+          </ul>
+          {sectionChanges.length > 0 ? (
+            <p>
+              <b>Ders/section farkları:</b> {sectionChanges.join(' · ')}
+            </p>
+          ) : (
+            <p className="small">Ders ve section listesi aynı.</p>
+          )}
+          <button type="button" className="secondary" onClick={() => onIndex(comparisonIndex)}>
+            Program {comparisonIndex + 1}'e geç
+          </button>
+        </details>
+      )}
       {load.avgDifficulty !== null && load.avgDifficulty >= 7 && (
         <p className="note">
           {`Bu dönem ağır görünüyor (ortalama zorluk ${load.avgDifficulty}/10). Seçmeli alıyorsan "Ders durumum" önerilerindeki kolay ve programına sığan (✓) derslere bak.`}
