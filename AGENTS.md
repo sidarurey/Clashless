@@ -46,7 +46,7 @@ incelenir; uymayan PR düzeltilir ya da kapatılır. Görev listesi: [docs/gorev
   alt çubuk (`.mobile-nav`) içeriği örtmez.
 - Erişilebilirlik: her düğmenin görünen yazısı erişilebilir adın içinde geçer (WCAG 2.5.3); renk tek başına bilgi
   taşımaz; açılan pencere `role="dialog" aria-modal`, Esc kapatır, odak geri döner.
-- Performans: ana paket şu an ~97 KB (gzip). Büyük kod (dışa aktarma, nadir pencereler) gerekirse dinamik `import()`.
+- Performans: ana paket şu an ~96 KB (gzip). Büyük kod (dışa aktarma, nadir pencereler) gerekirse dinamik `import()`.
 
 ## 5. Test (her PR'da zorunlu)
 
