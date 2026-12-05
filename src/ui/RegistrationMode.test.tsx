@@ -23,6 +23,7 @@ const A = mk('AA 101', [
   ['02', 1, 9],
 ]);
 const B = mk('BB 101', [['01', 2, 9]]);
+const C = mk('CC 101', [['01', 3, 9]]);
 const sched = (a: number): Schedule => ({
   options: [buildOptions(A)[a]!, buildOptions(B)[0]!],
   droppedCourses: [],
@@ -84,6 +85,37 @@ describe('kayıt ilerlemesi', () => {
     await userEvent.click(box('AA 101'));
     expect(box('AA 101')).toBeChecked();
     set.mockRestore();
+  });
+
+  it('kopyalanan listeyi alttan, paket ve seçmeli sırasıyla gruplar', async () => {
+    const write = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: write } });
+    const groupedSchedule: Schedule = {
+      options: [buildOptions(C)[0]!, buildOptions(B)[0]!, buildOptions(A)[0]!],
+      droppedCourses: [],
+      conflictSlots: [],
+      score: 0,
+    };
+    render(
+      <RegistrationMode
+        schedule={groupedSchedule}
+        schedules={[groupedSchedule]}
+        courses={[A, B, C]}
+        termId="2026-2"
+        termLabel="Bahar"
+        shareUrl="https://x"
+        onClose={() => {}}
+        retakes={new Set(['BB 101'])}
+        electives={new Set(['AA 101'])}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Tümünü kopyala' }));
+
+    expect(write).toHaveBeenCalledWith(
+      '1. Alttan\nBB 101 — 01\n\n2. Paket\nCC 101 — 01\n\n3. Seçmeli\nAA 101 — 01',
+    );
+    write.mockRestore();
   });
 });
 

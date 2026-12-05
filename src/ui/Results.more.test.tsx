@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { CMPE351 } from '../test-data/courses.ts';
+import { CMPE351, course as mkCourse, sec } from '../test-data/courses.ts';
 import { buildOptions } from '../solver/options.ts';
 import type { SolveResult } from '../solver/solve.ts';
 import { Results } from './Results.tsx';
@@ -28,6 +28,32 @@ describe('Results: özet, kayıt listesi, kilit, klavye', () => {
     await user.click(screen.getByRole('button', { name: /Kayıt listesini kopyala/ }));
     expect(write).toHaveBeenCalledWith(expect.stringMatching(/^CMPE 351 — 01/));
     expect(screen.getByRole('status')).toHaveTextContent('Kayıt listesi kopyalandı');
+  });
+
+  it('ders durumu varken kayıt listesini SIS sırasıyla başlıklara ayırır', async () => {
+    const user = userEvent.setup();
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    const other = mkCourse('AA 101', [sec('AA 101', '01', [[0, [9]]])]);
+    const grouped: SolveResult = {
+      schedules: [
+        { options: [opts[0]!, buildOptions(other)[0]!], droppedCourses: [], conflictSlots: [], score: 0 },
+      ],
+      truncated: false,
+      elapsedMs: 1,
+    };
+    render(
+      <Results
+        result={grouped}
+        courses={[course, other]}
+        index={0}
+        onIndex={() => {}}
+        registrationSets={{ retakes: new Set(['AA 101']), electives: new Set() }}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: /Kayıt listesini kopyala/ }));
+    expect(write).toHaveBeenCalledWith(
+      `1. Alttan\nAA 101 — 01\n\n2. Paket\nCMPE 351 — ${opts[0]!.sectionIds.map((id) => id.slice(9)).join(', ')}`,
+    );
   });
 
   it("Bu programı kilitle: gösterilen programın section'larını verir; kilitliyken Kilidi aç", async () => {

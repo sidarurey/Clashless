@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Course } from '../data/schema.ts';
 import type { Schedule } from '../solver/solve.ts';
-import { alternativesFor, registrationList } from '../solver/stats.ts';
+import {
+  alternativesFor,
+  registrationGroups,
+  registrationList,
+  type RegistrationStep,
+} from '../solver/stats.ts';
 import { QrCode } from './QrCode.tsx';
 
 interface Props {
@@ -15,9 +20,15 @@ interface Props {
   shareUrl: string;
   onClose(): void;
   /** SIS sırası: önce alttan (zorunlu tekrar), sonra dönem paketi, en son seçmeliler */
-  retakes?: Set<string>;
-  electives?: Set<string>;
+  retakes?: ReadonlySet<string>;
+  electives?: ReadonlySet<string>;
 }
+
+const STEP_TITLES: Record<RegistrationStep, string> = {
+  alttan: '1. Önce alttan dersler',
+  paket: '2. Sonra dönem dersleri (paket)',
+  secmeli: '3. En son seçmeliler',
+};
 
 /** Kayıt günü: büyük yazı, tek ekranda ders ve section kodları, tek tek kopyalama, dolarsa alternatif. */
 export function RegistrationMode({
@@ -76,27 +87,10 @@ export function RegistrationMode({
     }
   };
   const short = (courseCode: string, id: string) => id.slice(courseCode.length + 1);
-  // SIS önce alttan dersleri aldırır, sonra dönemin paketini seçtirir; seçmeliler en son (dolabilir).
-  const isRetake = (code: string) => retakes?.has(code) ?? false;
-  const isElective = (code: string) => !isRetake(code) && (electives?.has(code) ?? false);
-  const groups = (
-    retakes || electives
-      ? [
-          {
-            title: '1. Önce alttan dersler',
-            options: schedule.options.filter((o) => isRetake(o.courseCode)),
-          },
-          {
-            title: '2. Sonra dönem dersleri (paket)',
-            options: schedule.options.filter((o) => !isRetake(o.courseCode) && !isElective(o.courseCode)),
-          },
-          {
-            title: '3. En son seçmeliler',
-            options: schedule.options.filter((o) => isElective(o.courseCode)),
-          },
-        ]
-      : [{ title: '', options: schedule.options }]
-  ).filter((g) => g.options.length > 0);
+  const groups = registrationGroups(schedule.options, { retakes, electives }).map((g) => ({
+    title: STEP_TITLES[g.step],
+    options: g.options,
+  }));
 
   return (
     <div ref={rootRef} className="regmode" role="dialog" aria-modal="true" aria-labelledby="regmode-title">
@@ -207,7 +201,7 @@ export function RegistrationMode({
           <button
             type="button"
             className="secondary"
-            onClick={() => copy(registrationList(schedule.options), 'Liste')}
+            onClick={() => copy(registrationList(schedule.options, { retakes, electives }), 'Liste')}
           >
             Tümünü kopyala
           </button>
