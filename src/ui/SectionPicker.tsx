@@ -1,9 +1,9 @@
 import { sectionKind, type Course, type SectionKind } from '../data/schema.ts';
-
-const KIND_LABEL: Record<SectionKind, string> = { teori: 'teori', lab: 'lab', ps: 'PS', uygulama: 'lab/PS' };
 import type { CourseOption } from '../solver/options.ts';
 import { warningsForSection } from '../solver/warnings.ts';
 import { sessionLabel, slotsSentence } from './format.ts';
+
+const KIND_LABEL: Record<SectionKind, string> = { teori: 'teori', lab: 'lab', ps: 'PS', uygulama: 'lab/PS' };
 
 interface Props {
   course: Course;
@@ -44,6 +44,12 @@ export function SectionPicker({ course, chosen, pinned = [], excluded = [], onPi
               s.sessions.map((x, i) => (
                 <p key={i} className="section-time">
                   {sessionLabel(x)}
+                  {(x.room || x.instructors.length > 0) && (
+                    <span className="section-meta">
+                      {' · '}
+                      {[x.room, x.instructors.join(', ')].filter(Boolean).join(' · ')}
+                    </span>
+                  )}
                 </p>
               ))
             )}

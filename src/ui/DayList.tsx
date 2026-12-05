@@ -1,6 +1,7 @@
 import { sectionKind, type Course, type Section } from '../data/schema.ts';
 import type { CourseOption } from '../solver/options.ts';
 import type { ConflictSlot } from '../solver/solve.ts';
+import { hoursPerDay } from '../solver/stats.ts';
 import { colorIndex, DAY_NAMES, hourLabel } from './format.ts';
 
 const KIND: Record<string, string> = { teori: 'teori', lab: 'lab', ps: 'PS', uygulama: 'lab/PS' };
@@ -29,6 +30,7 @@ export function DayList({
 }) {
   const byId = new Map(courses.flatMap((c) => c.sections.map((s) => [s.id, { s, c }] as const)));
   const conflict = new Set(conflictSlots.map((x) => `${x.day}-${x.hour}`));
+  const perDay = hoursPerDay(options);
   const days = new Map<number, Item[]>();
   const online: Item[] = [];
   for (const o of options)
@@ -65,7 +67,10 @@ export function DayList({
         .sort((a, b) => a[0] - b[0])
         .map(([day, items]) => (
           <section key={day} className="day">
-            <h3>{DAY_NAMES[day]}</h3>
+            <h3>
+              {DAY_NAMES[day]}
+              {perDay.get(day) ? ` · ${perDay.get(day)} saat` : ''}
+            </h3>
             <ul>
               {items
                 .sort((a, b) => a.from - b.from)

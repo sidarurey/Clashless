@@ -5,8 +5,15 @@ import { advisorText } from '../export/advisor.ts';
 import { scheduleToIcs, type TermDates } from '../export/ics.ts';
 import { gridLayout, renderPng } from '../export/png.ts';
 import type { SolveResult } from '../solver/solve.ts';
-import { registrationList, scheduleStats } from '../solver/stats.ts';
-import { hourLabel, slotsSentence } from './format.ts';
+import {
+  campusChanges,
+  registrationList,
+  scheduleKey,
+  scheduleStats,
+  SORT_LABELS,
+  type SortKey,
+} from '../solver/stats.ts';
+import { DAY_NAMES, hourLabel, slotsSentence } from './format.ts';
 import { DayList } from './DayList.tsx';
 import { WeeklyGrid } from './WeeklyGrid.tsx';
 
@@ -29,6 +36,16 @@ interface Props {
   onUnlock?(): void;
   /** Sepette sabitlenmiş section var */
   locked?: boolean;
+  /** Sıralama ölçütü (verilmezse seçim gösterilmez) */
+  sortKey?: SortKey;
+  onSort?(key: SortKey): void;
+  /** Favori programlar (scheduleKey) */
+  favorites?: Set<string>;
+  onToggleFavorite?(key: string): void;
+  /** Yalnız favorileri göster / karşılaştır */
+  favoritesOnly?: boolean;
+  onFavoritesOnly?(value: boolean): void;
+  onCompare?(): void;
 }
 
 /** Yazı alanındayken ok tuşları imleci oynatır; program değiştirmez. */
@@ -79,6 +96,13 @@ export function Results({
   onLock,
   onUnlock,
   locked = false,
+  sortKey,
+  onSort,
+  favorites,
+  onToggleFavorite,
+  favoritesOnly = false,
+  onFavoritesOnly,
+  onCompare,
 }: Props) {
   const [copied, setCopied] = useState(false);
   // Telefonda gün gün liste varsayılan: dar ekranda tablo hücreleri kesilir.
@@ -99,6 +123,9 @@ export function Results({
   const inSchedule = new Set(current.options.map((o) => o.courseCode));
   const load = termLoad(courses.filter((c) => inSchedule.has(c.code)));
   const stats = scheduleStats(current.options, courses);
+  const campus = campusChanges(current.options, courses);
+  const key = scheduleKey(current);
+  const isFav = favorites?.has(key) ?? false;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -146,6 +173,48 @@ export function Results({
           </button>
         </div>
       </div>
+      {(onSort || onToggleFavorite) && (
+        <div className="results-tools">
+          {onToggleFavorite && (
+            <button
+              type="button"
+              className={`chip ${isFav ? 'chip-on' : ''}`}
+              aria-pressed={isFav}
+              aria-label={isFav ? 'Favorilerden çıkar' : 'Favorilere ekle'}
+              onClick={() => onToggleFavorite(key)}
+            >
+              {isFav ? '★ Favori' : '☆ Favori'}
+            </button>
+          )}
+          {onFavoritesOnly && (favorites?.size ?? 0) > 0 && (
+            <label className="check small">
+              <input
+                type="checkbox"
+                checked={favoritesOnly}
+                onChange={(e) => onFavoritesOnly(e.target.checked)}
+              />
+              {`Yalnız favoriler (${favorites!.size})`}
+            </label>
+          )}
+          {onCompare && (favorites?.size ?? 0) >= 2 && (
+            <button type="button" className="chip" onClick={onCompare}>
+              Karşılaştır
+            </button>
+          )}
+          {onSort && sortKey && (
+            <label className="sort small">
+              Sırala
+              <select value={sortKey} onChange={(e) => onSort(e.target.value as SortKey)}>
+                {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
+                  <option key={k} value={k}>
+                    {SORT_LABELS[k]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      )}
       <p className="load" data-testid="stats">
         {stats.days} gün kampüste · {stats.gapHours ? `${stats.gapHours} saat boşluk` : 'boşluk yok'}
         {stats.earliest !== null && stats.latestEnd !== null && (
@@ -158,6 +227,11 @@ export function Results({
         {load.workloadHours > 0 && ` · ders yükü ${Math.round(load.workloadHours)} saat`}
         {load.avgDifficulty !== null && ` · ortalama zorluk ${load.avgDifficulty}/10`}
       </p>
+      {load.avgDifficulty !== null && load.avgDifficulty >= 7 && (
+        <p className="note">
+          {`Bu dönem ağır görünüyor (ortalama zorluk ${load.avgDifficulty}/10). Seçmeli alıyorsan "Ders durumum" önerilerindeki kolay ve programına sığan (✓) derslere bak.`}
+        </p>
+      )}
       {result.complete === false && (
         <p className="note">
           Arama süresi doldu; bulunan en iyi programlar gösteriliyor. Birkaç section sabitlemek aramayı
@@ -173,6 +247,11 @@ export function Results({
         </p>
       )}
       {crossLab && <p className="note">Başka section'ın labı seçildi; hoca onayı gerekir.</p>}
+      {campus.map((x) => (
+        <p key={`${x.day}-${x.hour}`} className="note">
+          {`${DAY_NAMES[x.day]} ${hourLabel(x.hour)}: arada mola yok ve kampüs değişiyor (${x.from} → ${x.to}); yetişmek zor olabilir.`}
+        </p>
+      ))}
       <div className="view-toggle" role="group" aria-label="Görünüm">
         <button type="button" aria-pressed={view === 'tablo'} onClick={() => setView('tablo')}>
           Tablo

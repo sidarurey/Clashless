@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Course } from '../data/schema.ts';
 import { buildOptions } from './options.ts';
-import { fitsSchedule, registrationList, scheduleStats } from './stats.ts';
+import { campusChanges, fitsSchedule, registrationList, scheduleStats, sortSchedules } from './stats.ts';
 
 const sec = (course: string, code: string, day: 0 | 1 | 2 | 3 | 4, hours: number[], ins = 'Dr. A') => ({
   id: `${course}.${code}`,
@@ -76,5 +76,84 @@ describe('fitsSchedule', () => {
 describe('registrationList', () => {
   it("SIS'e girilecek ders ve section kodları, sırayla", () => {
     expect(registrationList(schedule.options)).toBe('AA 101 — 01, 01/0101\nBB 101 — 01');
+  });
+});
+
+describe('sortSchedules', () => {
+  const mk = (code: string, day: 0 | 1 | 2 | 3 | 4, hours: number[]): Course => ({
+    code,
+    name: code,
+    sourceUrl: '',
+    sections: [sec(code, '01', day, hours)],
+  });
+  const X = mk('XX 101', 0, [9]);
+  const Y = mk('YY 101', 0, [13]); // Pazartesi 9 ve 13: 3 saat boşluk, 1 gün
+  const Z = mk('ZZ 101', 2, [11]); // Çarşamba 11: 2 gün, boşluk yok, geç başlar
+  const all = [X, Y, Z];
+  const a = {
+    options: [buildOptions(X)[0]!, buildOptions(Y)[0]!],
+    droppedCourses: [],
+    conflictSlots: [],
+    score: 1,
+  };
+  const b = {
+    options: [buildOptions(X)[0]!, buildOptions(Z)[0]!],
+    droppedCourses: [],
+    conflictSlots: [],
+    score: 2,
+  };
+  const c = { options: [buildOptions(Z)[0]!], droppedCourses: [], conflictSlots: [], score: 3 };
+
+  it('puan (varsayılan) sırasını korur', () => {
+    expect(sortSchedules([a, b, c], 'puan', all)).toEqual([a, b, c]);
+  });
+  it('en az gün', () => {
+    expect(sortSchedules([b, a], 'gun', all)[0]).toBe(a);
+  });
+  it('en az boşluk', () => {
+    expect(sortSchedules([a, b], 'bosluk', all)[0]).toBe(b);
+  });
+  it('en geç başlayan', () => {
+    expect(sortSchedules([a, b, c], 'gec', all)[0]).toBe(c);
+  });
+});
+
+describe('campusChanges', () => {
+  it('aynı gün arka arkaya farklı kampüs: uyarı; arada boş saat varsa yok', () => {
+    const A: Course = {
+      code: 'AA 201',
+      name: 'A',
+      sourceUrl: '',
+      sections: [
+        {
+          ...sec('AA 201', '01', 0, [9, 10]),
+          sessions: [{ day: 0, hours: [9, 10], room: 'S-E1 101', instructors: [] }],
+        },
+      ],
+    };
+    const B: Course = {
+      code: 'BB 201',
+      name: 'B',
+      sourceUrl: '',
+      sections: [
+        {
+          ...sec('BB 201', '01', 0, [11]),
+          sessions: [{ day: 0, hours: [11], room: 'K-201', instructors: [] }],
+        },
+      ],
+    };
+    const C: Course = {
+      code: 'CC 201',
+      name: 'C',
+      sourceUrl: '',
+      sections: [
+        {
+          ...sec('CC 201', '01', 0, [14]),
+          sessions: [{ day: 0, hours: [14], room: 'S-E2 105', instructors: [] }],
+        },
+      ],
+    };
+    const opts = [A, B, C].map((x) => buildOptions(x)[0]!);
+    expect(campusChanges(opts, [A, B, C])).toEqual([{ day: 0, hour: 11, from: 'S', to: 'K' }]);
   });
 });

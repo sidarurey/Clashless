@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTerm } from './data/useTerm.ts';
 import { useTerms } from './data/useTerms.ts';
 import type { SolveRequest } from './solver/solve.ts';
-import { fitsSchedule } from './solver/stats.ts';
+import { fitsSchedule, scheduleKey, sortSchedules, type SortKey } from './solver/stats.ts';
+import { Compare } from './ui/Compare.tsx';
 import { useSolver } from './solver/useSolver.ts';
 import { useStore } from './state/store.ts';
 import type { CartItem } from './solver/solve.ts';
@@ -137,7 +138,22 @@ export default function App() {
     [term, courses, store.cart, store.prefs],
   );
   const solver = useSolver(req);
-  useEffect(() => setIndex(0), [solver.result]);
+  const [sortKey, setSortKey] = useState<SortKey>('puan');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
+  // Gösterilen liste: seçilen ölçüte göre sıralı; istenirse yalnız favoriler (favori yoksa hepsi).
+  const allSchedules = useMemo(() => solver.result?.schedules ?? [], [solver.result]);
+  const favoriteSet = useMemo(() => {
+    const present = new Set(allSchedules.map(scheduleKey));
+    return new Set(store.favorites.filter((k) => present.has(k)));
+  }, [allSchedules, store.favorites]);
+  const view = useMemo(() => {
+    if (!solver.result) return null;
+    const sorted = sortSchedules(solver.result.schedules, sortKey, courses);
+    const favs = favoritesOnly ? sorted.filter((s) => favoriteSet.has(scheduleKey(s))) : sorted;
+    return { ...solver.result, schedules: favs.length ? favs : sorted };
+  }, [solver.result, sortKey, courses, favoritesOnly, favoriteSet]);
+  useEffect(() => setIndex(0), [solver.result, sortKey, favoritesOnly]);
 
   // Çerezsiz kullanım sayacı: aynı sepet için bir kez; ders kodu ya da kişisel veri gönderilmez.
   const tracked = useRef('');
@@ -149,7 +165,7 @@ export default function App() {
     track('program_olusturuldu', { dersSayisi: store.cart.length });
   }, [solver.result, store.cart]);
 
-  const shown = solver.result?.schedules[Math.min(index, (solver.result?.schedules.length ?? 1) - 1)];
+  const shown = view?.schedules[Math.min(index, (view?.schedules.length ?? 1) - 1)];
   const inCart = useMemo(() => new Set(store.cart.map((c) => c.courseCode)), [store.cart]);
 
   // Gösterilen programa sığar mı? (arama ve seçmeli önerileri için; ders başına bir kez hesaplanır)
@@ -168,10 +184,11 @@ export default function App() {
 
   // Sepetten çıkarma ve temizleme geri alınabilir.
   // Not 10 sn görünür; sonradan yapılan eklemeleri yanlışlıkla geri almasın diye kısa tutulur.
-  const [undo, setUndo] = useState<{ label: string; cart: CartItem[] } | null>(null);
+  const [undo, setUndo] = useState<{ label: string; restore(): void } | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout>>();
-  const offerUndo = (label: string) => {
-    setUndo({ label, cart: store.cart });
+  const offerUndo = (label: string, restore?: () => void) => {
+    const cart: CartItem[] = store.cart;
+    setUndo({ label, restore: restore ?? (() => store.setCart(cart)) });
     clearTimeout(undoTimer.current);
     undoTimer.current = setTimeout(() => setUndo(null), 10_000);
   };
@@ -302,7 +319,7 @@ export default function App() {
                 type="button"
                 className="link"
                 onClick={() => {
-                  store.setCart(undo.cart);
+                  undo.restore();
                   setUndo(null);
                 }}
               >
@@ -314,12 +331,34 @@ export default function App() {
             <div className="cart-head">
               <span className="small">
                 {store.cart.length} ders{cartEcts > 0 && ` · ${cartEcts} AKTS`}
-                {cartEcts > 0 && <span className="muted"> (standart dönem yükü 30 AKTS)</span>}
+                {cartEcts > 0 && store.ectsLimit === null && (
+                  <span className="muted"> (standart dönem yükü 30 AKTS)</span>
+                )}
               </span>
+              <label className="ects-limit small">
+                <span>AKTS sınırın</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={60}
+                  placeholder="—"
+                  value={store.ectsLimit ?? ''}
+                  onChange={(e) => {
+                    const n = Number(e.target.value);
+                    store.setEctsLimit(e.target.value && n > 0 ? Math.min(60, n) : null);
+                  }}
+                />
+              </label>
               <button type="button" className="link" onClick={clearCart}>
                 Sepeti temizle
               </button>
             </div>
+          )}
+          {store.ectsLimit !== null && cartEcts > store.ectsLimit && (
+            <p className="warn" role="status">
+              {`Sepet AKTS sınırını aşıyor (${cartEcts} > ${store.ectsLimit}). İsteğe bağlı bir dersi çıkar ya da danışmanına sor.`}
+            </p>
           )}
           <Cart
             items={store.cart}
@@ -347,8 +386,16 @@ export default function App() {
             plans={store.savedPlans}
             canSave={store.cart.length > 0}
             onSave={store.savePlan}
-            onLoad={store.loadPlan}
-            onDelete={store.deletePlan}
+            onLoad={(name) => {
+              const before = { termId: store.termId, cart: store.cart, prefs: store.prefs };
+              offerUndo(`"${name}" yüklendi.`, () => store.replace(before));
+              store.loadPlan(name);
+            }}
+            onDelete={(name) => {
+              const plan = store.savedPlans.find((p) => p.name === name);
+              if (plan) offerUndo(`"${name}" silindi.`, () => store.restorePlan(plan));
+              store.deletePlan(name);
+            }}
           />
           {store.cart.length > 0 && (
             <button type="button" className="secondary" onClick={share}>
@@ -408,9 +455,28 @@ export default function App() {
               <WeeklyGrid options={[]} courses={[]} />
             </div>
           )}
-          {solver.result && solver.result.schedules.length > 0 && (
+          {compareOpen && favoriteSet.size >= 2 && (
+            <Compare
+              schedules={allSchedules.filter((x) => favoriteSet.has(scheduleKey(x)))}
+              courses={courses}
+              onClose={() => setCompareOpen(false)}
+              onPick={(key) => {
+                const i = view?.schedules.findIndex((x) => scheduleKey(x) === key) ?? -1;
+                if (i >= 0) setIndex(i);
+                setCompareOpen(false);
+              }}
+            />
+          )}
+          {view && view.schedules.length > 0 && (
             <Results
-              result={solver.result}
+              result={view}
+              sortKey={sortKey}
+              onSort={setSortKey}
+              favorites={favoriteSet}
+              onToggleFavorite={store.toggleFavorite}
+              favoritesOnly={favoritesOnly}
+              onFavoritesOnly={setFavoritesOnly}
+              onCompare={() => setCompareOpen(true)}
               courses={courses}
               index={index}
               onIndex={setIndex}

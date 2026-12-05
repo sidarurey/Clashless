@@ -3,7 +3,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DEFAULT_PREFS } from '../solver/solve.ts';
 import { MobileNav } from './MobileNav.tsx';
-import { PreferencesPanel, prefsSummary } from './Preferences.tsx';
+import { PreferencesPanel } from './Preferences.tsx';
+import { prefsSummary } from './prefsSummary.ts';
 
 describe('MobileNav', () => {
   it('program sayısını gösterir ve bölüme kaydırır', async () => {

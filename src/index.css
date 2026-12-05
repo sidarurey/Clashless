@@ -1131,3 +1131,90 @@ button.block {
   margin: 0 auto 0.75rem;
   box-sizing: border-box;
 }
+
+/* Sonuç araçları: favori, karşılaştır, sırala */
+.results-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+}
+.results-tools .sort {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+.results-tools select {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.25rem 0.4rem;
+  background: var(--panel);
+}
+.compare {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.75rem;
+  background: var(--panel);
+}
+.compare-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.compare-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.compare-wrap {
+  overflow-x: auto;
+}
+.compare table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.88rem;
+}
+.compare th,
+.compare td {
+  text-align: left;
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+@media (pointer: coarse) {
+  .results-tools select {
+    min-height: 44px;
+  }
+}
+
+.prefs-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.25rem 0 0.5rem;
+}
+.section-meta {
+  color: var(--ink-soft);
+}
+.ects-limit {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.ects-limit input {
+  width: 3.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.2rem 0.35rem;
+  background: var(--panel);
+}
+.cart-head {
+  flex-wrap: wrap;
+}
+@media (pointer: coarse) {
+  .ects-limit input {
+    min-height: 44px;
+  }
+}

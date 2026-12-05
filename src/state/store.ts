@@ -24,6 +24,10 @@ interface State {
   savedPlans: SavedPlan[];
   /** Otomatik "alttan" eklenmiş dersler ("2026-2:CMPE 351"): kullanıcı çıkarırsa tekrar eklenmez. */
   autoAdded: string[];
+  /** Favori programlar: seçilen section kimlikleri ("A.01|B.02") */
+  favorites: string[];
+  /** Öğrencinin AKTS sınırı (danışmanın verdiği); null = belirtilmedi */
+  ectsLimit: number | null;
 }
 
 interface Actions {
@@ -50,6 +54,10 @@ interface Actions {
   /** Gösterilen programın section'larını sabitle ("Bu programı kilitle") */
   lockSchedule(options: { courseCode: string; sectionIds: string[] }[]): void;
   unlockAll(): void;
+  toggleFavorite(key: string): void;
+  setEctsLimit(limit: number | null): void;
+  /** Silinen planı geri koy (geri al) */
+  restorePlan(plan: SavedPlan): void;
 }
 
 const initial = (): State => ({
@@ -60,6 +68,8 @@ const initial = (): State => ({
   rememberStatus: false,
   savedPlans: [],
   autoAdded: [],
+  favorites: [],
+  ectsLimit: null,
 });
 
 const toggle = (list: string[] | undefined, id: string) =>
@@ -139,6 +149,15 @@ export const useStore = create<State & Actions>()(
               ),
             };
           }),
+        setEctsLimit: (ectsLimit) => set({ ectsLimit }),
+        restorePlan: (plan) =>
+          set((s) => ({ savedPlans: [...s.savedPlans.filter((p) => p.name !== plan.name), plan] })),
+        toggleFavorite: (key) =>
+          set((s) => ({
+            favorites: s.favorites.includes(key)
+              ? s.favorites.filter((k) => k !== key)
+              : [...s.favorites, key],
+          })),
         unlockAll: () => set((s) => ({ cart: s.cart.map((i) => ({ ...i, pinnedSectionIds: [] })) })),
       };
     },
@@ -148,7 +167,12 @@ export const useStore = create<State & Actions>()(
       // Eski sürümlerden kalan kayıtlarda olmayan tercih alanlarını varsayılanla doldur.
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<State>;
-        return { ...current, ...p, prefs: { ...DEFAULT_PREFS, ...(p.prefs ?? {}) } };
+        return {
+          ...current,
+          ...p,
+          prefs: { ...DEFAULT_PREFS, ...(p.prefs ?? {}) },
+          favorites: p.favorites ?? [],
+        };
       },
       partialize: (s) => ({
         termId: s.termId,
@@ -156,6 +180,8 @@ export const useStore = create<State & Actions>()(
         prefs: s.prefs,
         savedPlans: s.savedPlans,
         autoAdded: s.autoAdded,
+        favorites: s.favorites,
+        ectsLimit: s.ectsLimit,
         ...(s.rememberStatus ? { curriculumText: s.curriculumText, rememberStatus: true } : {}),
       }),
     },

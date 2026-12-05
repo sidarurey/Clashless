@@ -1,0 +1,19 @@
+import type { Preferences } from '../solver/solve.ts';
+import { DAY_NAMES } from './format.ts';
+
+/** Saatin okunuşuna göre ayrılma eki: 10:00'dan, 11:00'den, 13:00'ten. */
+export const ABLATIVE: Record<number, string> = { 10: 'dan', 11: 'den', 12: 'den', 13: 'ten', 14: 'ten' };
+
+/** Kapalı paneldeki kısa özet: "Cuma boş · 10:00'dan önce yok · öğle arası". */
+export function prefsSummary(p: Preferences): string {
+  const parts: string[] = [];
+  if (p.freeDays.length) parts.push(`${p.freeDays.map((d) => DAY_NAMES[d]).join(', ')} boş`);
+  if (p.earliestHour !== null)
+    parts.push(`${p.earliestHour}:00'${ABLATIVE[p.earliestHour] ?? 'den'} önce yok`);
+  if (p.minimizeGaps) parts.push('boşlukları azalt');
+  if (p.lunchBreak) parts.push('öğle arası');
+  if (p.fewerDays) parts.push('az gün');
+  if (p.blocked.length) parts.push(`${p.blocked.length} meşgul saat`);
+  if (p.maxConflictHours > 0) parts.push(`en çok ${p.maxConflictHours} saat çakışma`);
+  return parts.join(' · ') || 'seçili tercih yok';
+}

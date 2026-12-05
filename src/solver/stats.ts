@@ -61,3 +61,77 @@ export function registrationList(options: CourseOption[]): string {
     .map((o) => `${o.courseCode} — ${o.sectionIds.map((id) => id.slice(o.courseCode.length + 1)).join(', ')}`)
     .join('\n');
 }
+
+export type SortKey = 'puan' | 'gun' | 'bosluk' | 'gec';
+export const SORT_LABELS: Record<SortKey, string> = {
+  puan: 'Tercihlerime göre',
+  gun: 'En az gün',
+  bosluk: 'En az boşluk',
+  gec: 'En geç başlayan',
+};
+
+/** Programları seçilen ölçüte göre sıralar; eşitlikte çözücünün puan sırası korunur (kararlı). */
+export function sortSchedules<T extends { options: CourseOption[] }>(
+  schedules: T[],
+  key: SortKey,
+  courses: Course[],
+): T[] {
+  if (key === 'puan') return schedules;
+  const stats = new Map(schedules.map((s) => [s, scheduleStats(s.options, courses)]));
+  const value = (s: T) => {
+    const x = stats.get(s)!;
+    if (key === 'gun') return x.days * 100 + x.gapHours;
+    if (key === 'bosluk') return x.gapHours * 100 + x.days;
+    return -(x.earliest ?? 99);
+  };
+  return schedules
+    .map((s, i) => ({ s, i, v: value(s) }))
+    .sort((a, b) => a.v - b.v || a.i - b.i)
+    .map((x) => x.s);
+}
+
+/** Derslik kodundan kampüs: "S-E1 305" → "S". Biçim tanınmazsa null. */
+const campusOf = (room: string) => /^([A-ZÇĞİÖŞÜ]{1,3})-/.exec(room.trim())?.[1] ?? null;
+
+/** Aynı gün, arada boş saat olmadan farklı kampüse geçilen yerler (yetişmek zor olabilir). */
+export function campusChanges(
+  options: CourseOption[],
+  courses: Course[],
+): { day: number; hour: number; from: string; to: string }[] {
+  const byId = new Map(courses.flatMap((c) => c.sections.map((s) => [s.id, s] as const)));
+  const at = new Map<string, string>(); // "gün-saat" → kampüs
+  for (const o of options)
+    for (const id of o.sectionIds)
+      for (const x of byId.get(id)?.sessions ?? []) {
+        const campus = campusOf(x.room);
+        if (campus) for (const h of x.hours) at.set(`${x.day}-${h}`, campus);
+      }
+  const out: { day: number; hour: number; from: string; to: string }[] = [];
+  for (let d = 0; d < 7; d++)
+    for (let h = 10; h <= 22; h++) {
+      const prev = at.get(`${d}-${h - 1}`);
+      const cur = at.get(`${d}-${h}`);
+      if (prev && cur && prev !== cur) out.push({ day: d, hour: h, from: prev, to: cur });
+    }
+  return out;
+}
+
+/** Gün başına ders saati (gün gün liste başlıkları için). */
+export function hoursPerDay(options: CourseOption[]): Map<number, number> {
+  let mask = emptyMask();
+  for (const o of options) mask = orMask(mask, o.mask);
+  const out = new Map<number, number>();
+  for (let d = 0; d < 7; d++) {
+    let n = 0;
+    for (let y = mask[d]!; y; y &= y - 1) n++;
+    if (n) out.set(d, n);
+  }
+  return out;
+}
+
+/** Programın kimliği: seçilen tüm section'lar (sıralı). Favoriler bununla tutulur. */
+export const scheduleKey = (s: { options: CourseOption[] }) =>
+  s.options
+    .flatMap((o) => o.sectionIds)
+    .sort()
+    .join('|');

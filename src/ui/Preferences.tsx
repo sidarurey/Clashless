@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import type { Day } from '../data/schema.ts';
 import type { Preferences } from '../solver/solve.ts';
 import { DAY_NAMES, DAY_SHORT, sessionLabel } from './format.ts';
+import { ABLATIVE, prefsSummary } from './prefsSummary.ts';
 
 interface Props {
   prefs: Preferences;
@@ -11,22 +12,6 @@ interface Props {
 }
 
 const WEEKDAYS: Day[] = [0, 1, 2, 3, 4];
-/** Saatin okunuşuna göre ayrılma eki: 10:00'dan, 11:00'den, 13:00'ten. */
-const ABLATIVE: Record<number, string> = { 10: 'dan', 11: 'den', 12: 'den', 13: 'ten', 14: 'ten' };
-
-/** Kapalı paneldeki kısa özet: "Cuma boş · 10:00'dan önce yok · öğle arası". */
-export function prefsSummary(p: Preferences): string {
-  const parts: string[] = [];
-  if (p.freeDays.length) parts.push(`${p.freeDays.map((d) => DAY_NAMES[d]).join(', ')} boş`);
-  if (p.earliestHour !== null)
-    parts.push(`${p.earliestHour}:00'${ABLATIVE[p.earliestHour] ?? 'den'} önce yok`);
-  if (p.minimizeGaps) parts.push('boşlukları azalt');
-  if (p.lunchBreak) parts.push('öğle arası');
-  if (p.fewerDays) parts.push('az gün');
-  if (p.blocked.length) parts.push(`${p.blocked.length} meşgul saat`);
-  if (p.maxConflictHours > 0) parts.push(`en çok ${p.maxConflictHours} saat çakışma`);
-  return parts.join(' · ') || 'seçili tercih yok';
-}
 
 export function PreferencesPanel({ prefs, onChange, defaultOpen = true }: Props) {
   const [open, setOpen] = useState(defaultOpen);
@@ -51,6 +36,33 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true }: Props)
       </summary>
       <fieldset className="prefs">
         <legend className="sr-only">Tercihler</legend>
+        <div className="prefs-quick chips" role="group" aria-label="Hızlı tercihler">
+          {(
+            [
+              [
+                'Sabah dersi yok',
+                prefs.earliestHour !== null && prefs.earliestHour >= 10,
+                () =>
+                  onChange({
+                    earliestHour: prefs.earliestHour !== null && prefs.earliestHour >= 10 ? null : 10,
+                  }),
+              ],
+              ['Cuma boş', prefs.freeDays.includes(4), () => toggleDay(4)],
+              ['Öğle arası', prefs.lunchBreak, () => onChange({ lunchBreak: !prefs.lunchBreak })],
+              ['Az gün', prefs.fewerDays, () => onChange({ fewerDays: !prefs.fewerDays })],
+            ] as const
+          ).map(([label, on, act]) => (
+            <button
+              key={label}
+              type="button"
+              className={`chip ${on ? 'chip-on' : ''}`}
+              aria-pressed={on}
+              onClick={act}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="prefs-days" role="group" aria-label="Boş kalsın">
           <span className="prefs-label">Boş kalsın</span>
           {WEEKDAYS.map((d) => (
