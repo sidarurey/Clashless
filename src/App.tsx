@@ -215,6 +215,29 @@ export default function App() {
     offerUndo(`Sepet temizlendi (${store.cart.length} ders).`);
     store.clearCart();
   };
+  const restoreUndo = () => {
+    if (!undo) return;
+    clearTimeout(undoTimer.current);
+    undo.restore();
+    setUndo(null);
+  };
+  const excludeRegistrationSection = (
+    code: string,
+    sectionId: string,
+    registered: Record<string, string[]>,
+  ) => {
+    const previous: CartItem[] = structuredClone(store.cart);
+    offerUndo(`${code} için ${sectionId.slice(code.length + 1)} dolu sayıldı.`, () =>
+      store.setCart(previous),
+    );
+    store.setCart(
+      store.cart.map((item) => {
+        const sectionIds = registered[item.courseCode];
+        return item.courseCode !== code && sectionIds ? { ...item, pinnedSectionIds: [...sectionIds] } : item;
+      }),
+    );
+    store.excludeSection(code, sectionId);
+  };
   const cartEcts = store.cart.reduce((sum, i) => {
     const c = courses.find((x) => x.code === i.courseCode);
     return sum + (c?.ects ?? c?.detail?.ects ?? 0);
@@ -357,14 +380,7 @@ export default function App() {
           {undo && (
             <p className="note undo" role="status">
               {undo.label}{' '}
-              <button
-                type="button"
-                className="link"
-                onClick={() => {
-                  undo.restore();
-                  setUndo(null);
-                }}
-              >
+              <button type="button" className="link" onClick={restoreUndo}>
                 Geri al
               </button>
             </p>
@@ -583,6 +599,9 @@ export default function App() {
           termLabel={term?.label ?? ''}
           shareUrl={`${window.location.origin}${window.location.pathname}${HASH_PREFIX}${encodeState(lockedShareState(store, shown.options))}`}
           onClose={() => setRegMode(false)}
+          onSectionFull={excludeRegistrationSection}
+          undoLabel={undo?.label}
+          onUndo={undo ? restoreUndo : undefined}
         />
       )}
       <footer className="foot">

@@ -1379,7 +1379,8 @@ button.block {
   font-size: 1.5rem;
   font-variant-numeric: tabular-nums;
 }
-.regmode-section-copy {
+.regmode-section-copy,
+.regmode-full {
   min-height: 44px;
   padding: 0.25rem 0.6rem;
   white-space: nowrap;
