@@ -12,7 +12,8 @@ import { decodeState, encodeState } from './state/urlState.ts';
 import { SAMPLE_CURRICULUM } from './demo/sampleCurriculum.ts';
 import { parseCurriculum } from './student/parseCurriculum.ts';
 import { buildStatus, prereqWarningFor } from './student/status.ts';
-import { requiredRetakes } from './student/suggestions.ts';
+import { preRegistrationChecks } from './student/checks.ts';
+import { buildSuggestions, requiredRetakes } from './student/suggestions.ts';
 import { Cart } from './ui/Cart.tsx';
 import { CourseDetailCard } from './ui/CourseDetailCard.tsx';
 import { DifficultyBadge } from './ui/DifficultyBadge.tsx';
@@ -321,6 +322,29 @@ export default function App() {
     }
   };
 
+  // Kayıt öncesi son kontrol (kayıt modunda): yalnız kayıt modu açıkken hesaplanır.
+  const regChecks = (() => {
+    if (!regMode || !shown) return undefined;
+    const sugg = status && term ? buildSuggestions(status, term) : null;
+    return preRegistrationChecks({
+      scheduleCodes: shown.options.map((o) => o.courseCode),
+      droppedCodes: shown.droppedCourses,
+      conflictHours: shown.conflictSlots.length,
+      retakes: sugg?.autoRequired ?? [],
+      electiveSlots: sugg ? sugg.electiveSlots : null,
+      ects: cartEcts,
+      ectsLimit: store.ectsLimit,
+      prereqMissing: status
+        ? store.cart
+            .map((i) => i.courseCode)
+            .filter((code) => {
+              const c = courses.find((x) => x.code === code);
+              return Boolean(c && prereqWarningFor(c, status));
+            })
+        : [],
+    });
+  })();
+
   return (
     <div className="app">
       <header className="top">
@@ -615,6 +639,7 @@ export default function App() {
           onSectionFull={excludeRegistrationSection}
           undoLabel={undo?.label}
           onUndo={undo ? restoreUndo : undefined}
+          checks={regChecks}
         />
       )}
       <footer className="foot">

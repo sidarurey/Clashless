@@ -1542,3 +1542,17 @@ button.block {
   margin: 1rem 0 0.25rem;
   font-size: 1.05rem;
 }
+
+/* Kayıt öncesi son kontrol: simge + metin (renk tek başına bilgi taşımaz). */
+.regmode-checks ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.25rem 0 0.75rem;
+}
+.regmode-checks li {
+  display: flex;
+  gap: 0.4rem;
+}
+.regmode-checks .check-warn {
+  font-weight: 700;
+}

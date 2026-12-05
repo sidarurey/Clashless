@@ -257,4 +257,25 @@ describe('kayıt modunda sıradaki ders', () => {
     await userEvent.click(smaller());
     expect(dialog()).toHaveClass('regmode-text-1');
   });
+
+  it('son kontrol listesi ✓/⚠ ile ve ekran okuyucu için Tamam/Dikkat ile gösterilir', () => {
+    render(
+      <RegistrationMode
+        schedule={sched(0)}
+        schedules={[sched(0)]}
+        courses={[A, B]}
+        termId="2026-2"
+        termLabel="Bahar"
+        shareUrl="https://x"
+        onClose={() => {}}
+        checks={[
+          { ok: true, text: 'Çakışma yok' },
+          { ok: false, text: 'Programa sığmayan: CC 103' },
+        ]}
+      />,
+    );
+    const list = screen.getByRole('region', { name: 'Son kontrol' });
+    expect(list).toHaveTextContent('✓Tamam: Çakışma yok');
+    expect(list).toHaveTextContent('⚠Dikkat: Programa sığmayan: CC 103');
+  });
 });
