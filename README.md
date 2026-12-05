@@ -44,6 +44,8 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
 - **Ders durumum (isteğe bağlı):** SIS "Mevcut Müfredat" sayfasını yapıştır → C ve üstüyle geçilen dersler
   aramada gizlenir, C-/D+/D "tekrar alınabilir" etiketi alır, kalınan dersler otomatik "zorunlu" eklenir. Metin
   yalnızca tarayıcıda işlenir; sunucuya gitmez, paylaşım linkine girmez, "Bu cihazda hatırla" seçilmezse diske yazılmaz.
+- **Ders durumu tablosu:** yapıştırılan müfredat dönem, ders, not ve durumla (geçti / tekrar alınabilir / alttan /
+  sürüyor / alınmadı / seçmeli boşluk) tek tabloda; yalnız tarayıcıda.
 - **Müfredat ve seçmeli paket önerileri:** sırası gelen dersler ve bu dönem açılan seçmeliler listelenir;
   "Hepsini ekle" ile tek tıkla sepete girer (ön koşulu eksik görünenler atlanır ve söylenir).
 - **Seçmeli kuralları:** her seçmeli boşluğa tek ders (aynı liste başka dönemde de varsa o ayrı bir hak); boşluk

@@ -85,4 +85,6 @@ Doğruluk: rastgele 1200 örnekte kaba kuvvet aramasıyla aynı sonucu verdiği 
   kayıt gününde ders ekleme işaretini kullanma adımlarını kapsar.
 - Axe denetimi ana akışa ek olarak ders ayrıntısı, açık tercihler, karşılaştırma ve kayıt günü penceresini kapsar.
 - Her değişiklik GitHub Actions'ta test edilir; `main`'e gelen her commit Vercel'de otomatik yayınlanır.
+  PR dalları Vercel'de yayınlanmaz (`vercel.json` `git.deploymentEnabled` + `ignoreCommand`): ücretsiz planın günlük
+  yayın sınırı yalnız `main` için harcanır; PR'lar GitHub Actions'ta sınanır.
 - Her aşamanın sonunda bağımsız kod incelemesi; bulgular önce testle (kırmızı), sonra düzeltmeyle (yeşil) kapatılır.
