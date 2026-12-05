@@ -32,6 +32,7 @@ describe('DeviceData', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Kayıt günü işaretlerini sil' }));
     expect(localStorage.getItem('clashless:kayit:2026-2')).toBeNull();
+    expect(localStorage.getItem('clashless:yazi')).toBeNull();
     expect(screen.getByText('Kayıt günü işaretleri: yok')).toBeInTheDocument();
   });
 
@@ -53,6 +54,7 @@ describe('DeviceData', () => {
 
   it('Tümünü temizle önce onay ister; Vazgeç hiçbir şey silmez, onaylayınca hepsi silinir', async () => {
     localStorage.setItem('clashless:kayit:2026-2', '{}');
+    localStorage.setItem('clashless:yazi', '2');
     const onClearAll = vi.fn();
     render(<DeviceData {...props} onClearAll={onClearAll} />);
     await userEvent.click(screen.getByText('Cihazdaki verilerim'));
@@ -66,6 +68,7 @@ describe('DeviceData', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Evet, hepsini sil' }));
     expect(onClearAll).toHaveBeenCalled();
     expect(localStorage.getItem('clashless:kayit:2026-2')).toBeNull();
+    expect(localStorage.getItem('clashless:yazi')).toBeNull();
     expect(screen.getByText('Kayıt günü işaretleri: yok')).toBeInTheDocument();
   });
 });

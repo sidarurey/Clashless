@@ -38,6 +38,14 @@ test('section kodları ayrı düğmeyle kopyalanır ve dar ekranda taşmaz', asy
   );
   expect(horizontalOverflow).toBeLessThanOrEqual(0);
 
+  // En büyük yazı boyutunda da dar ekranda yatay taşma yok.
+  await page.getByRole('button', { name: 'A+ yazıyı büyüt' }).click();
+  await page.getByRole('button', { name: 'A+ yazıyı büyüt' }).click();
+  await expect(page.getByRole('dialog', { name: 'Kayıt günü' })).toHaveClass(/regmode-text-2/);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(0);
+
   const projectName = test.info().project.name;
   if (projectName === 'desktop' || projectName === 'small') {
     await test.info().attach(`section-kopyalama-${projectName}`, {

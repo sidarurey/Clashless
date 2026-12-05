@@ -239,4 +239,22 @@ describe('kayıt modunda sıradaki ders', () => {
     render(mode(sched(0)));
     expect(screen.queryByText(/Link uzun/)).toBeNull();
   });
+
+  it('yazı boyutu 3 kademe; sınıf değişir ve yeniden açınca hatırlanır', async () => {
+    const { unmount } = render(mode(sched(0)));
+    const dialog = () => screen.getByRole('dialog', { name: 'Kayıt günü' });
+    const smaller = () => screen.getByRole('button', { name: 'A− yazıyı küçült' });
+    const bigger = () => screen.getByRole('button', { name: 'A+ yazıyı büyüt' });
+    expect(dialog()).toHaveClass('regmode-text-0');
+    expect(smaller()).toBeDisabled();
+    await userEvent.click(bigger());
+    await userEvent.click(bigger());
+    expect(dialog()).toHaveClass('regmode-text-2');
+    expect(bigger()).toBeDisabled();
+    unmount();
+    render(mode(sched(0)));
+    expect(dialog()).toHaveClass('regmode-text-2');
+    await userEvent.click(smaller());
+    expect(dialog()).toHaveClass('regmode-text-1');
+  });
 });
