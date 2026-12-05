@@ -167,6 +167,22 @@ select {
 .foot p {
   margin: 0;
 }
+.device-data {
+  flex-basis: 100%;
+}
+.device-data summary {
+  cursor: pointer;
+}
+.device-data ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0;
+}
+.device-data li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
 
 /* Arama */
 .search label,
@@ -1132,6 +1148,14 @@ button.block {
     display: inline-flex;
     align-items: center;
     min-height: 48px;
+  }
+  .device-data summary,
+  .device-data button {
+    min-height: 44px;
+  }
+  .device-data summary {
+    display: flex;
+    align-items: center;
   }
   .icon {
     min-width: 44px;

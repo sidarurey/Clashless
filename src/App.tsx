@@ -20,6 +20,7 @@ import { CourseSearch } from './ui/CourseSearch.tsx';
 import { DiagnosisPanel } from './ui/Diagnosis.tsx';
 import { MyStatus } from './ui/MyStatus.tsx';
 import { InstallHint } from './ui/InstallHint.tsx';
+import { DeviceData } from './ui/DeviceData.tsx';
 import { MobileNav, type Section } from './ui/MobileNav.tsx';
 import { Plans } from './ui/Plans.tsx';
 import { countdownText, lockedShareState } from './ui/registration.ts';
@@ -628,6 +629,24 @@ export default function App() {
         <p>
           <a href="/gizlilik.html">Gizlilik</a>
         </p>
+        <DeviceData
+          planCount={store.savedPlans.length}
+          favoriteCount={store.favorites.length}
+          rememberedStatus={store.rememberStatus && Boolean(store.curriculumText)}
+          onClearPlans={() => {
+            const before = store.savedPlans;
+            offerUndo('Kayıtlı planlar silindi.', () => before.forEach((p) => store.restorePlan(p)));
+            before.forEach((p) => store.deletePlan(p.name));
+          }}
+          onClearFavorites={() => {
+            const before = store.favorites;
+            offerUndo('Favoriler silindi.', () => store.setFavorites(before));
+            store.setFavorites([]);
+          }}
+          onClearStatus={store.clearStatus}
+          undoLabel={undo?.label}
+          onUndo={undo ? restoreUndo : undefined}
+        />
       </footer>
     </div>
   );

@@ -60,6 +60,8 @@ interface Actions {
   /** Yalnız bu derslerin sabitlerini kaldır (kilidi aç: elle sabitlenen diğer section'lar kalır) */
   unlockCourses(codes: string[]): void;
   toggleFavorite(key: string): void;
+  /** Favorileri topluca koy (sil ve geri al) */
+  setFavorites(keys: string[]): void;
   setEctsLimit(limit: number | null): void;
   setProgramChoice(choice: State['programChoice']): void;
   /** Silinen planı geri koy (geri al) */
@@ -173,6 +175,7 @@ export const useStore = create<State & Actions>()(
           set((s) => ({
             cart: s.cart.map((i) => (codes.includes(i.courseCode) ? { ...i, pinnedSectionIds: [] } : i)),
           })),
+        setFavorites: (favorites) => set({ favorites: [...favorites] }),
         unlockAll: () => set((s) => ({ cart: s.cart.map((i) => ({ ...i, pinnedSectionIds: [] })) })),
       };
     },
