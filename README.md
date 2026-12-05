@@ -24,35 +24,51 @@ tercihlerini seçersin, en iyi programlar saniyeler içinde sıralanır; danış
 
 ## Özellikler
 
+### Doğru dersler
+
+- **Ders durumum (isteğe bağlı):** SIS "Mevcut Müfredat" sayfasını yapıştır → C ve üstüyle geçilen dersler
+  aramada gizlenir, C-/D+/D "tekrar alınabilir" etiketi alır, kalınan dersler otomatik "zorunlu" eklenir. Metin
+  yalnızca tarayıcıda işlenir; sunucuya gitmez, paylaşım linkine girmez, "Bu cihazda hatırla" seçilmezse diske yazılmaz.
+- **Müfredat ve seçmeli paket önerileri:** sırası gelen dersler ve bu dönem açılan seçmeliler listelenir;
+  "Hepsini ekle" ile tek tıkla sepete girer.
+- **Ön koşul uyarıları:** eksik ön koşul ve "SIS: uygun değil" durumu aramada, sepette ve önerilerde adıyla yazar.
 - **Ders ara, sepete ekle:** kod ya da adla, Türkçe karakter ve boşluk duyarsız (`cmpe351`, `veritabanı`).
+
+### Kolay ve zor dengesi
+
+- **Ders zorluk puanları:** ara sınav, final ve proje/ödev için ayrı 1–10 puan ve gerekçe; genel puan not
+  ağırlıkları ve ders yüküyle hesaplanır ([ölçek](docs/zorluk-olcegi.md)). Hoca değerlendirmesi değildir.
+- **Kolay seçmeliler üstte:** seçmeli önerileri kolaydan zora sıralı, en kolayı işaretli; aramada "Kolaydan zora sırala".
+- **Program başına ders yükü** ve ortalama zorluk.
+
+### Sığan section'lar
+
 - **Seçmeden önce uyarı:** her section'ın yanında "⚠ EEEN 103 ile Salı 16:00'da çakışır".
-- **Otomatik program üretici:** her ders için teori + kendi lab/PS section'ı kombinasyonları; tüm çakışmasız
-  programlar puana göre sıralı (en fazla 200).
-- **Tercihler:** boş gün, en erken ders saati, boşlukları azalt, section sabitle/hariç tut.
+- **Otomatik program üretici:** her ders için teori + kendi lab/PS section'ı kombinasyonları puana göre sıralı (en fazla 200).
+- **Section türü:** teori, lab ve PS ayrı tutulur; bir ders hem lab hem PS istiyorsa ikisi de programa girer.
 - **Zorunlu / isteğe bağlı dersler:** tam sepet sığmazsa isteğe bağlı dersleri bırakır ve söyler.
-- **"Neden olmuyor?" açıklaması:** her durumda çakışan ders çiftleri ve "şu ders bırakılırsa N program var" önerileri.
+- **"Neden olmuyor?" açıklaması:** çakışan ders çiftleri, "şu ders bırakılırsa N program var" ve
+  "şu tercihi kapatırsan N program var" önerileri.
 - **Kontrollü çakışma modu:** alttan ders gibi durumlar için en fazla N saat çakışmaya izin verir, çakışmaları
   danışmana götürülecek şekilde kırmızıyla işaretler.
 - **Çapraz lab:** hoca onayıyla başka section'ın labını almak için ders bazında seçenek.
-- **SIS'e benzer haftalık tablo**, açık/koyu tema, mobil uyumlu.
-- **Takvime aktar (.ics):** seçtiğin program, dönem boyunca haftalık tekrarlayan etkinlikler olarak telefon/Google
-  Takvim'e aktarılır (İstanbul saati).
-- **"Bu section dolarsa" B planı:** kayıt günü bir section dolunca tek tıkla onu çıkar, alternatif programlar anında gelir.
+
+### Rahat bir hafta
+
+- **Tercihler:** boş gün, en erken ders saati, boşlukları azalt, section sabitle/hariç tut.
 - **Meşgul saatler, öğle arası, kampüse daha az gün:** "Salı 13–15 işteyim" gibi saatlere ders konmaz; her gün
   12:00–13:50 arasında bir saat boş kalabilir; az günlü programlar öne çıkar.
-- **Danışman için metin ve PNG:** programı danışmana gönderilecek düz metin olarak kopyala ya da resim olarak indir.
-- **İnternetsiz çalışma:** site bir kez açıldıktan sonra kayıt günü ağ yavaşlasa ya da kesilse de son görülen ders
-  verisiyle çalışır (PWA); telefona uygulama gibi eklenebilir.
-- **Section türü:** teori, lab ve PS ayrı tutulur; bir ders hem lab hem PS istiyorsa ikisi de programa girer.
-- **Planlarım:** birden çok planı (A planı, B planı…) adlandırıp kaydet, kayıt günü tek tıkla aralarında geç.
-- **Paylaşım linki:** sepet ve tercihler URL'de; öğrenci notları asla linke girmez.
+- **SIS'e benzer haftalık tablo**, açık/koyu tema, mobil uyumlu.
 
-- **Ders zorluk puanları:** ara sınav, final ve proje/ödev için ayrı 1–10 puan ve gerekçe; genel puan not
-  ağırlıkları ve ders yüküyle hesaplanır ([ölçek](docs/zorluk-olcegi.md)). Program başına toplam ders yükü.
-- **Ders durumum (isteğe bağlı):** SIS "Mevcut Müfredat" sayfasını yapıştır → C ve üstüyle geçilen dersler
-  aramada gizlenir, C-/D+/D "tekrar alınabilir" etiketi alır, kalınan dersler otomatik "zorunlu" eklenir,
-  ön koşul ve "SIS: uygun değil" uyarıları, müfredat ve **seçmeli paket** önerileri. Metin yalnızca tarayıcıda
-  işlenir; sunucuya gitmez, paylaşım linkine girmez, "Bu cihazda hatırla" seçilmezse diske yazılmaz.
+### Kayıt günü hızlı
+
+- **3 adımda program:** ders durumunu yapıştır → önerilenleri ekle → tercihlerini seç.
+- **"Bu section dolarsa" B planı:** kayıt günü bir section dolunca tek tıkla onu çıkar, alternatif programlar anında gelir.
+- **Planlarım:** birden çok planı (A planı, B planı…) adlandırıp kaydet, tek tıkla aralarında geç.
+- **Danışman için metin ve PNG**, **takvime aktar (.ics)** (dönem boyunca haftalık, İstanbul saati).
+- **Paylaşım linki:** sepet ve tercihler URL'de; öğrenci notları asla linke girmez.
+- **İnternetsiz çalışma:** site bir kez açıldıktan sonra ağ yavaşlasa ya da kesilse de son görülen veriyle
+  çalışır ve bunu açıkça söyler (PWA); telefona uygulama gibi eklenebilir.
 
 Yolda (Ocak 2027 sürümü): gerçek Bahar 2027 verisi, tüm fakülteler, yayın.
 

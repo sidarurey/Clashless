@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Amaç:** Bilgi öğrencilerinin ders sepetinden çakışmasız (veya kontrollü çakışmalı) haftalık programlar üreten, seçmeden önce çakışma uyarısı veren statik web sitesi.
+**Amaç:** Bilgi öğrencilerinin en iyi ders programını en rahat, en kolay ve en hızlı şekilde kurmasını sağlayan statik web sitesi: doğru dersler, kolay/zor dengesi, sığan section'lar (çakışma kontrolü dahil), rahat bir hafta.
 
 **Mimari:** Veri, ECTS ders programı sayfalarından insan tetiklemeli bir bookmarklet ile ders başına JSON olarak alınır; Node scripti bunları dönem dosyasında (`public/data/<termId>.json`) birleştirir. Tarayıcıda saf TypeScript çözücü (bit maskeli geri izleme) Web Worker içinde çalışır; React arayüzü sepeti, tercihleri, uyarıları ve SIS benzeri haftalık tabloyu gösterir. Sunucu yok.
 
