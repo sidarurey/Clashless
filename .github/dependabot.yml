@@ -1,14 +1,22 @@
+# Bağımlılık güncellemeleri: ayda bir, küçük/orta güncellemeler tek istekte toplanır.
+# Büyük sürümler (React 19, zod 4 gibi kırıcı değişiklikler) otomatik açılmaz; elle, testlerle yapılır.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 2
     groups:
-      dev-dependencies:
-        dependency-type: development
+      npm-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
