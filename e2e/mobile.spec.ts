@@ -24,6 +24,15 @@ test('alt çubuk: program sayısı görünür, dokununca sonuca gider', async ({
   await expect(page.getByText(/program bulundu/)).toBeInViewport();
 });
 
+test('alt çubuk görünen bölümü vurgular (aria-current)', async ({ page }) => {
+  const nav = page.getByRole('navigation', { name: 'Bölümler' });
+  await nav.getByRole('button', { name: /Program/ }).click();
+  await expect(nav.getByRole('button', { name: /Program/ })).toHaveAttribute('aria-current', 'true');
+  await nav.getByRole('button', { name: /Dersler/ }).click();
+  await expect(nav.getByRole('button', { name: /Dersler/ })).toHaveAttribute('aria-current', 'true');
+  await expect(nav.getByRole('button', { name: /Program/ })).not.toHaveAttribute('aria-current');
+});
+
 test('telefonda gün gün liste açılır; tabloda bloğa dokununca ayrıntı', async ({ page }) => {
   await expect(page.getByTestId('day-list')).toBeVisible();
   await expect(page.getByTestId('day-list')).toContainText('CMPE 351');

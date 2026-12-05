@@ -94,7 +94,8 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
 
 ### Telefonda rahat
 
-- **Alt gezinme çubuğu:** Dersler · Tercihler · Program (kaç program bulunduğu üstünde); tek dokunuşla ilgili bölüme.
+- **Alt gezinme çubuğu:** Dersler · Tercihler · Program (kaç program bulunduğu üstünde); tek dokunuşla ilgili bölüme;
+  ekranda görünen bölüm vurgulu (alt çizgi).
 - **Gün gün liste:** dar ekranda tablo yerine her ders tam okunur (saat, section, tür, derslik, hoca); istenirse tablo.
 - **Bloğa dokununca ayrıntı**, **parmakla kaydırarak** sonraki/önceki program, katlanır tercihler (kapalıyken özet).
 - **Paylaş:** telefonun paylaşım menüsü (WhatsApp vb.); **telefon için dikey resim** (1080×1920, galeri/hikâye).
