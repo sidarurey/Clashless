@@ -10,6 +10,7 @@ import {
 import { TEXT_SIZES, useTextSize } from './textSize.ts';
 import { sectionsTimeLabel } from './timeSummary.ts';
 import { LONG_LINK } from './registration.ts';
+import { useWakeLock } from './wakeLock.ts';
 import { QrCode } from './QrCode.tsx';
 
 interface Props {
@@ -60,6 +61,8 @@ export function RegistrationMode({
   // SIS'te eklenen dersler: ders kodu → işaretlendiği andaki section'lar. Yedeğe geçince diğer işaretler kalır.
   const [registered, setRegistered] = useRegistered(termId);
   const [textSize, setTextSize] = useTextSize();
+  // Kayıt günü telefon elde: ekran kararmasın.
+  useWakeLock();
   const shortIds = (code: string, ids: string[]) => ids.map((id) => id.slice(code.length + 1)).join(' + ');
   const doneCount = schedule.options.filter((o) => registered[o.courseCode]).length;
   const byCode = new Map(courses.map((c) => [c.code, c]));
