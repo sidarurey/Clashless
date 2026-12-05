@@ -55,6 +55,10 @@ export default defineConfig({
       },
     }),
   ],
+  // Hata ayrıntısında hangi yapımın çalıştığı görünsün (Vercel commit kimliği; yerelde "yerel").
+  define: {
+    __BUILD__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'yerel').slice(0, 7)),
+  },
   test: {
     environment: 'jsdom',
     globals: true,
