@@ -18,6 +18,7 @@ const WEEKDAYS: Day[] = [0, 1, 2, 3, 4];
 export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendDays = [] }: Props) {
   const [open, setOpen] = useState(defaultOpen);
   const earlyId = useId();
+  const lateId = useId();
   const conflictId = useId();
   const toggleDay = (d: Day) =>
     onChange({
@@ -85,6 +86,19 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendD
           {[10, 11, 12, 13, 14].map((h) => (
             <option key={h} value={h}>
               {`${h}:00'${ABLATIVE[h]} önce olmasın`}
+            </option>
+          ))}
+        </select>
+        <label htmlFor={lateId}>En geç ders</label>
+        <select
+          id={lateId}
+          value={prefs.latestHour ?? ''}
+          onChange={(e) => onChange({ latestHour: e.target.value ? Number(e.target.value) : null })}
+        >
+          <option value="">Fark etmez</option>
+          {[15, 16, 17, 18, 19].map((h) => (
+            <option key={h} value={h}>
+              {`${h}:00'${ABLATIVE[h]} sonra olmasın`}
             </option>
           ))}
         </select>

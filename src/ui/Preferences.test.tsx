@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DEFAULT_PREFS } from '../solver/solve.ts';
 import { PreferencesPanel } from './Preferences.tsx';
+import { prefsSummary } from './prefsSummary.ts';
 
 describe('PreferencesPanel', () => {
   it('boş gün seçer', async () => {
@@ -76,5 +77,15 @@ describe('PreferencesPanel — hafta sonu', () => {
     expect(within(group).getAllByRole('checkbox')).toHaveLength(6);
     await userEvent.click(within(group).getByRole('checkbox', { name: 'Cumartesi' }));
     expect(onChange).toHaveBeenCalledWith({ freeDays: [5] });
+  });
+});
+
+describe('PreferencesPanel — en geç ders', () => {
+  it('en geç ders saati seçilir ve özet doğru ekle yazar', async () => {
+    const onChange = vi.fn();
+    render(<PreferencesPanel prefs={DEFAULT_PREFS} onChange={onChange} />);
+    await userEvent.selectOptions(screen.getByLabelText('En geç ders'), "18:00'den sonra olmasın");
+    expect(onChange).toHaveBeenCalledWith({ latestHour: 18 });
+    expect(prefsSummary({ ...DEFAULT_PREFS, latestHour: 16 })).toBe("boşlukları azalt · 16:00'dan sonra yok");
   });
 });
