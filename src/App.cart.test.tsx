@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App.tsx';
 import { useStore } from './state/store.ts';
@@ -21,6 +21,13 @@ const term = {
           online: false,
           sessions: [{ day: 0, hours: [9], room: 'R', instructors: [] }],
         },
+        {
+          id: 'AA 101.02',
+          code: '02',
+          parent: null,
+          online: false,
+          sessions: [{ day: 1, hours: [9], room: 'R', instructors: [] }],
+        },
       ],
     },
     {
@@ -34,14 +41,17 @@ const term = {
           code: '01',
           parent: null,
           online: false,
-          sessions: [{ day: 0, hours: [9], room: 'R', instructors: [] }],
+          sessions: [
+            { day: 0, hours: [9], room: 'R', instructors: [] },
+            { day: 1, hours: [9], room: 'R', instructors: [] },
+          ],
         },
         {
           id: 'BB 101.02',
           code: '02',
           parent: null,
           online: false,
-          sessions: [{ day: 1, hours: [9], room: 'R', instructors: [] }],
+          sessions: [{ day: 2, hours: [9], room: 'R', instructors: [] }],
         },
       ],
     },
@@ -98,5 +108,57 @@ describe('App: sepet toplamı, temizle/geri al, kilit', () => {
     );
     await userEvent.click(await screen.findByRole('button', { name: 'Kilidi aç' }));
     expect(useStore.getState().cart.every((c) => (c.pinnedSectionIds ?? []).length === 0)).toBe(true);
+  });
+
+  it('Section doldu deyince başka işaretli ders sabit kalır, program değişir ve geri alınır', async () => {
+    localStorage.removeItem('clashless:kayit:2026-2');
+    render(<App />);
+    await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
+    await screen.findByText(/Ders durumunu yapıştır/, undefined, { timeout: 5000 });
+    act(() => {
+      useStore.getState().addCourse('AA 101');
+      useStore.getState().addCourse('BB 101');
+    });
+    await screen.findByText(/program bulundu/);
+    await userEvent.click(await screen.findByRole('button', { name: 'Kayıt günü modu' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Kayıt günü' });
+    const aa = within(dialog).getByRole('listitem', { name: 'AA 101' });
+    const bb = within(dialog).getByRole('listitem', { name: 'BB 101' });
+    const currentSections = (row: HTMLElement) => row.querySelector('.regmode-sections')?.textContent?.trim();
+    const originalAaSection = currentSections(aa);
+    const originalBbSection = currentSections(bb);
+    await userEvent.click(within(bb).getByRole('checkbox', { name: "BB 101 SIS'te eklendi" }));
+
+    await userEvent.click(within(aa).getByRole('button', { name: /Section doldu/ }));
+
+    await waitFor(() => expect(currentSections(aa)).not.toBe(originalAaSection));
+    expect(currentSections(bb)).toBe(originalBbSection);
+    expect(
+      within(dialog).getByText(`AA 101 için ${originalAaSection} dolu sayıldı.`, { exact: false }),
+    ).toBeVisible();
+    expect(within(bb).getByRole('checkbox', { name: "BB 101 SIS'te eklendi" })).toBeChecked();
+    expect(screen.getByRole('dialog', { name: 'Kayıt günü' })).toBeVisible();
+    const savedRegistrations = JSON.parse(localStorage.getItem('clashless:kayit:2026-2') ?? '{}') as Record<
+      string,
+      string[]
+    >;
+    expect(useStore.getState().cart.find((item) => item.courseCode === 'AA 101')?.excludedSectionIds).toEqual(
+      [`AA 101.${originalAaSection}`],
+    );
+    expect(useStore.getState().cart.find((item) => item.courseCode === 'BB 101')?.pinnedSectionIds).toEqual(
+      savedRegistrations['BB 101'],
+    );
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Geri al' }));
+
+    await waitFor(() => expect(currentSections(aa)).toBe(originalAaSection));
+    expect(currentSections(bb)).toBe(originalBbSection);
+    expect(
+      useStore.getState().cart.find((item) => item.courseCode === 'AA 101')?.excludedSectionIds,
+    ).toBeUndefined();
+    expect(
+      useStore.getState().cart.find((item) => item.courseCode === 'BB 101')?.pinnedSectionIds,
+    ).toBeUndefined();
   });
 });

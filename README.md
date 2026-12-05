@@ -111,7 +111,9 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
   ilerlemeyi takip edersin; işaretler yalnızca bu cihazda, dönem başına saklanır, yedek section'a geçince
   diğerleri silinmez. Kayda kaç gün kaldığı en üstte yazar.
 - **Bu programı kilitle:** beğendiğin programın section'larını sabitle; ders ekleyip çıkarırken korunur.
-- **"Bu section dolarsa" B planı:** kayıt günü bir section dolunca tek tıkla onu çıkar, alternatif programlar anında gelir.
+- **"Bu section dolarsa" B planı:** kayıt modu içindeki "Section doldu" düğmesi seçili section'ı programdan çıkarıp
+  programı yeniden hesaplar; SIS'te eklenmiş olarak işaretlediğin diğer derslerin section'ları sabit kalır. Sonucu
+  geri alabilirsin.
 - **Planlarım:** birden çok planı (A planı, B planı…) adlandırıp kaydet, tek tıkla aralarında geç (yükleme ve
   silme geri alınabilir).
 - **Danışman için metin ve PNG**, **takvime aktar (.ics)** (dönem boyunca haftalık, İstanbul saati, resmi

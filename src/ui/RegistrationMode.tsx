@@ -22,6 +22,9 @@ interface Props {
   /** SIS sırası: önce alttan (zorunlu tekrar), sonra dönem paketi, en son seçmeliler */
   retakes?: ReadonlySet<string>;
   electives?: ReadonlySet<string>;
+  onSectionFull?(courseCode: string, sectionId: string, registered: Record<string, string[]>): void;
+  undoLabel?: string;
+  onUndo?(): void;
 }
 
 const STEP_TITLES: Record<RegistrationStep, string> = {
@@ -41,6 +44,9 @@ export function RegistrationMode({
   onClose,
   retakes,
   electives,
+  onSectionFull,
+  undoLabel,
+  onUndo,
 }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -102,6 +108,14 @@ export function RegistrationMode({
           </button>
         </div>
         <p className="muted small">{termLabel}</p>
+        {undoLabel && onUndo && (
+          <p className="note undo" role="status">
+            {undoLabel}{' '}
+            <button type="button" className="link" onClick={onUndo}>
+              Geri al
+            </button>
+          </p>
+        )}
         <div className="regmode-progress">
           <div className="regmode-progress-head">
             <p id="regmode-progress-label" role="status">
@@ -171,6 +185,16 @@ export function RegistrationMode({
                       >
                         Kopyala
                       </button>
+                      {onSectionFull && (
+                        <button
+                          type="button"
+                          className="secondary regmode-full"
+                          aria-label={`${o.courseCode} Section doldu`}
+                          onClick={() => onSectionFull(o.courseCode, o.sectionIds[0]!, registered)}
+                        >
+                          Section doldu
+                        </button>
+                      )}
                     </div>
                     <label className="regmode-complete">
                       <input
