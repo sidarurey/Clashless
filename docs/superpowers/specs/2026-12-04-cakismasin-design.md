@@ -243,3 +243,25 @@ değiştirme (dikey kaydırma sayfayı kaydırır), telefonda kapalı başlayan 
 ekranda en az 44 px dokunma alanı, arama kutusunun klavye açılınca üste kayması, cihazın paylaşım menüsü,
 1080×1920 dikey resim, PNG uygulama simgeleri (192/512/maskable/Apple) ve yükleme ipucu. Playwright'ta telefon
 (Pixel 7) ve 320 px projeleri bu davranışları gerçek dokunma olaylarıyla sınar.
+
+## 17. 50 maddelik inceleme: B–E grupları (5 Aralık 2026)
+
+Proje sahibi kararı Claude'a bıraktı ("patron sensin, en son kontrol et"). Yapılanlar:
+
+- **B (en iyi programa hızlı ulaşma):** sıralama (en az gün / en az boşluk / en geç başlayan), favori ve
+  karşılaştırma tablosu, aynı gün molasız kampüs değişikliği uyarısı (derslik önekinden: "S-", "K-"), gün başına
+  ders saati, hızlı tercih düğmeleri, kişisel AKTS sınırı, section listesinde derslik ve hoca, ağır dönem
+  ipucu, plan yükleme/silmede geri al. Program özetinde dönemlik AKTS iş yükü yerine **haftalık ders saati**
+  (proje sahibinin isteği: her ders saati 1 saat).
+- **Bölümünü seç:** `term.programs` (ECTS bölüm müfredatı; şimdilik `data-raw/<dönem>/programs.json`). Dönem kutusu
+  bölüm seçilmeden kapalı, seçenekler bölümün uzunluğuna göre. Not bilinmediği için gizleme/alttan yok.
+- **C (kayıt günü):** kayıt günü modu (büyük yazı, kodu kopyala, "dolarsa" alternatif takımları, QR ile telefona
+  aktar, kısa rehber), kayıt geri sayımı (`term.registration`, `--kayit`).
+- **D (veri):** ders ayrıntı kartı (not dağılımı, devam şartı, haftalık konular, ön koşul, geçince açılanlar),
+  müfredat kredi ilerlemesi, aramada bölüm kodu süzgeci, birleştirmede derslik/hoca tutarlılık uyarıları.
+- **E (kalite):** axe erişilebilirlik denetimi (masaüstü + telefon; bulunan kontrast ve etiket sorunları
+  düzeltildi), 1500 derslik hız testi. Paket ölçüldü (97 KB sıkıştırılmış); zod'u ayırmak paylaşım linki
+  çözümünü eşzamansız yapacağından yapılmadı.
+- **Bekleyen / yapılmayan:** çift anadal ve yandal sayfası örneği (proje sahibi getirecek), ECTS bölüm müfredatı
+  sayfası için yer imi ayrıştırıcısı (gerçek sayfa örneği gerekli), hata bildirme ve geri bildirim formu (dış
+  servis ve iletişim adresi kararı gerekli), kendi alan adı (ücretli), İngilizce arayüz, Lighthouse CI.

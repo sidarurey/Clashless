@@ -38,9 +38,14 @@ tercihlerini seçersin, en iyi programlar saniyeler içinde sıralanır; danış
   yalnızca tarayıcıda işlenir; sunucuya gitmez, paylaşım linkine girmez, "Bu cihazda hatırla" seçilmezse diske yazılmaz.
 - **Müfredat ve seçmeli paket önerileri:** sırası gelen dersler ve bu dönem açılan seçmeliler listelenir;
   "Hepsini ekle" ile tek tıkla sepete girer (ön koşulu eksik görünenler atlanır ve söylenir).
+- **Bölümünü seç:** ders durumunu yapıştırmak istemeyen öğrenci bölümünü ve kaydolacağı dönemi seçer, o dönemin
+  zorunluları ve seçmelileri önerilir (dönem listesi bölümün uzunluğuna göre: 2 ya da 4 yıl).
+- **Müfredat ilerlemesi:** ders durumu yüklüyken kaç kredi geçildiği, kaçının sürdüğü (yalnızca tarayıcıda).
+- **Ders ayrıntısı:** not dağılımı, devam şartı, haftalık konular, ön koşul ve "geçince açılan dersler".
 - **Ön koşul uyarıları:** eksik ön koşul ve "SIS: uygun değil" durumu aramada, sepette ve önerilerde adıyla yazar.
 - **Ders ara, sepete ekle:** kod, ad ya da hoca adıyla; Türkçe karakter ve boşluk duyarsız (`cmpe351`,
-  `veritabanı`). Enter ilk sonucu ekler; sepet toplam AKTS'yi gösterir, çıkarılan ders geri alınabilir.
+  `veritabanı`), bölüm koduna göre süz. Enter ilk sonucu ekler; sepet toplam AKTS'yi gösterir (istersen kendi
+  AKTS sınırını yaz, aşınca uyarır), çıkarılan ders geri alınabilir.
 
 ### Kolay ve zor dengesi
 
@@ -49,7 +54,8 @@ tercihlerini seçersin, en iyi programlar saniyeler içinde sıralanır; danış
   görünen not: "Ders müfredatından tahmin; hocayı ya da section'ı değerlendirmez, öğrenci görüşü değildir."
 - **Kolay ve programına sığan seçmeliler üstte:** öneriler önce gösterilen programa sığanlar (✓), sonra kolaydan
   zora sıralı; en kolay sığan işaretli. Aramada "Kolaydan zora sırala" ve "Yalnızca programıma sığanlar".
-- **Program özeti:** kampüs günü, boş saat, ilk/son ders saati, toplam AKTS, ders yükü ve ortalama zorluk.
+- **Program özeti:** haftalık ders saati, kampüs günü, boş saat, ilk/son ders saati, toplam AKTS ve ortalama
+  zorluk; ağır bir dönemde kolay seçmelilere yönlendirir.
 
 ### Sığan section'lar
 
@@ -65,7 +71,11 @@ tercihlerini seçersin, en iyi programlar saniyeler içinde sıralanır; danış
 
 ### Rahat bir hafta
 
-- **Tercihler:** boş gün, en erken ders saati, boşlukları azalt, section sabitle/hariç tut.
+- **Tercihler:** boş gün, en erken ders saati, boşlukları azalt, section sabitle/hariç tut; tek dokunuşla hızlı
+  tercihler (Sabah dersi yok · Cuma boş · Öğle arası · Az gün).
+- **Sırala, favorile, karşılaştır:** programları en az gün / en az boşluk / en geç başlayana göre sırala, beğendiklerini
+  yıldızla ve yan yana karşılaştır.
+- **Kampüs uyarısı:** aynı gün arada mola olmadan farklı kampüse geçiş varsa söyler.
 - **Meşgul saatler, öğle arası, kampüse daha az gün:** "Salı 13–15 işteyim" gibi saatlere ders konmaz; her gün
   12:00–13:50 arasında bir saat boş kalabilir; az günlü programlar öne çıkar.
 - **SIS'e benzer haftalık tablo**, açık/koyu tema, mobil uyumlu.
@@ -83,9 +93,12 @@ tercihlerini seçersin, en iyi programlar saniyeler içinde sıralanır; danış
 
 - **3 adımda program:** ders durumunu yapıştır → önerilenleri ekle → tercihlerini seç. Programlar arasında ← / →.
 - **Kayıt listesi:** SIS'e girilecek ders ve section kodlarını tek tıkla kopyala.
+- **Kayıt günü modu:** büyük yazıyla tek ekran; ders koduna dokununca kopyalanır, section dolarsa programın geri
+  kalanını bozmayan alternatif yazar; QR kodla programı telefona aktar. Kayda kaç gün kaldığı en üstte yazar.
 - **Bu programı kilitle:** beğendiğin programın section'larını sabitle; ders ekleyip çıkarırken korunur.
 - **"Bu section dolarsa" B planı:** kayıt günü bir section dolunca tek tıkla onu çıkar, alternatif programlar anında gelir.
-- **Planlarım:** birden çok planı (A planı, B planı…) adlandırıp kaydet, tek tıkla aralarında geç.
+- **Planlarım:** birden çok planı (A planı, B planı…) adlandırıp kaydet, tek tıkla aralarında geç (yükleme ve
+  silme geri alınabilir).
 - **Danışman için metin ve PNG**, **takvime aktar (.ics)** (dönem boyunca haftalık, İstanbul saati, resmi
   tatiller atlanır), **yazdır** (yalnızca haftalık tablo).
 - **Paylaşım linki:** sepet ve tercihler URL'de; öğrenci notları asla linke girmez.
@@ -149,10 +162,12 @@ npm run dev
 ## Teknoloji
 
 Vite · React 18 · TypeScript (strict) · Tailwind CSS · zod · zustand · Web Worker · PWA (Workbox) ·
-Vitest + Testing Library · Playwright · GitHub Actions
+Vitest + Testing Library · Playwright (masaüstü, telefon, 320 px; axe erişilebilirlik denetimi) · GitHub Actions ·
+Vercel (Web Analytics, Speed Insights)
 
 ## Proje belgeleri
 
+- Mimari ve çözücü: [docs/mimari.md](docs/mimari.md)
 - Tasarım: [docs/superpowers/specs/2026-12-04-cakismasin-design.md](docs/superpowers/specs/2026-12-04-cakismasin-design.md)
 - Uygulama planı: [docs/superpowers/plans/2026-12-04-cakismasin.md](docs/superpowers/plans/2026-12-04-cakismasin.md)
 
