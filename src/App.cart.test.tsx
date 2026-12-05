@@ -65,7 +65,9 @@ beforeEach(() => {
 describe('App: sepet toplamı, temizle/geri al, kilit', () => {
   it('AKTS toplamını gösterir; temizlenen sepet geri alınır', async () => {
     render(<App />);
-    await screen.findByText('Ders ara');
+    // Dönem seçilip verisi gelmeden eklenen ders, dönem seçimi sepeti boşaltacağı için kaybolur: önce yüklenmeyi bekle.
+    await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
+    await screen.findByText(/Ders durumunu yapıştır/, undefined, { timeout: 5000 });
     act(() => {
       useStore.getState().addCourse('AA 101');
       useStore.getState().addCourse('BB 101');
@@ -79,12 +81,16 @@ describe('App: sepet toplamı, temizle/geri al, kilit', () => {
 
   it("Bu programı kilitle section'ları sabitler; Kilidi aç kaldırır", async () => {
     render(<App />);
-    await screen.findByText('Ders ara');
+    // Dönem seçilip verisi gelmeden eklenen ders, dönem seçimi sepeti boşaltacağı için kaybolur: önce yüklenmeyi bekle.
+    await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
+    await screen.findByText(/Ders durumunu yapıştır/, undefined, { timeout: 5000 });
     act(() => {
       useStore.getState().addCourse('AA 101');
       useStore.getState().addCourse('BB 101');
     });
-    await userEvent.click(await screen.findByRole('button', { name: 'Bu programı kilitle' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Bu programı kilitle' }, { timeout: 5000 }),
+    );
     await waitFor(() =>
       expect(useStore.getState().cart.find((c) => c.courseCode === 'BB 101')?.pinnedSectionIds).toEqual([
         'BB 101.02',
