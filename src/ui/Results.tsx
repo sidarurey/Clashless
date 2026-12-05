@@ -133,6 +133,8 @@ export function Results({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || typing(e.target)) return;
+      // Açık bir pencere (ör. kayıt günü modu) varken arkadaki program değişmesin.
+      if (document.querySelector('[aria-modal="true"]')) return;
       if (e.key === 'ArrowRight' && i < n - 1) onIndex(i + 1);
       else if (e.key === 'ArrowLeft' && i > 0) onIndex(i - 1);
     };

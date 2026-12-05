@@ -56,6 +56,8 @@ interface Actions {
   /** Gösterilen programın section'larını sabitle ("Bu programı kilitle") */
   lockSchedule(options: { courseCode: string; sectionIds: string[] }[]): void;
   unlockAll(): void;
+  /** Yalnız bu derslerin sabitlerini kaldır (kilidi aç: elle sabitlenen diğer section'lar kalır) */
+  unlockCourses(codes: string[]): void;
   toggleFavorite(key: string): void;
   setEctsLimit(limit: number | null): void;
   setProgramChoice(choice: State['programChoice']): void;
@@ -162,6 +164,10 @@ export const useStore = create<State & Actions>()(
             favorites: s.favorites.includes(key)
               ? s.favorites.filter((k) => k !== key)
               : [...s.favorites, key],
+          })),
+        unlockCourses: (codes) =>
+          set((s) => ({
+            cart: s.cart.map((i) => (codes.includes(i.courseCode) ? { ...i, pinnedSectionIds: [] } : i)),
           })),
         unlockAll: () => set((s) => ({ cart: s.cart.map((i) => ({ ...i, pinnedSectionIds: [] })) })),
       };

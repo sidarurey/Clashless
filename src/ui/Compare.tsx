@@ -17,7 +17,7 @@ export function Compare({ schedules, courses, onClose, onPick }: Props) {
   const stats = cols.map((s) => scheduleStats(s.options, courses));
   const ids = cols.map((s) => new Set(s.options.flatMap((o) => o.sectionIds)));
   const only = ids.map((set, i) =>
-    [...set].filter((id) => ids.some((other, j) => j !== i && !other.has(id))).sort(),
+    [...set].filter((id) => ids.every((other, j) => j === i || !other.has(id))).sort(),
   );
   const row = (label: string, cells: string[]) => (
     <tr>
@@ -31,6 +31,7 @@ export function Compare({ schedules, courses, onClose, onPick }: Props) {
     <section className="compare" aria-label="Karşılaştırma">
       <div className="compare-head">
         <h2>Favorileri karşılaştır</h2>
+        {schedules.length > 3 && <span className="muted small">İlk 3 favori gösteriliyor</span>}
         <button type="button" className="icon" aria-label="Karşılaştırmayı kapat" onClick={onClose}>
           ×
         </button>

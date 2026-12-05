@@ -22,7 +22,7 @@ import { MyStatus } from './ui/MyStatus.tsx';
 import { InstallHint } from './ui/InstallHint.tsx';
 import { MobileNav, type Section } from './ui/MobileNav.tsx';
 import { Plans } from './ui/Plans.tsx';
-import { countdownText, RegistrationMode } from './ui/RegistrationMode.tsx';
+import { countdownText, lockedShareState, RegistrationMode } from './ui/RegistrationMode.tsx';
 import { PreferencesPanel } from './ui/Preferences.tsx';
 import { Results } from './ui/Results.tsx';
 import { TermSelect } from './ui/TermSelect.tsx';
@@ -158,6 +158,13 @@ export default function App() {
     return { ...solver.result, schedules: favs.length ? favs : sorted };
   }, [solver.result, sortKey, courses, favoritesOnly, favoriteSet]);
   useEffect(() => setIndex(0), [solver.result, sortKey, favoritesOnly]);
+  // Yalnız favoriler açıkken favori listesi değişince başa dön; favori kalmadıysa süzgeci kapat.
+  useEffect(() => {
+    if (!favoritesOnly) return;
+    if (favoriteSet.size === 0) setFavoritesOnly(false);
+    setIndex(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [favoriteSet]);
 
   // Çerezsiz kullanım sayacı: aynı sepet için bir kez; ders kodu ya da kişisel veri gönderilmez.
   const tracked = useRef('');
@@ -197,6 +204,8 @@ export default function App() {
     undoTimer.current = setTimeout(() => setUndo(null), 10_000);
   };
   useEffect(() => () => clearTimeout(undoTimer.current), []);
+  // Dönem değişince geri alma eski dönemin sepetini yeni döneme yazmasın.
+  useEffect(() => setUndo(null), [store.termId]);
   const removeCourse = (code: string) => {
     offerUndo(`${code} çıkarıldı.`);
     store.removeCourse(code);
@@ -209,7 +218,13 @@ export default function App() {
     const c = courses.find((x) => x.code === i.courseCode);
     return sum + (c?.ects ?? c?.detail?.ects ?? 0);
   }, 0);
-  const locked = store.cart.some((i) => (i.pinnedSectionIds ?? []).length > 0);
+  // Kilitli: gösterilen programın her dersi tam o section'larla sabitli (elle tek sabit kilit sayılmaz).
+  const locked =
+    !!shown &&
+    shown.options.every((o) => {
+      const pins = store.cart.find((i) => i.courseCode === o.courseCode)?.pinnedSectionIds ?? [];
+      return pins.length === o.sectionIds.length && o.sectionIds.every((id) => pins.includes(id));
+    });
 
   // Öğrenci durumu (yalnızca tarayıcıda): geçilenleri gizle, durum etiketleri ve uyarılar.
   const status = useMemo(
@@ -520,7 +535,7 @@ export default function App() {
               )}
               onUnexclude={store.excludeSection}
               onLock={store.lockSchedule}
-              onUnlock={store.unlockAll}
+              onUnlock={() => shown && store.unlockCourses(shown.options.map((o) => o.courseCode))}
               locked={locked}
             />
           )}
@@ -553,10 +568,10 @@ export default function App() {
       {regMode && shown && view && (
         <RegistrationMode
           schedule={shown}
-          schedules={view.schedules}
+          schedules={allSchedules}
           courses={courses}
           termLabel={term?.label ?? ''}
-          shareUrl={shareUrl()}
+          shareUrl={`${window.location.origin}${window.location.pathname}${HASH_PREFIX}${encodeState(lockedShareState(store, shown.options))}`}
           onClose={() => setRegMode(false)}
         />
       )}

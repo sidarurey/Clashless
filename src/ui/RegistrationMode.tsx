@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Course } from '../data/schema.ts';
 import type { Schedule } from '../solver/solve.ts';
+import type { CartItem, Preferences } from '../solver/solve.ts';
+import type { CourseOption } from '../solver/options.ts';
 import { alternativesFor, registrationList } from '../solver/stats.ts';
 import { QrCode } from './QrCode.tsx';
 
@@ -23,6 +25,23 @@ const parse = (iso: string) => {
   return new Date(y, m - 1, d);
 };
 const DAY = 86_400_000;
+/** "… kadar" için yönelme eki: Eylül'e, Ekim'e; diğer aylar 'a. */
+const DATIVE = ["'a", "'a", "'a", "'a", "'a", "'a", "'a", "'a", "'e", "'e", "'a", "'a"];
+const until = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()]}${DATIVE[d.getMonth()]} kadar`;
+
+/** QR ile telefona aktarılan durum: gösterilen programın section'ları sabitlenir, telefonda aynısı açılır. */
+export function lockedShareState(
+  state: { termId: string; cart: CartItem[]; prefs: Preferences },
+  options: CourseOption[],
+) {
+  const ids = new Map(options.map((o) => [o.courseCode, o.sectionIds]));
+  return {
+    ...state,
+    cart: state.cart.map((i) =>
+      ids.has(i.courseCode) ? { ...i, pinnedSectionIds: [...ids.get(i.courseCode)!] } : i,
+    ),
+  };
+}
 
 /** Kayıt takvimine göre kısa not; kayıt bittiyse null. */
 export function countdownText(reg: { start: string; end: string }, now = new Date()): string | null {
@@ -41,9 +60,8 @@ export function countdownText(reg: { start: string; end: string }, now = new Dat
   }
   if (today > end) return null;
   if (today.getTime() === end.getTime()) return 'Ders kaydında bugün son gün.';
-  if (today.getTime() === start.getTime())
-    return `Ders kaydı bugün başladı (${end.getDate()} ${MONTHS[end.getMonth()]}'a kadar).`;
-  return `Ders kaydı sürüyor (${end.getDate()} ${MONTHS[end.getMonth()]}'a kadar).`;
+  if (today.getTime() === start.getTime()) return `Ders kaydı bugün başladı (${until(end)}).`;
+  return `Ders kaydı sürüyor (${until(end)}).`;
 }
 
 interface Props {
@@ -59,16 +77,29 @@ interface Props {
 /** Kayıt günü: büyük yazı, tek ekranda ders ve section kodları, tek tek kopyalama, dolarsa alternatif. */
 export function RegistrationMode({ schedule, schedules, courses, termLabel, shareUrl, onClose }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const [copied, setCopied] = useState('');
   const byCode = new Map(courses.map((c) => [c.code, c]));
   const alts = alternativesFor(schedule, schedules);
 
+  // Yalnız açılışta: odağı pencereye al, arka planı etkisiz (inert) yap; kapanınca geri ver.
   useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    const others = [...document.body.querySelectorAll<HTMLElement>('body > *, .app > *')].filter(
+      (el) => !el.contains(rootRef.current) && !rootRef.current?.contains(el),
+    );
+    others.forEach((el) => (el.inert = true));
     closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCloseRef.current();
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      others.forEach((el) => (el.inert = false));
+      previous?.focus?.();
+    };
+  }, []);
 
   const copy = async (text: string, what: string) => {
     try {
@@ -81,7 +112,7 @@ export function RegistrationMode({ schedule, schedules, courses, termLabel, shar
   const short = (courseCode: string, id: string) => id.slice(courseCode.length + 1);
 
   return (
-    <div className="regmode" role="dialog" aria-modal="true" aria-labelledby="regmode-title">
+    <div ref={rootRef} className="regmode" role="dialog" aria-modal="true" aria-labelledby="regmode-title">
       <div className="regmode-inner">
         <div className="regmode-head">
           <h2 id="regmode-title">Kayıt günü</h2>

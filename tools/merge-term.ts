@@ -208,6 +208,41 @@ export function consistencyWarnings(term: Term): string[] {
   return out;
 }
 
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Komut satırı seçeneklerinden dönem bilgisi; tarih biçimi yanlışsa açık hata verir. */
+export function metaFromArgs(
+  id: string,
+  label: string,
+  get: (name: string) => string | undefined,
+  now: Date,
+): TermMeta {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const dates = (name: string, n?: number) => {
+    const raw = get(name);
+    if (!raw) return undefined;
+    const list = raw.split(',').map((x) => x.trim());
+    if (list.some((d) => !ISO.test(d)) || (n !== undefined && list.length !== n))
+      throw new Error(
+        `--${name}: tarih biçimi YYYY-AA-GG olmalı${n ? `, ${n} tarih virgülle` : ''} ("${raw}")`,
+      );
+    return list;
+  };
+  const start = dates('start', 1)?.[0];
+  const end = dates('end', 1)?.[0];
+  const holidays = dates('holidays');
+  const kayit = dates('kayit', 2);
+  return {
+    id,
+    label,
+    updatedAt: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`, // yerel tarih
+    ...(start ? { startDate: start } : {}),
+    ...(end ? { endDate: end } : {}),
+    ...(holidays ? { holidays } : {}),
+    ...(kayit ? { registration: { start: kayit[0]!, end: kayit[1]! } } : {}),
+  };
+}
+
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
   return i === -1 ? undefined : process.argv[i + 1];
@@ -232,24 +267,7 @@ function main() {
   const details = readdirSync(rawDir)
     .filter((f) => f.endsWith('.detail.json'))
     .map((f) => JSON.parse(readFileSync(join(rawDir, f), 'utf8')) as DetailFile);
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const start = arg('start');
-  const end = arg('end');
-  const meta = {
-    id,
-    label,
-    updatedAt: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`, // yerel tarih
-    ...(start ? { startDate: start } : {}),
-    ...(end ? { endDate: end } : {}),
-    ...(arg('holidays')
-      ? {
-          holidays: arg('holidays')!
-            .split(',')
-            .map((h) => h.trim()),
-        }
-      : {}),
-  };
+  const meta = metaFromArgs(id, label, arg, new Date());
   const ratingsPath = join(rawDir, 'difficulty.json');
   const ratings = existsSync(ratingsPath)
     ? difficultyFileSchema.parse(JSON.parse(readFileSync(ratingsPath, 'utf8')))
@@ -278,7 +296,7 @@ function main() {
   writeFileSync(join(outDir, `${id}.json`), JSON.stringify(term));
   const indexPath = join(outDir, 'terms.json');
   const index: TermMeta[] = existsSync(indexPath) ? JSON.parse(readFileSync(indexPath, 'utf8')) : [];
-  // Gerçek dönem gelince örnek dönem listeden çıkar (dosyası kalır; paylaşılmış örnek linkleri bozulmasın).
+  // Gerçek dönem gelince örnek dönem listeden çıkar (dosyası kalır ama listede olmadığı için örnek linkleri açılmaz).
   const next = [...index.filter((t) => t.id !== id && t.id !== 'demo'), meta].sort((a, b) =>
     b.id.localeCompare(a.id),
   );
