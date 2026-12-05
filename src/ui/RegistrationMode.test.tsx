@@ -1,70 +1,88 @@
-import { render, screen } from '@testing-library/react';
+// Kayıt günü ilerlemesi: SIS'te eklenen dersleri işaretle. Cihazda kalıcı, dönem başına, ders başına.
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { Course } from '../data/schema.ts';
 import { buildOptions } from '../solver/options.ts';
 import type { Schedule } from '../solver/solve.ts';
-import { CMPE351 } from '../test-data/courses.ts';
 import { RegistrationMode } from './RegistrationMode.tsx';
 
-const options = buildOptions(CMPE351);
-const option = options[0]!;
-const schedule: Schedule = {
-  options: [option],
+const mk = (code: string, secs: [string, 0 | 1 | 2 | 3, number][]): Course => ({
+  code,
+  name: code,
+  sourceUrl: '',
+  sections: secs.map(([s, day, h]) => ({
+    id: `${code}.${s}`,
+    code: s,
+    parent: null,
+    online: false,
+    sessions: [{ day, hours: [h], room: 'R', instructors: [] }],
+  })),
+});
+const A = mk('AA 101', [
+  ['01', 0, 9],
+  ['02', 1, 9],
+]);
+const B = mk('BB 101', [['01', 2, 9]]);
+const sched = (a: number): Schedule => ({
+  options: [buildOptions(A)[a]!, buildOptions(B)[0]!],
   droppedCourses: [],
   conflictSlots: [],
-  score: 0,
-};
-const alternateSchedule: Schedule = {
-  options: [options[1]!],
-  droppedCourses: [],
-  conflictSlots: [],
-  score: 1,
-};
-
-const modeFor = (activeSchedule: Schedule) => (
+  score: a,
+});
+const mode = (s: Schedule, termId = '2026-2') => (
   <RegistrationMode
-    schedule={activeSchedule}
-    schedules={[activeSchedule]}
-    courses={[CMPE351]}
-    termLabel="2026 Güz"
-    shareUrl="https://clashless.vercel.app/"
+    schedule={s}
+    schedules={[s]}
+    courses={[A, B]}
+    termId={termId}
+    termLabel="Bahar"
+    shareUrl="https://x"
     onClose={() => {}}
-    retakes={new Set([CMPE351.code])}
-    electives={new Set()}
   />
 );
+const box = (code: string) => screen.getByRole('checkbox', { name: `${code} SIS'te eklendi` });
 
-const renderMode = (activeSchedule: Schedule = schedule) => render(modeFor(activeSchedule));
+describe('kayıt ilerlemesi', () => {
+  beforeEach(() => localStorage.clear());
 
-describe('RegistrationMode', () => {
-  beforeEach(() => window.sessionStorage.clear());
-
-  it('tracks course completion in this tab session and can reset it', async () => {
-    const first = renderMode();
-    const checkboxName = "CMPE 351 SIS'te tamamlandı";
-    const checkbox = screen.getByRole('checkbox', { name: checkboxName });
-
-    expect(screen.getByText('Kayıt ilerlemesi: 0 / 1 ders')).toBeInTheDocument();
-    expect(checkbox).not.toBeChecked();
-    await userEvent.click(checkbox);
-    expect(checkbox).toBeChecked();
-    expect(screen.getByText('Kayıt ilerlemesi: 1 / 1 ders')).toBeInTheDocument();
+  it('işaretler sayılır ve sayfa kapanıp açılınca (sekme kapansa da) kalır; sıfırlanabilir', async () => {
+    const first = render(mode(sched(0)));
+    expect(screen.getByText('Kayıt ilerlemesi: 0 / 2 ders')).toBeInTheDocument();
+    await userEvent.click(box('AA 101'));
+    expect(screen.getByText('Kayıt ilerlemesi: 1 / 2 ders')).toBeInTheDocument();
     first.unmount();
-
-    renderMode();
-    expect(screen.getByRole('checkbox', { name: checkboxName })).toBeChecked();
-    await userEvent.click(screen.getByRole('button', { name: 'Sıfırla' }));
-    expect(screen.getByRole('checkbox', { name: checkboxName })).not.toBeChecked();
+    render(mode(sched(0)));
+    expect(box('AA 101')).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: 'İşaretleri sıfırla' }));
+    expect(box('AA 101')).not.toBeChecked();
   });
-  it('keeps registration progress separate when switching schedules', async () => {
-    const checkboxName = "CMPE 351 SIS'te tamamlandı";
-    const view = renderMode();
-    await userEvent.click(screen.getByRole('checkbox', { name: checkboxName }));
 
-    view.rerender(modeFor(alternateSchedule));
-    expect(screen.getByText('Kayıt ilerlemesi: 0 / 1 ders')).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: checkboxName })).not.toBeChecked();
+  it('bir section dolup yedeğe geçilince diğer derslerin işaretleri silinmez; değişen ders uyarılır', async () => {
+    const view = render(mode(sched(0)));
+    await userEvent.click(box('AA 101'));
+    await userEvent.click(box('BB 101'));
+    view.rerender(mode(sched(1))); // AA 101: 01 → 02
+    expect(box('BB 101')).toBeChecked();
+    expect(box('AA 101')).toBeChecked();
+    const row = screen.getByRole('listitem', { name: 'AA 101' });
+    expect(within(row).getByText(/SIS'te 01 ile işaretledin; bu programda 02/)).toBeInTheDocument();
+    expect(screen.getByText('Kayıt ilerlemesi: 2 / 2 ders')).toBeInTheDocument();
+  });
 
-    view.rerender(modeFor(schedule));
-    expect(screen.getByRole('checkbox', { name: checkboxName })).toBeChecked();
+  it('dönemler birbirine karışmaz', async () => {
+    const view = render(mode(sched(0), '2026-2'));
+    await userEvent.click(box('AA 101'));
+    view.rerender(mode(sched(0), '2027-1'));
+    expect(box('AA 101')).not.toBeChecked();
+  });
+
+  it('tarayıcı depolaması kapalıysa da çalışır (yalnız kalıcı olmaz)', async () => {
+    const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('kapalı');
+    });
+    render(mode(sched(0)));
+    await userEvent.click(box('AA 101'));
+    expect(box('AA 101')).toBeChecked();
+    set.mockRestore();
   });
 });

@@ -68,6 +68,7 @@ describe('RegistrationMode', () => {
         schedule={sched(0)}
         schedules={[sched(0), sched(1)]}
         courses={[A, B]}
+        termId="t"
         termLabel="Bahar"
         shareUrl="https://x/#p=abc"
         onClose={onClose}
@@ -108,6 +109,7 @@ describe('RegistrationMode: SIS sırası', () => {
         schedule={s}
         schedules={[s]}
         courses={[A, B, C]}
+        termId="t"
         termLabel="Bahar"
         shareUrl="https://x"
         onClose={() => {}}
