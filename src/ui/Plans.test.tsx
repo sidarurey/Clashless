@@ -1,5 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { DEFAULT_PREFS } from '../solver/solve.ts';
+import { plansToFile } from '../state/planFile.ts';
 import { Plans } from './Plans.tsx';
 
 describe('Plans', () => {
@@ -21,5 +23,42 @@ describe('Plans', () => {
     expect(onLoad).toHaveBeenCalledWith('A planı');
     await userEvent.click(screen.getByRole('button', { name: 'A planı planını sil' }));
     expect(onDelete).toHaveBeenCalledWith('A planı');
+  });
+});
+
+describe('Plans — dosya', () => {
+  const plan = {
+    name: 'A planı',
+    termId: '2026-2',
+    cart: [{ courseCode: 'AA 101', required: true, allowCrossLab: false }],
+    prefs: DEFAULT_PREFS,
+    savedAt: '2026-12-05',
+  };
+  const noop = () => {};
+
+  it('planları dosyaya kaydeder', async () => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:x'), revokeObjectURL: vi.fn() });
+    render(<Plans plans={[plan]} canSave onSave={noop} onLoad={noop} onDelete={noop} onImport={noop} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Planları dosyaya kaydet' }));
+    expect(click).toHaveBeenCalled();
+    click.mockRestore();
+  });
+
+  it('dosyadan planları yükler; Clashless dosyası değilse uyarır', async () => {
+    const onImport = vi.fn();
+    render(
+      <Plans plans={[]} canSave={false} onSave={noop} onLoad={noop} onDelete={noop} onImport={onImport} />,
+    );
+    const input = screen.getByLabelText('Dosyadan plan yükle');
+    await userEvent.upload(
+      input,
+      new File([plansToFile([plan])], 'planlar.json', { type: 'application/json' }),
+    );
+    await waitFor(() => expect(onImport).toHaveBeenCalledWith([plan]));
+
+    await userEvent.upload(input, new File(['bozuk'], 'x.json', { type: 'application/json' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Bu dosya bir Clashless plan dosyası değil.');
+    expect(onImport).toHaveBeenCalledTimes(1);
   });
 });

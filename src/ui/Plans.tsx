@@ -1,5 +1,7 @@
 import { useId, useState } from 'react';
+import { plansFromFile, plansToFile } from '../state/planFile.ts';
 import type { SavedPlan } from '../state/store.ts';
+import { download, readText } from './files.ts';
 
 interface Props {
   plans: SavedPlan[];
@@ -7,12 +9,16 @@ interface Props {
   onSave(name: string): void;
   onLoad(name: string): void;
   onDelete(name: string): void;
+  /** Dosyadan okunan planlar (aynı adlı plan yenisiyle değişir) */
+  onImport?(plans: SavedPlan[]): void;
 }
 
 /** Adlandırılmış planlar: A planı, B planı… Kayıt günü aralarında tek tıkla geçiş. */
-export function Plans({ plans, canSave, onSave, onLoad, onDelete }: Props) {
+export function Plans({ plans, canSave, onSave, onLoad, onDelete, onImport }: Props) {
   const id = useId();
+  const fileId = useId();
   const [name, setName] = useState('');
+  const [fileError, setFileError] = useState('');
   return (
     <section className="plans" aria-label="Planlarım">
       <h2 className="plans-title">Planlarım</h2>
@@ -60,6 +66,50 @@ export function Plans({ plans, canSave, onSave, onLoad, onDelete }: Props) {
             Kaydet
           </button>
         </form>
+      )}
+      <div className="plans-file">
+        {plans.length > 0 && (
+          <button
+            type="button"
+            className="link"
+            onClick={() =>
+              download(new Blob([plansToFile(plans)], { type: 'application/json' }), 'clashless-planlar.json')
+            }
+          >
+            Planları dosyaya kaydet
+          </button>
+        )}
+        {onImport && (
+          <>
+            <label htmlFor={fileId} className="link">
+              Dosyadan plan yükle
+            </label>
+            <input
+              id={fileId}
+              type="file"
+              accept="application/json,.json"
+              className="sr-only"
+              onChange={async (e) => {
+                const input = e.currentTarget;
+                const file = input.files?.[0];
+                input.value = '';
+                if (!file) return;
+                const read = plansFromFile(await readText(file).catch(() => ''));
+                if (!read) {
+                  setFileError('Bu dosya bir Clashless plan dosyası değil.');
+                  return;
+                }
+                setFileError('');
+                onImport(read);
+              }}
+            />
+          </>
+        )}
+      </div>
+      {fileError && (
+        <p className="warn" role="alert">
+          {fileError}
+        </p>
       )}
     </section>
   );

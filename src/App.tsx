@@ -466,6 +466,12 @@ export default function App() {
               if (plan) offerUndo(`"${name}" silindi.`, () => store.restorePlan(plan));
               store.deletePlan(name);
             }}
+            onImport={(imported) => {
+              const before = store.savedPlans;
+              offerUndo(`${imported.length} plan dosyadan yüklendi.`, () => store.setPlans(before));
+              const names = new Set(imported.map((p) => p.name));
+              store.setPlans([...before.filter((p) => !names.has(p.name)), ...imported]);
+            }}
           />
           {store.cart.length > 0 && (
             <button type="button" className="secondary" onClick={share}>
