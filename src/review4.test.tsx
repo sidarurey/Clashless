@@ -103,6 +103,7 @@ describe('M5 pencere odağı', () => {
       schedule: sched(0),
       schedules: [sched(0)],
       courses: [A],
+      termId: 't',
       termLabel: 'x',
       shareUrl: 'https://x',
     };

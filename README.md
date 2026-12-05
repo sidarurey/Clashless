@@ -105,7 +105,9 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
 - **3 adımda program:** ders durumunu yapıştır → önerilenleri ekle → tercihlerini seç. Programlar arasında ← / →.
 - **Kayıt listesi:** SIS'e girilecek ders ve section kodlarını tek tıkla kopyala.
 - **Kayıt günü modu:** büyük yazıyla tek ekran; ders koduna dokununca kopyalanır, section dolarsa programın geri
-  kalanını bozmayan alternatif yazar; QR kodla programı telefona aktar. Kayda kaç gün kaldığı en üstte yazar.
+  kalanını bozmayan alternatif yazar; QR kodla programı telefona aktar. SIS'te eklediğin dersleri işaretleyip
+  ilerlemeyi takip edersin; işaretler yalnızca bu cihazda, dönem başına saklanır, yedek section'a geçince
+  diğerleri silinmez. Kayda kaç gün kaldığı en üstte yazar.
 - **Bu programı kilitle:** beğendiğin programın section'larını sabitle; ders ekleyip çıkarırken korunur.
 - **"Bu section dolarsa" B planı:** kayıt günü bir section dolunca tek tıkla onu çıkar, alternatif programlar anında gelir.
 - **Planlarım:** birden çok planı (A planı, B planı…) adlandırıp kaydet, tek tıkla aralarında geç (yükleme ve

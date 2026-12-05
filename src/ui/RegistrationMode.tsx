@@ -8,6 +8,8 @@ interface Props {
   schedule: Schedule;
   schedules: Schedule[];
   courses: Course[];
+  /** İşaretlerin dönem başına saklanması için */
+  termId: string;
   termLabel: string;
   /** Telefona aktarmak için paylaşım linki (QR) */
   shareUrl: string;
@@ -22,6 +24,7 @@ export function RegistrationMode({
   schedule,
   schedules,
   courses,
+  termId,
   termLabel,
   shareUrl,
   onClose,
@@ -33,6 +36,10 @@ export function RegistrationMode({
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const [copied, setCopied] = useState('');
+  // SIS'te eklenen dersler: ders kodu → işaretlendiği andaki section'lar. Yedeğe geçince diğer işaretler kalır.
+  const [registered, setRegistered] = useRegistered(termId);
+  const shortIds = (code: string, ids: string[]) => ids.map((id) => id.slice(code.length + 1)).join(' + ');
+  const doneCount = schedule.options.filter((o) => registered[o.courseCode]).length;
   const byCode = new Map(courses.map((c) => [c.code, c]));
   const alts = alternativesFor(schedule, schedules);
 
@@ -94,6 +101,30 @@ export function RegistrationMode({
           </button>
         </div>
         <p className="muted small">{termLabel}</p>
+        <div className="regmode-progress">
+          <div className="regmode-progress-head">
+            <p id="regmode-progress-label" role="status">
+              {`Kayıt ilerlemesi: ${doneCount} / ${schedule.options.length} ders`}
+            </p>
+            <button
+              type="button"
+              className="link"
+              onClick={() => setRegistered({})}
+              disabled={Object.keys(registered).length === 0}
+            >
+              İşaretleri sıfırla
+            </button>
+          </div>
+          <progress
+            aria-labelledby="regmode-progress-label"
+            max={Math.max(schedule.options.length, 1)}
+            value={doneCount}
+          />
+          <p className="muted small">
+            SIS'te eklediğin dersi işaretle. İşaretler yalnızca bu cihazda saklanır; SIS'e bir şey
+            gönderilmez.
+          </p>
+        </div>
         {groups.map((g) => (
           <section key={g.title}>
             {groups.length > 1 && <h3 className="regmode-step">{g.title}</h3>}
@@ -113,6 +144,27 @@ export function RegistrationMode({
                       {o.sectionIds.map((id) => short(o.courseCode, id)).join(' + ')}
                     </span>
                   </div>
+                  <label className="regmode-complete">
+                    <input
+                      type="checkbox"
+                      aria-label={`${o.courseCode} SIS'te eklendi`}
+                      checked={Boolean(registered[o.courseCode])}
+                      onChange={(e) => {
+                        const next = { ...registered };
+                        if (e.target.checked) next[o.courseCode] = o.sectionIds;
+                        else delete next[o.courseCode];
+                        setRegistered(next);
+                      }}
+                    />
+                    <span>SIS'te eklendi</span>
+                  </label>
+                  {registered[o.courseCode] &&
+                    shortIds(o.courseCode, registered[o.courseCode]!) !==
+                      shortIds(o.courseCode, o.sectionIds) && (
+                      <p className="warn">
+                        {`SIS'te ${shortIds(o.courseCode, registered[o.courseCode]!)} ile işaretledin; bu programda ${shortIds(o.courseCode, o.sectionIds)}. SIS'teki kaydını kontrol et.`}
+                      </p>
+                    )}
                   <p className="muted small">{byCode.get(o.courseCode)?.name}</p>
                   {(alts.get(o.courseCode) ?? []).length > 0 && (
                     <p className="small">
@@ -160,4 +212,36 @@ export function RegistrationMode({
       </div>
     </div>
   );
+}
+
+const STORE_KEY = (termId: string) => `clashless:kayit:${termId}`;
+
+function readRegistered(termId: string): Record<string, string[]> {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(STORE_KEY(termId)) ?? '{}');
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    return Object.fromEntries(
+      Object.entries(raw).filter(
+        (e): e is [string, string[]] => Array.isArray(e[1]) && e[1].every((x) => typeof x === 'string'),
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
+/** Dönem başına, cihazda kalıcı kayıt işaretleri (telefonda sekme kapansa da kaybolmaz). */
+function useRegistered(termId: string) {
+  const [state, setState] = useState(() => ({ termId, value: readRegistered(termId) }));
+  const value = state.termId === termId ? state.value : readRegistered(termId);
+  const set = (next: Record<string, string[]>) => {
+    setState({ termId, value: next });
+    try {
+      if (Object.keys(next).length) localStorage.setItem(STORE_KEY(termId), JSON.stringify(next));
+      else localStorage.removeItem(STORE_KEY(termId));
+    } catch {
+      // Depolama kapalı: işaretler bu açılışta çalışır, kalıcı olmaz.
+    }
+  };
+  return [value, set] as const;
 }

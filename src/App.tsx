@@ -570,6 +570,7 @@ export default function App() {
         <RegistrationMode
           schedule={shown}
           schedules={allSchedules}
+          termId={term?.id ?? ''}
           retakes={status ? requiredRetakes(status) : undefined}
           electives={new Set(store.cart.filter((i) => !i.required).map((i) => i.courseCode))}
           courses={courses}
