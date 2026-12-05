@@ -65,3 +65,10 @@ dersler atlanır. Tarihleri akademik takvimden kontrol et.
 Başka döneme ait bir dosya (`termId` ≠ `--term`) ya da başka akademik yıla ait detay dosyası birleştirmeyi
 durdurur. Detay dosyası olmayan dersler ve eksik liste sayfaları için uyarı verilir.
 Zorluk puanları `data-raw/<dönem>/difficulty.json` dosyasından okunur ([ölçek](zorluk-olcegi.md)).
+
+## 4. Yayınla
+
+Site Vercel'de (`clashless.vercel.app`, proje `sidarurey/clashless`, Hobby planı). Vercel GitHub uygulaması
+yalnızca bu repoya erişir. `main` dalına her `git push` otomatik yeni yayın başlatır; yeni veri dosyalarını
+commit'leyip göndermek yeterlidir. Veri dosyaları `no-cache` ile sunulur (`vercel.json`), öğrenciler yeni veriyi
+hemen görür; site açıksa "yeni sürüm hazır — Yenile" notu çıkar.

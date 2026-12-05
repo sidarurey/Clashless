@@ -40,9 +40,9 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: ({ url }) =>
-              url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com',
-            handler: 'StaleWhileRevalidate',
+            // Kendi sunucumuzdaki yazı tipi dosyaları (yalnızca kullanılan karakter kümeleri indirilir)
+            urlPattern: ({ url }) => url.pathname.startsWith('/assets/') && url.pathname.endsWith('.woff2'),
+            handler: 'CacheFirst',
             options: { cacheName: 'clashless-fonts' },
           },
         ],

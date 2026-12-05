@@ -6,6 +6,8 @@ _Bilgi'nin dersleri, senin programın._
 kurması için bir planlayıcı: doğru dersleri (alttan, müfredat, seçmeli paketleri) bulur, kolay ve zor dersleri
 dengeler, çakışmaları seçmeden önce gösterir ve haftanı senin tercihlerine göre kurar.
 
+**Dene:** [clashless.vercel.app](https://clashless.vercel.app) (şimdilik örnek veriyle)
+
 > ⚠️ Resmi değildir. Ders saatlerini kayıttan önce SIS'ten doğrulayın.
 
 ![Clashless: örnek öğrenciyle kurulmuş bir program](docs/img/ekran-acik.png)
@@ -82,7 +84,7 @@ tercihlerini seçersin, en iyi programlar saniyeler içinde sıralanır; danış
   çalışır ve bunu açıkça söyler (PWA); telefona uygulama gibi eklenebilir. Yeni sürüm çıkınca "Yenile" önerir;
   beklenmeyen bir hatada beyaz ekran yerine kayıtlı verileri sıfırlama seçeneği çıkar.
 
-Yolda (Ocak 2027 sürümü): gerçek Bahar 2027 verisi, tüm fakülteler, yayın.
+Yolda (Ocak 2027 sürümü): gerçek Bahar 2027 verisi, tüm fakülteler.
 
 ## Nasıl çalışır?
 

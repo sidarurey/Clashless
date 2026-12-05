@@ -4,6 +4,11 @@ import { Analytics } from '@vercel/analytics/react';
 import { stripHash } from './analytics.ts';
 import App from './App.tsx';
 import { ErrorBoundary } from './ui/ErrorBoundary.tsx';
+// Yazı tipi sitenin kendi içinden: Google'a istek (ve ziyaretçi IP'si) gitmez, CSP 'self' ile uyumlu.
+import '@fontsource/schibsted-grotesk/400.css';
+import '@fontsource/schibsted-grotesk/500.css';
+import '@fontsource/schibsted-grotesk/600.css';
+import '@fontsource/schibsted-grotesk/800.css';
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(
