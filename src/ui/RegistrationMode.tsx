@@ -7,6 +7,7 @@ import {
   registrationList,
   type RegistrationStep,
 } from '../solver/stats.ts';
+import { sectionsTimeLabel } from './timeSummary.ts';
 import { QrCode } from './QrCode.tsx';
 
 interface Props {
@@ -250,6 +251,11 @@ export function RegistrationMode({
                         </p>
                       )}
                     <p className="muted small">{byCode.get(o.courseCode)?.name}</p>
+                    {byCode.get(o.courseCode) && (
+                      <p className="muted small">
+                        {sectionsTimeLabel(byCode.get(o.courseCode)!, o.sectionIds)}
+                      </p>
+                    )}
                     {(alts.get(o.courseCode) ?? []).length > 0 && (
                       <p className="small">
                         {'Dolarsa: '}

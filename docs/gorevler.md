@@ -14,10 +14,10 @@ gerekiyorsa PR'da nedeni yazılır).
 
 ## İlk sıra (önce bunlar, bu sırayla)
 
-G-062, G-097, K-007, K-041, K-094, G-006, G-003, G-116, G-151, G-181, G-182.
+G-062, G-097, K-007, K-041, G-003, G-116, G-151, G-181, G-182, G-004, G-007, G-150.
 
 Bitenler: G-180, G-111, G-001, G-002, G-005, G-014, G-149, G-152, G-168, G-027, G-053, G-083, G-028, K-002,
-K-077, K-093.
+K-077, K-093, K-094, G-006.
 
 ## İncelemeden dersler (ajanlar için; aynı hatayı tekrarlama)
 
@@ -47,7 +47,7 @@ K-077, K-093.
   (`excludeSection`), program yeniden hesaplanır, kayıt modu yeni programla açık kalır, SIS'te işaretli diğer dersler
   korunur. **Kabul:** geri al mümkün; işaretli derslerin section'ları değişmez (sabitlenir). **Test:** App testi: doldu →
   yeni section, işaretli ders aynı kalır; geri al.
-- **G-006** (P1·S) Saat bilgisi — kayıt modunda her dersin gün/saati küçük yazıyla görünsün (SIS'te doğru section'ı
+- ✅ (#34) **G-006** (P1·S) Saat bilgisi — kayıt modunda her dersin gün/saati küçük yazıyla görünsün (SIS'te doğru section'ı
   seçtiğini doğrulamak için). **Test:** "Pzt 09:00–11:50" metni.
 - **G-007** (P2·S) Kayıt listesini yazdır — kayıt modunda "Yazdır" düğmesi; yazdırma CSS'i tek sayfa, büyük yazı, QR
   dahil. **Test:** e2e `page.emulateMedia({ media: 'print' })` ile görünürlük.
@@ -365,7 +365,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-089** (P2·S) Yakınlaştırma — G-120 ile birlikte.
 - **K-091** (P2·S) Paylaşım alanları — linke tercihleri ekle/ekleme seçimi.
 - ✅ (#31) **K-093** (P1·S) Cihazdaki verilerim — plan, favori, kayıt işareti, ders durumu: liste ve tek tek silme.
-- **K-094** (P1·S) Tümünü temizle — tek düğme, onaylı (paylaşılan cihaz için).
+- ✅ (#33) **K-094** (P1·S) Tümünü temizle — tek düğme, onaylı (paylaşılan cihaz için).
 - **K-095** (P2·S) Yapıştırma önizlemesi — tanınan satır sayısı, tanınmayanlar (yerelde).
 - **K-098** (P2·S) SIS sınırı notu — "Clashless parola istemez, kayıt yapmaz" kısa metin.
 - **K-100** (P3·S) Veri akışı diyagramı — gizlilik sayfasında.

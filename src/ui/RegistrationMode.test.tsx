@@ -214,4 +214,10 @@ describe('kayıt modunda sıradaki ders', () => {
     expect(card()).toHaveTextContent("Hepsi SIS'te eklendi");
     expect(within(card()).queryByRole('button', { name: 'Kodu kopyala' })).toBeNull();
   });
+
+  it('her dersin gün ve saati küçük yazıyla görünür', () => {
+    render(mode(sched(1)));
+    const aa = screen.getByRole('listitem', { name: 'AA 101' });
+    expect(aa).toHaveTextContent('Sal 09:00–09:50');
+  });
 });

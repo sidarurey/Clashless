@@ -1,6 +1,6 @@
 // Aramada saat özeti: "Pzt 9–11, Per 13" — teori section'ları, lab/PS hariç.
 import { CMPE351, course, sec } from '../test-data/courses.ts';
-import { courseTimeSummary } from './timeSummary.ts';
+import { courseTimeSummary, sectionsTimeLabel } from './timeSummary.ts';
 
 describe('courseTimeSummary', () => {
   it('her teori section için gün ve saat aralığı; lab/PS sayılmaz', () => {
@@ -36,5 +36,23 @@ describe('courseTimeSummary', () => {
   it('online section ve saatsiz ders', () => {
     expect(courseTimeSummary(course('AA 101', [sec('AA 101', '01', [])]))).toBe('online');
     expect(courseTimeSummary(course('AA 101', []))).toBe('');
+  });
+});
+
+describe('sectionsTimeLabel', () => {
+  it('seçilen section takımının gün ve saatleri: "Pzt 09:00–11:50"', () => {
+    const c = course('AA 101', [
+      sec('AA 101', '01', [[0, [9, 10, 11]]]),
+      sec('AA 101', '01/0101', [[3, [13, 14]]]),
+      sec('AA 101', '02', [[1, [9]]]),
+    ]);
+    expect(sectionsTimeLabel(c, ['AA 101.01', 'AA 101.01/0101'])).toBe('Pzt 09:00–11:50, Per 13:00–14:50');
+    expect(sectionsTimeLabel(c, ['AA 101.02'])).toBe('Sal 09:00–09:50');
+  });
+
+  it('online section ve bilinmeyen kimlik', () => {
+    const c = course('AA 101', [sec('AA 101', '01', [])]);
+    expect(sectionsTimeLabel(c, ['AA 101.01'])).toBe('online');
+    expect(sectionsTimeLabel(c, ['AA 101.09'])).toBe('');
   });
 });
