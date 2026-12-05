@@ -1136,6 +1136,31 @@ button.block {
   box-sizing: border-box;
 }
 
+.schedule-difference {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  margin: 0.5rem 0;
+  background: var(--panel);
+}
+.schedule-difference summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.schedule-difference p {
+  margin: 0.3rem 0;
+}
+.schedule-difference ul {
+  margin: 0.25rem 0;
+  padding-left: 1.25rem;
+}
+.schedule-difference li + li {
+  margin-top: 0.2rem;
+}
+
 /* Sonuç araçları: favori, karşılaştır, sırala */
 .results-tools {
   display: flex;
