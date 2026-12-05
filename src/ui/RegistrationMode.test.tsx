@@ -191,3 +191,27 @@ describe('kayıt modunda section kopyalama', () => {
     }
   });
 });
+
+describe('kayıt modunda sıradaki ders', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('işaretlenmemiş ilk ders kartta; işaretleyince sıradakine geçer, hepsi bitince söyler', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    render(mode(sched(0)));
+    const card = () => screen.getByRole('region', { name: 'Sıradaki ders' });
+    expect(within(card()).getByText('AA 101')).toBeInTheDocument();
+
+    await userEvent.click(within(card()).getByRole('button', { name: 'Kodu kopyala' }));
+    expect(writeText).toHaveBeenLastCalledWith('AA 101');
+    await userEvent.click(within(card()).getByRole('button', { name: "Section'ları kopyala" }));
+    expect(writeText).toHaveBeenLastCalledWith('01');
+
+    await userEvent.click(screen.getByRole('checkbox', { name: "AA 101 SIS'te eklendi" }));
+    expect(within(card()).getByText('BB 101')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('checkbox', { name: "BB 101 SIS'te eklendi" }));
+    expect(card()).toHaveTextContent("Hepsi SIS'te eklendi");
+    expect(within(card()).queryByRole('button', { name: 'Kodu kopyala' })).toBeNull();
+  });
+});

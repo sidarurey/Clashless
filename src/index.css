@@ -1385,6 +1385,31 @@ button.block {
   font-size: 1.5rem;
   font-variant-numeric: tabular-nums;
 }
+.regmode-next {
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+}
+.regmode-next p {
+  margin: 0.1rem 0;
+}
+.regmode-next-code {
+  font-size: 2rem;
+  font-weight: 800;
+}
+.regmode-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.regmode-next-actions button {
+  min-height: 44px;
+}
+.regmode-next-done {
+  font-weight: 700;
+}
 .regmode-section-copy,
 .regmode-full {
   min-height: 44px;

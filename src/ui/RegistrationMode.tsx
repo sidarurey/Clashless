@@ -97,6 +97,8 @@ export function RegistrationMode({
     title: STEP_TITLES[g.step],
     options: g.options,
   }));
+  // SIS sırasıyla işaretlenmemiş ilk ders: kayıt günü tek bakışta ne yapılacağı.
+  const next = groups.flatMap((g) => g.options).find((o) => !registered[o.courseCode]);
 
   return (
     <div ref={rootRef} className="regmode" role="dialog" aria-modal="true" aria-labelledby="regmode-title">
@@ -140,6 +142,36 @@ export function RegistrationMode({
             gönderilmez.
           </p>
         </div>
+        <section className="regmode-next" aria-label="Sıradaki ders">
+          {next ? (
+            <>
+              <p className="muted small">Sıradaki ders</p>
+              <p className="regmode-next-code">{next.courseCode}</p>
+              <p className="regmode-sections">
+                {next.sectionIds.map((id) => short(next.courseCode, id)).join(' + ')}
+              </p>
+              <div className="regmode-next-actions">
+                <button type="button" onClick={() => copy(next.courseCode, next.courseCode)}>
+                  Kodu kopyala
+                </button>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() =>
+                    copy(
+                      next.sectionIds.map((id) => short(next.courseCode, id)).join(', '),
+                      `${next.courseCode} section kodları`,
+                    )
+                  }
+                >
+                  Section'ları kopyala
+                </button>
+              </div>
+            </>
+          ) : (
+            <p className="regmode-next-done">✓ Hepsi SIS'te eklendi. SIS'ten çıkabilirsin.</p>
+          )}
+        </section>
         {groups.map((g) => (
           <section key={g.title}>
             {groups.length > 1 && <h3 className="regmode-step">{g.title}</h3>}
