@@ -12,6 +12,7 @@ import { decodeState, encodeState } from './state/urlState.ts';
 import { SAMPLE_CURRICULUM } from './demo/sampleCurriculum.ts';
 import { parseCurriculum } from './student/parseCurriculum.ts';
 import { buildStatus, prereqWarningFor } from './student/status.ts';
+import { requiredRetakes } from './student/suggestions.ts';
 import { Cart } from './ui/Cart.tsx';
 import { CourseDetailCard } from './ui/CourseDetailCard.tsx';
 import { DifficultyBadge } from './ui/DifficultyBadge.tsx';
@@ -215,12 +216,13 @@ export default function App() {
     () => (store.curriculumText ? buildStatus(parseCurriculum(store.curriculumText)) : null),
     [store.curriculumText],
   );
-  // Kalınan (F) ve bu dönem açılan dersler: dönem ya da ders durumu değişince sepette zorunlu olsun.
+  // Kalınan (F) zorunlu ve bu dönem açılan dersler: dönem ya da ders durumu değişince sepette zorunlu olsun.
+  // Seçmeliden kalınan ders zorunlu değil (başka seçmeli alınabilir): yalnızca boşluğu yeniden açılır.
   useEffect(() => {
     if (!term || !status) return;
     const offered = new Set(term.courses.map((c) => c.code));
-    for (const [code, st] of status.states) {
-      if (st !== 'failed' || !offered.has(code)) continue;
+    for (const code of requiredRetakes(status)) {
+      if (!offered.has(code)) continue;
       const key = `${term.id}:${code}`;
       if (useStore.getState().autoAdded.includes(key)) continue; // bir kez eklendi; kullanıcı çıkardıysa saygı göster
       const inCartItem = useStore.getState().cart.find((c) => c.courseCode === code);
@@ -232,6 +234,7 @@ export default function App() {
   }, [term, status]);
 
   const { hidden, badges } = useMemo(() => {
+    const retakes = status ? requiredRetakes(status) : new Set<string>();
     const hidden = new Set<string>();
     const badges = new Map<string, string[]>();
     for (const c of courses) {
@@ -239,7 +242,7 @@ export default function App() {
       const st = status?.states.get(c.code);
       if (st === 'passed-locked' || st === 'in-progress') hidden.add(c.code);
       if (st === 'passed-retakeable') list.push('Tekrar alınabilir');
-      if (st === 'failed') list.push('Alttan');
+      if (st === 'failed') list.push(retakes.has(c.code) ? 'Alttan' : 'Kalınan seçmeli');
       if (status?.ineligible.has(c.code)) list.push('SIS: uygun değil');
       if (status && prereqWarningFor(c, status)) list.push('Ön koşul eksik');
       if (c.difficulty) list.push(`Zorluk ${c.difficulty.overall}/10`);
@@ -314,6 +317,11 @@ export default function App() {
               sample={term.demo ? SAMPLE_CURRICULUM : undefined}
               programChoice={store.programChoice}
               onProgram={store.setProgramChoice}
+              onSwap={(from, to) => {
+                offerUndo(`${from} yerine ${to} eklendi.`);
+                store.removeCourse(from);
+                store.addCourse(to, false);
+              }}
               fits={fits}
             />
           )}

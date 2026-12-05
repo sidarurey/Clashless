@@ -38,6 +38,9 @@ tercihlerini seçersin, en iyi programlar saniyeler içinde sıralanır; danış
   yalnızca tarayıcıda işlenir; sunucuya gitmez, paylaşım linkine girmez, "Bu cihazda hatırla" seçilmezse diske yazılmaz.
 - **Müfredat ve seçmeli paket önerileri:** sırası gelen dersler ve bu dönem açılan seçmeliler listelenir;
   "Hepsini ekle" ile tek tıkla sepete girer (ön koşulu eksik görünenler atlanır ve söylenir).
+- **Seçmeli kuralları:** her seçmeli boşluğa tek ders (aynı liste başka dönemde de varsa o ayrı bir hak); boşluk
+  dolunca diğer seçenekler "ile değiştir" olur. Seçmeliden kalınca aynı ders zorunlu eklenmez, boşluk yeniden
+  açılır; düşük notla geçilen seçmeli için not yükseltme önerisi isteğe bağlıdır.
 - **Bölümünü seç:** ders durumunu yapıştırmak istemeyen öğrenci bölümünü ve kaydolacağı dönemi seçer, o dönemin
   zorunluları ve seçmelileri önerilir (dönem listesi bölümün uzunluğuna göre: 2 ya da 4 yıl).
 - **Müfredat ilerlemesi:** ders durumu yüklüyken kaç kredi geçildiği, kaçının sürdüğü (yalnızca tarayıcıda).

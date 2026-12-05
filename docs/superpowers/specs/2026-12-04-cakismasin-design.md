@@ -265,3 +265,14 @@ Proje sahibi kararı Claude'a bıraktı ("patron sensin, en son kontrol et"). Ya
 - **Bekleyen / yapılmayan:** çift anadal ve yandal sayfası örneği (proje sahibi getirecek), ECTS bölüm müfredatı
   sayfası için yer imi ayrıştırıcısı (gerçek sayfa örneği gerekli), hata bildirme ve geri bildirim formu (dış
   servis ve iletişim adresi kararı gerekli), kendi alan adı (ücretli), İngilizce arayüz, Lighthouse CI.
+
+## 18. Seçmeli kuralları (proje sahibinden, 5 Aralık 2026)
+
+- Her dönemin seçmeli kaleminden yalnız **bir** ders seçilir. Aynı liste (ör. "CMPE Fakülte Listesi") birden çok
+  dönemde varsa her kalem ayrı bir haktır. Arayüz sepetteki dersleri kalemlere birer birer yerleştirir
+  (`assignSlots`); dolu kalemde diğer seçenekler "ile değiştir" olur.
+- Seçmeliden kalan öğrenci **aynı dersi almak zorunda değildir**: kalınan seçmeli "alttan" zorunlu eklenmez,
+  kalemi yeniden açılır (kalınan ders de seçenekler arasındadır). Zorunlu "alttan" yalnızca müfredatın zorunlu
+  satırlarındaki F'lerdir (`requiredRetakes`).
+- Not yükseltmek için de aynı seçmeli şart değildir: C-/D+/D ile geçilen seçmelinin kalemi "Not yükseltmek
+  istersen (isteğe bağlı)" altında listedeki derslerle gösterilir.

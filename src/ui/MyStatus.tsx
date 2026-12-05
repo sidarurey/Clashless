@@ -4,7 +4,12 @@ import { parseCurriculum } from '../student/parseCurriculum.ts';
 import { programStatus } from '../student/program.ts';
 import { curriculumProgress } from '../student/progress.ts';
 import { buildStatus } from '../student/status.ts';
-import { buildSuggestions } from '../student/suggestions.ts';
+import {
+  assignSlots,
+  buildSuggestions,
+  requiredRetakes,
+  type ElectiveSlotSuggestion,
+} from '../student/suggestions.ts';
 
 interface Props {
   term: Term;
@@ -24,6 +29,8 @@ interface Props {
   /** "Bölümünü seç": ders durumu yapıştırılmadıysa bölüm müfredatından öneri */
   programChoice?: ProgramChoice | null;
   onProgram?(choice: ProgramChoice | null): void;
+  /** Dolu seçmeli boşluğunda dersi değiştir (her boşluğa tek ders) */
+  onSwap?(from: string, to: string): void;
 }
 
 export interface ProgramChoice {
@@ -45,6 +52,7 @@ export function MyStatus({
   fits,
   programChoice = null,
   onProgram,
+  onSwap,
 }: Props) {
   const id = useId();
   const [draft, setDraft] = useState('');
@@ -225,7 +233,64 @@ export function MyStatus({
 
   const states = [...status.states.values()];
   const locked = states.filter((s) => s === 'passed-locked').length;
-  const failed = states.filter((s) => s === 'failed').length;
+  const failed = requiredRetakes(status).size;
+  const allSlots = [...sugg.electiveSlots, ...sugg.improvable];
+  const filled = assignSlots(allSlots, [...inCart]);
+  const renderSlot = (e: ElectiveSlotSuggestion, i: number, note?: string) => {
+    const has = filled[i];
+    const sorted = byEase(e.options);
+    return (
+      <li key={`${e.slot}-${i}`}>
+        <span>{`${e.slot} (${e.credits} kr)`}</span>
+        {note && <p className="muted small">{note}</p>}
+        {!e.known ? (
+          <p className="muted small">Bu listenin dersleri henüz eklenmedi.</p>
+        ) : e.options.length === 0 ? (
+          <p className="muted small">Bu dönem uygun ders açılmamış.</p>
+        ) : has ? (
+          <>
+            <p className="small">
+              <span className="chip chip-done">{`✓ ${has} bu boşluğu dolduruyor`}</span>
+            </p>
+            {onSwap && (
+              <div className="chips">
+                <span className="muted small">Değiştir:</span>
+                {sorted
+                  .filter((code) => !inCart.has(code))
+                  .slice(0, 6)
+                  .map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      className="chip"
+                      aria-label={`${code} ile değiştir${diffOf.has(code) ? `, zorluk ${diffOf.get(code)}/10` : ''}`}
+                      onClick={() => onSwap(has, code)}
+                    >
+                      ⇄ {code}
+                      {diffOf.has(code) && <span className="chip-diff"> · {diffOf.get(code)}</span>}
+                    </button>
+                  ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="chips">
+            {sorted.slice(0, 12).map((code, j) => (
+              <span key={code} className="ease-wrap">
+                <AddButton code={code} required={false} />
+                {j === 0 && diffOf.has(code) && (fits ? fits(code) : true) && (
+                  <span className="badge">en kolay</span>
+                )}
+              </span>
+            ))}
+            {e.options.length > 12 && (
+              <span className="muted small">+{e.options.length - 12} ders daha (aramada)</span>
+            )}
+          </div>
+        )}
+      </li>
+    );
+  };
   return (
     <section className="mystatus is-loaded" aria-label="Ders durumum">
       {fromProgram ? (
@@ -302,35 +367,35 @@ export function MyStatus({
       {sugg.electiveSlots.length > 0 && (
         <>
           <h3>Seçmeli boşlukların</h3>
+          <p className="muted small">
+            Her boşluğa bir ders: aynı liste başka dönemde de varsa o ayrı bir hak.
+          </p>
           <ul className="slots">
-            {sugg.electiveSlots.map((e, i) => (
-              <li key={`${e.slot}-${i}`}>
-                <span>{`${e.slot} (${e.credits} kr)`}</span>
-                {!e.known ? (
-                  <p className="muted small">Bu listenin dersleri henüz eklenmedi.</p>
-                ) : e.options.length === 0 ? (
-                  <p className="muted small">Bu dönem uygun ders açılmamış.</p>
-                ) : (
-                  <div className="chips">
-                    {byEase(e.options)
-                      .slice(0, 12)
-                      .map((code, i) => (
-                        <span key={code} className="ease-wrap">
-                          <AddButton code={code} required={false} />
-                          {i === 0 && diffOf.has(code) && (fits ? fits(code) : true) && (
-                            <span className="badge">en kolay</span>
-                          )}
-                        </span>
-                      ))}
-                    {e.options.length > 12 && (
-                      <span className="muted small">+{e.options.length - 12} ders daha (aramada)</span>
-                    )}
-                  </div>
-                )}
-              </li>
-            ))}
+            {sugg.electiveSlots.map((e, i) =>
+              renderSlot(
+                e,
+                i,
+                e.failedCode
+                  ? `${e.failedCode} dersinden kaldın; aynısını ya da listeden başka bir dersi seçebilirsin.`
+                  : undefined,
+              ),
+            )}
           </ul>
         </>
+      )}
+      {sugg.improvable.length > 0 && (
+        <section>
+          <h3>Not yükseltmek istersen (isteğe bağlı)</h3>
+          <ul className="slots">
+            {sugg.improvable.map((e, k) =>
+              renderSlot(
+                e,
+                sugg.electiveSlots.length + k,
+                `${e.passedCode} (${e.grade}) ile geçtin; notunu yükseltmek için aynısını ya da listeden başka bir dersi alabilirsin.`,
+              ),
+            )}
+          </ul>
+        </section>
       )}
       <p className="muted small">Öneri ve uyarılardır; son karar SIS ve danışmanındır.</p>
       {!fromProgram && (
