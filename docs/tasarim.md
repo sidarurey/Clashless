@@ -52,7 +52,7 @@
 - **`robots.txt`:** `Disallow: /Course/`, `/Department/`, `/Elective/`. Bu nedenle izin alınana kadar bot/crawler ile toplu çekim yapılmaz.
 - Saatler SIS'te **saatlik bloklar** halinde (örn. `Wed 09 10 11` = Çarşamba 09:00–11:50). Gün 09:00–22:00 arası, Pazartesi–Pazar. "Online" satırı olan (saatsiz) şubeler olabilir.
 - **Şube yapısı:** `XX` teori şubesi; `XX/XXYY` o teori şubesine bağlı lab/PS şubesi (örn. `02/0201` → `02`'nin labı). Gözlem: kayıtlı programdaki tüm lab şubeleri kendi teori şubesiyle eşleşiyor.
-- Kodu Claude yazar; proje sahibi veriyi getirir, test eder, arkadaşlarına dağıtır ve her adımın kısa açıklamasını alır.
+- Kodu geliştirici yazar; proje sahibi veriyi getirir, test eder, arkadaşlarına dağıtır ve her adımın kısa açıklamasını alır.
 - Bütçe: sıfır (ücretsiz barındırma).
 - Bahar dönemi ders programının ECTS'de ne zaman yayınlandığı henüz bilinmiyor; v1 Güz 2026 verisiyle geliştirilip test edilir, Bahar verisi yayınlanınca eklenir.
 
@@ -69,7 +69,7 @@
 
 **Kullanıcı açısından her iki durumda da süreç otomatiktir:** öğrenci siteyi açar, o dönemin verisi hazırdır. Elle yapılan kısım yalnızca dönem başında veri güncellemesidir.
 
-## 5. Kararlaştırılan teknik yapı (Claude'un seçimi, proje sahibi teknolojiyi Claude'a bıraktı)
+## 5. Kararlaştırılan teknik yapı (geliştiricinin seçimi, proje sahibi teknolojiyi geliştiriciye bıraktı)
 
 - **Vite + React + TypeScript**, Tailwind CSS. Tamamen statik site, sunucu yok.
 - **Barındırma:** Vercel (ücretsiz), GitHub'a push → otomatik yayın.
@@ -89,9 +89,9 @@
 ## 6. Netleşen noktalar (gözden geçirme sonrası)
 
 - **Takvim (akademik takvimden):** Bahar 2026-2027 ders kayıtları **18–22 Ocak 2027**, ekle/bırak 1–3 Şubat. Hedef: kullanılabilir v1 **10 Ocak 2027**'de yayında. Öncelik sırası: veri + çözücü + seçmeden önce uyarı + haftalık görünüm → tercihler → "neden olmuyor" açıklaması → paylaşım linki → Playwright testleri. Son ikisi gerekirse kayıttan sonraya kalabilir.
-- **Kapsam (Claude'un kararı):** v1 = Bilgisayar Mühendisliği müfredatındaki tüm dersler + CMPE öğrencilerinin sık aldığı bölüm dışı dersler (MATH, PHYS, EEEN, BUS, seçmeli havuzları). Arama yalnızca dosyadaki derslerde çalışır; arayüzde "Şu an CMPE odaklı" notu. Diğer bölümler talep gelirse eklenir; bu yüzden dışa aktarıcı ve birleştirme scripti ders başına bağımsız çalışır, ölçeklenir.
-- **ECTS sayfa yapısı (gözlemlendi, 4 Aralık 2026):** Her `Course/Schedule?catalog_courseId=…` sayfası **tek bir akademik yıl/dönem** gösterir; üstte geçmiş dönem linkleri (`2026/1`, `2025/1` …, her biri farklı `catalog_courseId` + `contextId`), "All Sections" ve şube filtreleri (`01`, `01/0101` …) vardır. "All Sections" görünümünde satırlar saat (09:00–22:00), sütunlar Pazartesi–Pazar; hücrede `CMPE 351.02 / S-E1 305 / Mehmet Ali Bayram`. Tablonun altında saatsiz şubeler için "Online" satırı var. Başlıkta ders kodu/adı, AKTS, verildiği dönem, dil, "Kısıt" ve "Özel Koşul" (ön koşul) alanları bulunur. Dönem kimliği: akademik yıl + `Semester` (1 = Güz, 2 = Bahar). Ayrıştırıcı testleri için örnek HTML'ler, proje sahibi ya da Claude'un tarayıcıda insan gezinmesiyle kaydettiği birkaç sayfadan (online şubeli, çok lablı, labsız, çok hocalı) alınır.
-- **Kullanım ölçümü (Claude'un kararı):** Vercel Web Analytics (çerezsiz, kişisel veri yok) ile sayfa ziyareti ve "program oluşturuldu" olayı sayılır. Gizlilik notunda belirtilir.
+- **Kapsam (geliştiricinin kararı):** v1 = Bilgisayar Mühendisliği müfredatındaki tüm dersler + CMPE öğrencilerinin sık aldığı bölüm dışı dersler (MATH, PHYS, EEEN, BUS, seçmeli havuzları). Arama yalnızca dosyadaki derslerde çalışır; arayüzde "Şu an CMPE odaklı" notu. Diğer bölümler talep gelirse eklenir; bu yüzden dışa aktarıcı ve birleştirme scripti ders başına bağımsız çalışır, ölçeklenir.
+- **ECTS sayfa yapısı (gözlemlendi, 4 Aralık 2026):** Her `Course/Schedule?catalog_courseId=…` sayfası **tek bir akademik yıl/dönem** gösterir; üstte geçmiş dönem linkleri (`2026/1`, `2025/1` …, her biri farklı `catalog_courseId` + `contextId`), "All Sections" ve şube filtreleri (`01`, `01/0101` …) vardır. "All Sections" görünümünde satırlar saat (09:00–22:00), sütunlar Pazartesi–Pazar; hücrede `CMPE 351.02 / S-E1 305 / Ad Soyad`. Tablonun altında saatsiz şubeler için "Online" satırı var. Başlıkta ders kodu/adı, AKTS, verildiği dönem, dil, "Kısıt" ve "Özel Koşul" (ön koşul) alanları bulunur. Dönem kimliği: akademik yıl + `Semester` (1 = Güz, 2 = Bahar). Ayrıştırıcı testleri için örnek HTML'ler, proje sahibi ya da geliştiricinin tarayıcıda insan gezinmesiyle kaydettiği birkaç sayfadan (online şubeli, çok lablı, labsız, çok hocalı) alınır.
+- **Kullanım ölçümü (geliştiricinin kararı):** Vercel Web Analytics (çerezsiz, kişisel veri yok) ile sayfa ziyareti ve "program oluşturuldu" olayı sayılır. Gizlilik notunda belirtilir.
 - **Çakışma kuralı (proje sahibinden):** Bilgi'de çakışmalı kayıt çok sınırlı ölçüde, danışman onayıyla mümkün (genelde en fazla 1 ders). Programı danışman onaylar veya reddeder. Ayrıca sistem, kalınan (alttan) dersin alınmasını zorunlu tutuyor. Bu yüzden kararı araç vermez, kullanıcı verir:
   - Varsayılan: yalnızca çakışmasız programlar.
   - Çakışmasız sonuç yoksa (ya da kullanıcı isterse) **"çakışmaya izin ver" modu**: kullanıcı en fazla kaç saat/kaç ders çakışabileceğini seçer, çözücü toplam çakışma saatini en aza indirir ve çakışmaları kırmızıyla, danışmana götürülecek şekilde açıkça gösterir.
@@ -103,18 +103,18 @@
 **Neden:** Öğrenciler program kurarken kolay/zor dengesini de arıyor. Proje sahibi, ilk puanlamanın eldeki verilerden yapılmasını, öğrenci puanlarının sonra eklenmesini istedi.
 
 **v1 — Tahmini zorluk (1–10), okulun yayınladığı verilerden:** ECTS ders detay sayfası (`/Course/Detail?catalog_courseId=…`) herkese açık olarak şunları veriyor: AKTS, teori+uygulama saati, ders yılı, **ders yükü (saat)**, **değerlendirme dağılımı** (örn. CMPE 351: Proje 1 adet %50, Ara Sınav %25, Dönem Sonu %25), ön koşullar, müfredat haritası seviyesi, haftalık konular.
-- **Puanlamayı Claude müfredatı okuyarak yapar** (proje sahibinin isteği). Her ders için haftalık konular, kaynaklar, ön koşullar, ders yılı, ders yükü ve değerlendirme dağılımı okunur. **Değerlendirme kalemi başına ayrı puan** verilir (1–10):
+- **Puanlamayı geliştirici müfredatı okuyarak yapar** (proje sahibinin isteği). Her ders için haftalık konular, kaynaklar, ön koşullar, ders yılı, ders yükü ve değerlendirme dağılımı okunur. **Değerlendirme kalemi başına ayrı puan** verilir (1–10):
   - **Ara sınav zorluğu:** ara sınav haftasına kadarki konuların zorluğu ve soyutluğu.
   - **Final zorluğu:** ara sınavdan sonraki konular. Final kümülatifse tüm konular, ayrıca sınavın ağırlığı.
   - Varsa **proje / ödev / lab zorluğu:** iş miktarı ve teknik derinlik.
   - Her puanın yanında 1–2 cümlelik gerekçe (örn. "İlk 7 hafta temel arz-talep ve grafik okuma; düzenli çalışana kolay").
 - **Genel zorluk** = kalem puanlarının değerlendirme yüzdeleriyle ağırlıklı ortalaması × 0.8 + ders yükü yüzdeliğinden gelen yoğunluk puanı × 0.2 (1–10, tek ondalık).
 - Bu tahminler sınavın gerçek zorluğunu değil, **müfredattaki konuların zorluğunu** yansıtır. Asıl sınav zorluğu hocaya göre değişir, bu yüzden v2'deki öğrenci puanları önemlidir.
-- Puanlar kod tarafından üretilmez. Claude oturum içinde, her dönem bir kez `data-raw/<term>/difficulty.json` dosyasına yazar. Proje sahibi gözden geçirir ("EC 101 kolay olmalı" gibi). Tutarlılık için aynı ölçek tanımı (`docs/zorluk-olcegi.md`: 1–2 çok kolay … 9–10 bölümün en zorları, her seviyeye örnek ders) her puanlamada kullanılır.
+- Puanlar kod tarafından üretilmez. geliştirici oturum içinde, her dönem bir kez `data-raw/<term>/difficulty.json` dosyasına yazar. Proje sahibi gözden geçirir ("EC 101 kolay olmalı" gibi). Tutarlılık için aynı ölçek tanımı (`docs/zorluk-olcegi.md`: 1–2 çok kolay … 9–10 bölümün en zorları, her seviyeye örnek ders) her puanlamada kullanılır.
 - Otomatik etiketler (veriden): "Proje ağırlıklı" (proje ≥ %40), "Sınav ağırlıklı" (sınavlar ≥ %70), "Lab'lı", "Yoğun" (yük yüzdeliği ≥ 0.75), "Ön koşul: X".
 - Arayüzde **"Zorluk 7.2/10 · Ara sınav 6 · Final 8 · Proje 7"** gösterilir. Tıklayınca gerekçeler ve "Müfredata dayalı tahmindir, öğrenci görüşü değildir" notu çıkar.
 - **Dönem yükü:** sepetteki derslerin toplam ders yükü ve ortalama tahmini zorluk, her programın yanında gösterilir ("Toplam 812 saat, ortalama zorluk 6.1").
-- Claude gerçek veriyle ilk sıralamayı çıkarır, tutarsız görünenleri (örn. kolay bilinen bir dersin üstte çıkması) proje sahibine gösterir, ağırlıklar birlikte ayarlanır.
+- geliştirici gerçek veriyle ilk sıralamayı çıkarır, tutarsız görünenleri (örn. kolay bilinen bir dersin üstte çıkması) proje sahibine gösterir, ağırlıklar birlikte ayarlanır.
 
 **v2 — Öğrenci puanları (kayıt döneminden sonra):** Ders (hoca değil) 10 üzerinden ve etiketlerle puanlanır. Anonimdir, kişi başı tek puan, en az 5 puan gelmeden gösterilmez. Öğrenciler de ara sınav / final / proje için ayrı puan verebilir. Gösterilen değer, tahmini puanı 5 öğrenci puanı ağırlığında başlangıç değeri sayan ağırlıklı ortalamadır (Bayes ortalaması). Puan geldikçe öğrenci görüşü baskın hale gelir. Sunucu/veritabanı seçimi ve kötüye kullanım koruması v2 tasarımında ele alınacak.
 
@@ -153,7 +153,7 @@ Satır: müfredat kalemi (ders kodu ya da seçmeli liste adı), kredi, son kayı
 
 **Kaynak — seçmeli listeleri (ECTS, herkese açık):** `/Elective?ContextId=…&CycleNo=1&Id=200` CMPE listelerini (CMPE Bölüm Listesi, CMPE Fakülte Listesi, CMPE Disiplinlerarası Fakülte Seçmelisi), "Genel Eğitim Listeleri" GE listelerini verir. Liste sayfası `/Elective/Detail?catalog_electiveId=…`, sayfalı (örn. 35 sonuç, sayfa başına ~30) ve "Verildiği dönem" filtresi var. Bookmarklet bu sayfada liste adını ve ders kodlarını dışa aktarır, birleştirme scripti sayfaları birleştirir.
 
-**Veri hacmi notu:** Seçmeliler kapsama girince elle toplanacak sayfa sayısı artıyor (CMPE + GE seçmelileri, Bahar için tahminen 100+ sayfa). Bu yüzden Bilgi İşlem/bölümden toplu veri veya otomatik çekim izni istemek artık öncelikli. Proje sahibi bu e-postayı hemen gönderir, taslağı Claude hazırlar.
+**Veri hacmi notu:** Seçmeliler kapsama girince elle toplanacak sayfa sayısı artıyor (CMPE + GE seçmelileri, Bahar için tahminen 100+ sayfa). Bu yüzden Bilgi İşlem/bölümden toplu veri veya otomatik çekim izni istemek artık öncelikli. Proje sahibi bu e-postayı hemen gönderir, taslağı geliştirici hazırlar.
 
 ## 9. Builder'a bırakılanlar
 
@@ -172,13 +172,13 @@ Proje sahibi: Ocak sürümü yalnızca mühendislik için değil, **tüm fakült
 - **Birincil yol — izin:** Proje sahibi Bilgi İşlem'e ve bölüme hemen yazar (taslak proje dışında, proje sahibinin kişisel klasöründe): toplu veri dosyası ya da yavaş, önbellekli otomatik çekim izni. İzin gelirse aynı ayrıştırıcıları kullanan `tools/fetch-term.ts` yazılır: istekler arası en az 2 sn, `User-Agent` içinde proje adı ve repo linki, dönem başına bir kez çalışır.
 - **Yedek yol — topluluk:** İzin gelmezse her bölümden gönüllü öğrenciler kendi bölümlerinin sayfalarını bookmarklet ile dışa aktarır ve JSON dosyalarını gönderir (GitHub PR ya da sitedeki "veri gönder" yönergesi). Her bölüm yaklaşık 40–80 sayfa. README'de "Bölümünü ekle" rehberi olur. Bu hikâye CV için de değerli (topluluk katkılı veri).
 - **Ocak hedefi:** Arayüz, çözücü ve öğrenci durumu tüm bölümler için çalışır (kod bölümden bağımsız). Yayın anında hangi bölümlerin verisi varsa site o bölümleri gösterir, olmayanlar için "Bu bölümün verisi henüz yok, eklemek için…" mesajı çıkar.
-- **Zorluk puanları:** Claude, verisi gelen her dersin müfredatını okuyup puanlar (§7). Ders sayısı çok artacağı için toplu çalışma yardımcı ajanlarla yapılır, ölçek tanımı (`docs/zorluk-olcegi.md`) tutarlılığı sağlar.
+- **Zorluk puanları:** geliştirici, verisi gelen her dersin müfredatını okuyup puanlar (§7). Ders sayısı çok artacağı için toplu çalışma yardımcı ajanlarla yapılır, ölçek tanımı (`docs/zorluk-olcegi.md`) tutarlılığı sağlar.
 - Arama, bölüm/fakülte filtresi ve öğrencinin bölümünün ("Mevcut Müfredat" yapıştırıldıysa) varsayılan seçimi kazanır.
 
 ## 11. Zorluk puanlamasına öğrenci bilgisi (proje sahibinden, 4 Aralık 2026)
 
 - **Dil seçmelileri:** devam zorunlu, ama notlar genelde yüksek ve geçmesi kolay. Puanlamada düşük zorluk (yaklaşık 2–3) verilir. "Devam zorunlu" etiketi eklenir.
-- **Genel kural:** Öğrencilerin bilinen deneyimleri (proje sahibinin ve ileride öğrenci puanlarının) müfredattan çıkan tahminin önüne geçer. Claude puanlarken `docs/zorluk-olcegi.md`'deki "öğrenci bilgisi" notlarını uygular.
+- **Genel kural:** Öğrencilerin bilinen deneyimleri (proje sahibinin ve ileride öğrenci puanlarının) müfredattan çıkan tahminin önüne geçer. geliştirici puanlarken `docs/zorluk-olcegi.md`'deki "öğrenci bilgisi" notlarını uygular.
 - **Etiket:** "Devam zorunlu" — ECTS detayında değerlendirmede "Katılım/Devam" kalemi varsa, "Gereksinimler ve Politikalar" metninde devam şartı geçiyorsa veya ders bir dil dersiyse.
 
 ## 12. Terim ve uygulama notları (4 Aralık 2026)
@@ -246,7 +246,7 @@ ekranda en az 44 px dokunma alanı, arama kutusunun klavye açılınca üste kay
 
 ## 17. 50 maddelik inceleme: B–E grupları (5 Aralık 2026)
 
-Proje sahibi kararı Claude'a bıraktı ("patron sensin, en son kontrol et"). Yapılanlar:
+Proje sahibi kararı geliştiriciye bıraktı ("patron sensin, en son kontrol et"). Yapılanlar:
 
 - **B (en iyi programa hızlı ulaşma):** sıralama (en az gün / en az boşluk / en geç başlayan), favori ve
   karşılaştırma tablosu, aynı gün molasız kampüs değişikliği uyarısı (derslik önekinden: "S-", "K-"), gün başına

@@ -1,6 +1,6 @@
 # Clashless — katkı kuralları (yapay zekâ ajanları ve insanlar için)
 
-Bu dosya, repoda çalışan her ajanın (ChatGPT/Codex, Claude) ve insanın uyacağı kurallardır. Her PR bu kurallara göre
+Bu dosya, repoda çalışan her yapay zekâ ajanının ve insanın uyacağı kurallardır. Her PR bu kurallara göre
 incelenir; uymayan PR düzeltilir ya da kapatılır. Görev listesi: [docs/gorevler.md](gorevler.md).
 
 ## 1. Ürün
@@ -9,7 +9,7 @@ incelenir; uymayan PR düzeltilir ya da kapatılır. Görev listesi: [docs/gorev
   listeyi sırayla seçip hızlıca çıkması (önce alttan, sonra dönem paketi, en son seçmeli). Çakışma kontrolü bunun bir
   parçasıdır, tamamı değil.
 - Önce [README.md](../README.md), [docs/mimari.md](mimari.md) ve tasarım belgesi
-  ([docs/superpowers/specs/2026-12-04-cakismasin-design.md](superpowers/specs/2026-12-04-cakismasin-design.md))
+  ([docs/tasarim.md](tasarim.md))
   okunur. Var olan bir özelliği yeniden yazma; genişlet.
 
 ## 2. Kesin yasaklar

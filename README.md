@@ -205,8 +205,8 @@ Vercel (Web Analytics, Speed Insights)
 
 - Mimari ve çözücü: [docs/mimari.md](docs/mimari.md)
 - Katkı kuralları (ajanlar ve insanlar): [docs/katki-kurallari.md](docs/katki-kurallari.md) · Görev listesi: [docs/gorevler.md](docs/gorevler.md)
-- Tasarım: [docs/superpowers/specs/2026-12-04-cakismasin-design.md](docs/superpowers/specs/2026-12-04-cakismasin-design.md)
-- Uygulama planı: [docs/superpowers/plans/2026-12-04-cakismasin.md](docs/superpowers/plans/2026-12-04-cakismasin.md)
+- Tasarım: [docs/tasarim.md](docs/tasarim.md)
+- Uygulama planı: [docs/ilk-plan.md](docs/ilk-plan.md)
 
 ## Lisans
 

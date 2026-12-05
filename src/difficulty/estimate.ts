@@ -3,7 +3,7 @@ import type { Course, CourseDetail, DifficultyEstimate } from '../data/schema.ts
 
 export type { DifficultyEstimate } from '../data/schema.ts';
 
-/** data-raw/<dönem>/difficulty.json — Claude müfredatı okuyarak yazar (spec §7). */
+/** data-raw/<dönem>/difficulty.json — müfredat okunarak yazılır (spec §7). */
 export const difficultyFileSchema = z.array(
   z.object({
     code: z.string().min(1),
