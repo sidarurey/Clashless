@@ -50,4 +50,22 @@ describe('DeviceData', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Geri al' }));
     expect(onUndo).toHaveBeenCalled();
   });
+
+  it('Tümünü temizle önce onay ister; Vazgeç hiçbir şey silmez, onaylayınca hepsi silinir', async () => {
+    localStorage.setItem('clashless:kayit:2026-2', '{}');
+    const onClearAll = vi.fn();
+    render(<DeviceData {...props} onClearAll={onClearAll} />);
+    await userEvent.click(screen.getByText('Cihazdaki verilerim'));
+    await userEvent.click(screen.getByRole('button', { name: 'Tümünü temizle' }));
+    expect(screen.getByText(/Bu cihazdaki bütün Clashless verileri silinecek/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Vazgeç' }));
+    expect(onClearAll).not.toHaveBeenCalled();
+    expect(localStorage.getItem('clashless:kayit:2026-2')).toBe('{}');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Tümünü temizle' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Evet, hepsini sil' }));
+    expect(onClearAll).toHaveBeenCalled();
+    expect(localStorage.getItem('clashless:kayit:2026-2')).toBeNull();
+    expect(screen.getByText('Kayıt günü işaretleri: yok')).toBeInTheDocument();
+  });
 });

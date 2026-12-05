@@ -161,4 +161,22 @@ describe('App: sepet toplamı, temizle/geri al, kilit', () => {
       useStore.getState().cart.find((item) => item.courseCode === 'BB 101')?.pinnedSectionIds,
     ).toBeUndefined();
   });
+
+  it('Tümünü temizle: sepet, planlar ve favoriler silinir, dönem korunur', async () => {
+    render(<App />);
+    await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
+    act(() => {
+      useStore.getState().addCourse('AA 101');
+      useStore.getState().savePlan('A planı');
+      useStore.getState().toggleFavorite('AA 101.01');
+    });
+    await userEvent.click(screen.getByText('Cihazdaki verilerim'));
+    await userEvent.click(screen.getByRole('button', { name: 'Tümünü temizle' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Evet, hepsini sil' }));
+    const s = useStore.getState();
+    expect(s.cart).toEqual([]);
+    expect(s.savedPlans).toEqual([]);
+    expect(s.favorites).toEqual([]);
+    expect(s.termId).toBe('2026-2');
+  });
 });
