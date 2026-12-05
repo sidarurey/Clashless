@@ -14,10 +14,10 @@ gerekiyorsa PR'da nedeni yazılır).
 
 ## İlk sıra (önce bunlar, bu sırayla)
 
-G-062, G-097, K-007, K-041, G-003, G-116, G-181, G-182, G-007, G-154, G-112.
+G-097, K-041, G-116, G-181, G-182, G-007, G-154, G-112.
 
 Bitenler: G-180, G-111, G-001, G-002, G-005, G-014, G-149, G-152, G-168, G-027, G-053, G-083, G-028, K-002,
-K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004.
+K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003.
 
 ## İncelemeden dersler (ajanlar için; aynı hatayı tekrarlama)
 
@@ -27,6 +27,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004.
 - README'de ilgisiz bilgiyi silme; yeni bilgiyi özelliğin bulunduğu maddeye yaz (#18, #22).
 - Arayüz metni gerçek yeri söylemeli ("Ders durumum bölümündeki Verilerimi sil") (#22).
 - `npm run build` tip denetimi yapar, Vitest yapmaz: test yeşil diye build'i atlama.
+- PR dalları Vercel'de yayınlanmaz (`vercel.json`); PR'ı GitHub Actions'taki test + e2e sınar.
 - Commit'e yalnız amaçlanan dosyalar girsin (`git status` ile bak; `node_modules` bağlantısı vb. girmesin).
 
 ---
@@ -39,7 +40,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004.
 - ✅ (#19) **G-002** (P1·S) Section kodunu da kopyala — kayıt modunda section metni ("01 + 01/0101") ayrı bir kopyala düğmesi
   olsun. **Kabul:** erişilebilir ad "CMPE 351 section'larını kopyala", kopyalanan metin "01, 01/0101". **Test:** pano
   çağrısı doğrulanır.
-- **G-003** (P2·S) Ekran kararmasın — kayıt modu açıkken Screen Wake Lock API (destekleniyorsa) ekranı açık tutsun,
+- ✅ (#42) **G-003** (P2·S) Ekran kararmasın — kayıt modu açıkken Screen Wake Lock API (destekleniyorsa) ekranı açık tutsun,
   kapanınca bıraksın; desteklenmiyorsa sessizce geçsin. **Test:** `navigator.wakeLock` sahte nesneyle istek/bırakma.
 - ✅ (#38) **G-004** (P2·S) Yazı boyutu — kayıt modunda A−/A+ (3 kademe), cihazda hatırlansın (try/catch). **Test:** kademe
   değişince sınıf değişir, yeniden açınca hatırlanır.
@@ -124,7 +125,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004.
 - **G-059** (P3·M) Yazım toleransı — tek harf hatasında "Bunu mu demek istedin: CMPE 351".
 - **G-060** (P2·M) Arama sonuçlarında ok tuşları — listbox deseni, Enter ekler. **Test:** klavye.
 - **G-061** (P3·S) Son eklenen dersler — cihazda 5 ders, tek dokunuşla tekrar ekle.
-- **G-062** (P1·M) Ders durumu tablosu — yıl/dönem, ders, not, durum (geçti/tekrar alınabilir/alttan/sürüyor); yalnız
+- ✅ (#40) **G-062** (P1·M) Ders durumu tablosu — yıl/dönem, ders, not, durum (geçti/tekrar alınabilir/alttan/sürüyor); yalnız
   tarayıcıda. **Test:** fixture ile satırlar.
 - **G-063** (P2·M) GANO tahmini — kredi ağırlıklı ortalama; harf→puan ölçeği bir sabitte, **proje sahibi doğrulamadan
   yayınlanmaz** (özellik bayrağı kapalı gelir). **Test:** hesap.
@@ -311,7 +312,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
   kısa yönerge (alternatif, danışman, başka section).
 - **K-004** (P2·M) Yedek zinciri — her ders için 1., 2., 3. yedek, programın geri kalanını en az bozana göre sıralı.
 - **K-005** (P2·M · engelli: paket verisi) Paket bütünlüğü — dönem paketindeki derslerin hepsi listede mi.
-- **K-007** (P1·S) Kayıt öncesi son kontrol — zorunlu, seçmeli boşluk, AKTS sınırı, ön koşul ve onay gereken çakışma tek
+- ✅ (#41) **K-007** (P1·S) Kayıt öncesi son kontrol — zorunlu, seçmeli boşluk, AKTS sınırı, ön koşul ve onay gereken çakışma tek
   listede (✓/⚠).
 - **K-011** (P2·M) Kişisel ağırlıklar — boş gün, erken saat, boşluk, zorluk önemi (3 kademe); puanda kullanılır.
 - **K-012** (P3·M) İyi programlar haritası — en az gün/boşluk/zorluk eksenlerinde Pareto programlar.
