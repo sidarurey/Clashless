@@ -14,10 +14,10 @@ gerekiyorsa PR'da nedeni yazılır).
 
 ## İlk sıra (önce bunlar, bu sırayla)
 
-G-062, G-097, K-007, K-041, G-003, G-116, G-181, G-182, G-004, G-007, G-150.
+G-062, G-097, K-007, K-041, G-003, G-116, G-181, G-182, G-004, G-007, G-155.
 
 Bitenler: G-180, G-111, G-001, G-002, G-005, G-014, G-149, G-152, G-168, G-027, G-053, G-083, G-028, K-002,
-K-077, K-093, K-094, G-006, G-151.
+K-077, K-093, K-094, G-006, G-151, G-150.
 
 ## İncelemeden dersler (ajanlar için; aynı hatayı tekrarlama)
 
@@ -229,7 +229,7 @@ K-077, K-093, K-094, G-006, G-151.
 ## G. Gizlilik, güvenlik, dayanıklılık
 
 - ✅ (#22) **G-149** (P1·S) Gizlilik sayfası — gizlilik.html: ne nerede işlenir, analitik ne toplar, nasıl silinir; footer bağlantısı.
-- **G-150** (P2·S) Uzun link uyarısı — 1000+ karakterde QR okunabilirliği notu.
+- ✅ (#36) **G-150** (P2·S) Uzun link uyarısı — 1000+ karakterde QR okunabilirliği notu.
 - ✅ (#35) **G-151** (P1·S) Link sürüm uyumu — v1 linkleri her yeni alanla açılmaya devam eder (test).
 - ✅ (#23) **G-152** (P1·M) Bozuk kayıt onarımı — store alanları zod ile doğrulanır; bozuk alan varsayılana döner, diğerleri kalır.
 - **G-153** (P3·S) Önbellek sınırı — service worker en fazla 3 dönem verisi.

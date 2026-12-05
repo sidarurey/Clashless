@@ -58,3 +58,6 @@ export function countdownText(reg: { start: string; end: string }, now = new Dat
   if (today.getTime() === start.getTime()) return `Ders kaydı bugün başladı (${until(end)}).`;
   return `Ders kaydı sürüyor (${until(end)}).`;
 }
+
+/** Bu uzunluktan sonra QR kodu sıklaşır; eski ya da düşük çözünürlüklü kameralar okuyamayabilir. */
+export const LONG_LINK = 1000;

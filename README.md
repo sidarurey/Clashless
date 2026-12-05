@@ -112,7 +112,7 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
   ders, kod ve section kopyalama düğmeleriyle); her dersin altında seçilen section'ların gün ve saati
   ("Pzt 09:00–11:50") yazar, SIS'te doğru section'ı seçtiğini doğrularsın; ders koduna dokununca kopyalanır (düğmede 2 saniye `✓ Kopyalandı` görünür), section kodları ayrı
   düğmeyle kopyalanır; section dolarsa programın geri
-  kalanını bozmayan alternatif yazar; QR kodla programı telefona aktar. SIS'te eklediğin dersleri işaretleyip
+  kalanını bozmayan alternatif yazar; QR kodla programı telefona aktar (link çok uzunsa QR'ın okunmayabileceğini söyler). SIS'te eklediğin dersleri işaretleyip
   ilerlemeyi takip edersin; işaretler yalnızca bu cihazda, dönem başına saklanır, yedek section'a geçince
   diğerleri silinmez. Kayda kaç gün kaldığı en üstte yazar.
 - **Bu programı kilitle:** beğendiğin programın section'larını sabitle; ders ekleyip çıkarırken korunur.
