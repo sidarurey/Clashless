@@ -7,6 +7,8 @@ export interface ScheduleStats {
   days: number;
   /** Aynı gün iki ders arasındaki boş saatlerin toplamı */
   gapHours: number;
+  /** Haftalık ders saati (her ders saati 1 saat; çakışan saat bir kez sayılır) */
+  weeklyHours: number;
   /** İlk dersin başladığı saat (9 = 09:00) */
   earliest: number | null;
   /** Son dersin bittiği saat (17 = 17:00) */
@@ -23,6 +25,7 @@ export function scheduleStats(options: CourseOption[], courses: Course[]): Sched
   for (const o of options) mask = orMask(mask, o.mask);
   let days = 0;
   let gapHours = 0;
+  let weeklyHours = 0;
   let earliest: number | null = null;
   let latestEnd: number | null = null;
   for (let d = 0; d < 7; d++) {
@@ -34,6 +37,7 @@ export function scheduleStats(options: CourseOption[], courses: Course[]): Sched
     let filled = 0;
     for (let y = x; y; y &= y - 1) filled++;
     gapHours += last - first + 1 - filled;
+    weeklyHours += filled;
     earliest = Math.min(earliest ?? 99, first + FIRST_HOUR);
     latestEnd = Math.max(latestEnd ?? 0, last + FIRST_HOUR + 1);
   }
@@ -45,7 +49,7 @@ export function scheduleStats(options: CourseOption[], courses: Course[]): Sched
     if (e) ects += e;
     else ectsUnknown++;
   }
-  return { days, gapHours, earliest, latestEnd, ects, ectsUnknown };
+  return { days, gapHours, weeklyHours, earliest, latestEnd, ects, ectsUnknown };
 }
 
 /** Ders, gösterilen programın boş saatlerine (en az bir section seçeneğiyle) çakışmadan sığar mı? */

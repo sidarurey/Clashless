@@ -174,7 +174,14 @@ export function MyStatus({
               önerelim.
             </p>
             <label htmlFor={`${id}-p`}>Bölümün</label>
-            <select id={`${id}-p`} value={pickProgram} onChange={(e) => setPickProgram(e.target.value)}>
+            <select
+              id={`${id}-p`}
+              value={pickProgram}
+              onChange={(e) => {
+                setPickProgram(e.target.value);
+                setPickSem(''); // bölümler farklı uzunlukta: dönem seçimi baştan
+              }}
+            >
               <option value="">Seç…</option>
               {[...term.programs!]
                 .sort((a, b) => a.name.localeCompare(b.name, 'tr'))
@@ -185,8 +192,13 @@ export function MyStatus({
                 ))}
             </select>
             <label htmlFor={`${id}-s`}>Kaydolacağın dönem</label>
-            <select id={`${id}-s`} value={pickSem} onChange={(e) => setPickSem(e.target.value)}>
-              <option value="">Seç…</option>
+            <select
+              id={`${id}-s`}
+              value={pickSem}
+              disabled={!pickProgram}
+              onChange={(e) => setPickSem(e.target.value)}
+            >
+              <option value="">{pickProgram ? 'Seç…' : 'Önce bölümünü seç'}</option>
               {(term.programs!.find((p) => p.id === pickProgram)?.semesters ?? []).map((s) => (
                 <option key={`${s.year}-${s.semester}`} value={`${s.year}-${s.semester}`}>
                   {`${s.year}. yıl ${s.semester === 'GÜZ' ? 'Güz' : 'Bahar'}`}

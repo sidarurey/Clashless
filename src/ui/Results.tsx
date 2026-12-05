@@ -219,7 +219,8 @@ export function Results({
         </div>
       )}
       <p className="load" data-testid="stats">
-        {stats.days} gün kampüste · {stats.gapHours ? `${stats.gapHours} saat boşluk` : 'boşluk yok'}
+        haftada {stats.weeklyHours} saat ders · {stats.days} gün kampüste ·{' '}
+        {stats.gapHours ? `${stats.gapHours} saat boşluk` : 'boşluk yok'}
         {stats.earliest !== null && stats.latestEnd !== null && (
           <>
             {' '}
@@ -227,7 +228,6 @@ export function Results({
           </>
         )}
         {stats.ects > 0 && ` · ${stats.ects} AKTS${stats.ectsUnknown ? '+' : ''}`}
-        {load.workloadHours > 0 && ` · ders yükü ${Math.round(load.workloadHours)} saat`}
         {load.avgDifficulty !== null && ` · ortalama zorluk ${load.avgDifficulty}/10`}
       </p>
       {load.avgDifficulty !== null && load.avgDifficulty >= 7 && (

@@ -53,6 +53,10 @@ export function Compare({ schedules, courses, onClose, onPick }: Props) {
           </thead>
           <tbody>
             {row(
+              'Haftalık ders saati',
+              stats.map((x) => String(x.weeklyHours)),
+            )}
+            {row(
               'Kampüs günü',
               stats.map((x) => String(x.days)),
             )}

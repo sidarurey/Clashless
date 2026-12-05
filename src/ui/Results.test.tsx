@@ -59,7 +59,7 @@ describe('Results', () => {
     expect(screen.getByText('Sığmadığı için bırakıldı: CMPE 411')).toBeInTheDocument();
   });
 
-  it('programın toplam ders yükünü ve ortalama zorluğunu gösterir', () => {
+  it('haftalık ders saatini ve ortalama zorluğu gösterir (dönemlik AKTS iş yükü değil)', () => {
     const detail = {
       ects: 6,
       year: 3,
@@ -76,7 +76,12 @@ describe('Results', () => {
       difficulty: { overall: 6.1, components: [], workloadScore: 5, tags: [] },
     };
     render(<Results result={result(1)} courses={[c]} index={0} onIndex={() => {}} />);
-    expect(screen.getByTestId('stats')).toHaveTextContent('ders yükü 153 saat · ortalama zorluk 6.1/10');
+    const stats = screen.getByTestId('stats');
+    const weekly = result(1).schedules[0]!.options[0]!.parts.length; // en az teori ders saati kadar
+    expect(stats.textContent).toMatch(/^haftada \d+ saat ders · /);
+    expect(Number(/haftada (\d+)/.exec(stats.textContent!)![1])).toBeGreaterThanOrEqual(weekly);
+    expect(stats).toHaveTextContent('ortalama zorluk 6.1/10');
+    expect(stats).not.toHaveTextContent('153');
   });
 
   it('dönem tarihleri varsa takvim dosyası indirir', async () => {

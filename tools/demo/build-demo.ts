@@ -346,6 +346,13 @@ function toRating(spec: Spec): CourseRating {
   };
 }
 
+type Sem = NonNullable<Term['programs']>[number]['semesters'][number];
+const sem = (year: number, semester: 'GÜZ' | 'BAHAR', items: string[]): Sem => ({
+  year,
+  semester,
+  items: items.map((item) => ({ item, credits: /^[A-Z]{2,5} \d{3}$/.test(item) ? 6 : 5 })),
+});
+
 function demoSemesters(): NonNullable<Term['programs']>[number]['semesters'] {
   const out: NonNullable<Term['programs']>[number]['semesters'] = [];
   for (const r of parseCurriculum(SAMPLE_CURRICULUM)) {
@@ -386,7 +393,26 @@ export function buildDemoTerm(updatedAt = '2026-12-05'): Term {
         id: 'cmpe-ornek',
         name: 'Bilgisayar Mühendisliği (örnek)',
         faculty: 'Mühendislik ve Doğa Bilimleri',
-        semesters: demoSemesters(),
+        semesters: [
+          ...demoSemesters(),
+          // 3. ve 4. yıl: örnek (gerçek müfredat değil)
+          sem(3, 'GÜZ', ['CMPE 341', 'CMPE 361', 'CMPE Fakülte Listesi', 'Tüm Seçmeli Dersler Listesi']),
+          sem(3, 'BAHAR', ['CMPE 352', 'CMPE 374', 'CMPE Fakülte Listesi', 'Tüm Seçmeli Dersler Listesi']),
+          sem(4, 'GÜZ', ['CMPE 415', 'CMPE Fakülte Listesi', 'Tüm Seçmeli Dersler Listesi']),
+          sem(4, 'BAHAR', ['CMPE Fakülte Listesi', 'CMPE Fakülte Listesi', 'Tüm Seçmeli Dersler Listesi']),
+        ],
+      },
+      {
+        // İki yıllık (ön lisans) örnek: dönem seçimi bölümün uzunluğuna göre değişir.
+        id: 'bp-ornek',
+        name: 'Bilgisayar Programcılığı (örnek, ön lisans)',
+        faculty: 'Meslek Yüksekokulu',
+        semesters: [
+          sem(1, 'GÜZ', ['CMPE 100', 'ENG 101', 'MATH 101']),
+          sem(1, 'BAHAR', ['CMPE 341', 'ENG 202', 'Tüm Seçmeli Dersler Listesi']),
+          sem(2, 'GÜZ', ['CMPE 211', 'CMPE 221', 'Tüm Seçmeli Dersler Listesi']),
+          sem(2, 'BAHAR', ['CMPE 352', 'CMPE 361', 'Tüm Seçmeli Dersler Listesi']),
+        ],
       },
     ],
     electiveLists: [

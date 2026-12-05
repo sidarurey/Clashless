@@ -40,6 +40,7 @@ describe('scheduleStats', () => {
     expect(scheduleStats(schedule.options, courses)).toEqual({
       days: 2,
       gapHours: 2, // Pazartesi 11 ve 12 boş
+      weeklyHours: 5, // Pzt 9, 10, 13 + Çar 15, 16
       earliest: 9,
       latestEnd: 17, // Çarşamba 16:00–16:50 → 17:00'de biter
       ects: 11,
@@ -53,6 +54,7 @@ describe('scheduleStats', () => {
     expect(scheduleStats([], courses)).toEqual({
       days: 0,
       gapHours: 0,
+      weeklyHours: 0,
       earliest: null,
       latestEnd: null,
       ects: 0,

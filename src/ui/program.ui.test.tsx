@@ -75,3 +75,33 @@ describe('Bölümünü seç', () => {
     expect(screen.queryByLabelText('Bölümün')).toBeNull();
   });
 });
+
+describe('dönem seçimi bölüme bağlı', () => {
+  it('bölüm seçilmeden dönem kutusu kapalı; seçilince o bölümün dönemleri gelir, bölüm değişince sıfırlanır', async () => {
+    const two = {
+      id: 'onlisans',
+      name: 'Bilgisayar Programcılığı',
+      semesters: [1, 2].flatMap((year) =>
+        (['GÜZ', 'BAHAR'] as const).map((semester) => ({ year, semester, items: [] })),
+      ),
+    };
+    render(
+      <MyStatus {...base} term={{ ...term, programs: [...term.programs!, two] }} onProgram={() => {}} />,
+    );
+    await userEvent.click(screen.getByText('Ders durumumu ekle (isteğe bağlı)'));
+    const sem = screen.getByLabelText('Kaydolacağın dönem');
+    expect(sem).toBeDisabled();
+    await userEvent.selectOptions(screen.getByLabelText('Bölümün'), 'onlisans');
+    expect(sem).toBeEnabled();
+    expect([...(sem as HTMLSelectElement).options].map((o) => o.textContent)).toEqual([
+      'Seç…',
+      '1. yıl Güz',
+      '1. yıl Bahar',
+      '2. yıl Güz',
+      '2. yıl Bahar',
+    ]);
+    await userEvent.selectOptions(sem, '2-BAHAR');
+    await userEvent.selectOptions(screen.getByLabelText('Bölümün'), 'cmpe');
+    expect((sem as HTMLSelectElement).value).toBe('');
+  });
+});
