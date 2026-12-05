@@ -70,3 +70,31 @@ test('ana akış ve açılan paneller erişilebilir', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Kayıt günü' })).toBeVisible();
   expect(await scan(page)).toEqual([]);
 });
+
+test('koyu temada da kontrast ve etiketler erişilebilir', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await mockData(page);
+  await page.goto('/');
+  await expect(page.getByText('Veri güncellemesi: 4 Aralık 2026')).toBeVisible();
+  expect(await scan(page)).toEqual([]);
+  const search = page.getByRole('searchbox');
+  await search.fill('cmpe351');
+  await search.press('Enter');
+  await expect(page.getByText(/program bulundu/)).toBeAttached();
+  expect(await scan(page)).toEqual([]);
+  // Ders durumu yüklüyken ve kayıt günü penceresi açıkken.
+  await page.getByText('Ders durumumu ekle (isteğe bağlı)').click();
+  await page
+    .getByLabel('SIS → Öğrenci Bilgileri → Mevcut Müfredat sayfasını yapıştır')
+    .fill(
+      ['1. YIL / GÜZ', '', 'DERS\tKR.\tSON KAYIT\tSEÇILEN\tDURUM', 'MATH 101\t6\t2025/Güz\tMATH 101\tF'].join(
+        '\n',
+      ),
+    );
+  await page.getByRole('button', { name: 'Ders durumumu yükle' }).click();
+  await expect(page.getByRole('region', { name: 'Ders durumum' })).toBeVisible();
+  expect(await scan(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Kayıt günü modu' }).click();
+  await expect(page.getByRole('dialog', { name: 'Kayıt günü' })).toBeVisible();
+  expect(await scan(page)).toEqual([]);
+});
