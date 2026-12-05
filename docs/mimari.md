@@ -75,5 +75,7 @@ Doğruluk: rastgele 1200 örnekte kaba kuvvet aramasıyla aynı sonucu verdiği 
 - TypeScript strict, ESLint + Prettier.
 - Vitest ile 400+ birim/bileşen testi; Playwright ile masaüstü, telefon (Pixel 7) ve 320 px ekranda uçtan uca
   testler, gerçek dokunma olayları, çevrim dışı (Service Worker) davranışı ve axe erişilebilirlik denetimi.
+- Örnek öğrenci akışı masaüstü ve telefonda SIS müfredatını yükleme, önerilen dersleri ekleme, programı açma ve
+  kayıt gününde ders ekleme işaretini kullanma adımlarını kapsar.
 - Her değişiklik GitHub Actions'ta test edilir; `main`'e gelen her commit Vercel'de otomatik yayınlanır.
 - Her aşamanın sonunda bağımsız kod incelemesi; bulgular önce testle (kırmızı), sonra düzeltmeyle (yeşil) kapatılır.
