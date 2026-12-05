@@ -25,9 +25,17 @@ Bilgi'de bir dönemin programını kurmak birkaç ayrı derdin üst üste binmes
 - **Hangi section'lar sığar?** SIS çakışmayı ancak ders seçildikten sonra gösteriyor; uygun kombinasyon
   deneme-yanılmayla aranıyor. (Çıkış noktası: bir öğrencinin 2026 Güz programında 4 çakışma, toplam 5 saat.)
 - **Haftam nasıl olacak?** Boş gün, iş/kulüp saatleri, öğle arası, kampüse kaç gün gelineceği hesaba katılmıyor.
+- **Kayıt günü bir yarış.** SIS önce alttan dersleri aldırır, sonra dönemin derslerini paket halinde sunar.
+  Çakışma çıkınca öğrenci geri dönüp alttan dersin section'ını değiştirir ve paketleri yeniden dener. Sistem en
+  yoğunken bu deneme-yanılma sürerken seçmeliler dolar; herkes uzun süre sistemde kaldığı için yoğunluk da artar.
 
 Clashless bunları tek yerde çözer: ders durumunu yapıştırırsın, doğru dersler ve kolay seçmeliler önerilir,
 tercihlerini seçersin, en iyi programlar saniyeler içinde sıralanır; danışmana gidecek metin, takvim ve resim tek tıkla hazır.
+
+**Amaç:** herkes istediği programı kayıttan **önce**, sakin kafayla hazırlasın; kayıt günü SIS'e girip hazır
+listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan section için yedeği hazır) ve hızlıca
+çıksın. Öğrenci rahat eder; herkes kısa sürede işini bitirdiği için SIS'teki yoğunluk da azalır. Bu yalnız
+öğrenciye değil okula da yarar.
 
 ## Özellikler
 
