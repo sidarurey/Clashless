@@ -110,6 +110,8 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
 - **3 adımda program:** ders durumunu yapıştır → önerilenleri ekle → tercihlerini seç. Programlar arasında ← / →.
 - **Kayıt listesi:** SIS'e girilecek ders ve section kodlarını tek tıkla kopyala; ders durumun yüklüyse liste SIS
   sırasıyla başlıklara ayrılır (1. Alttan, 2. Paket, 3. Seçmeli).
+- **Kayıt öncesi son kontrol:** kayıt modunun başında alttan dersler, sığmayan ders, seçmeli boşluklar, AKTS sınırı,
+  ön koşul ve çakışma tek listede ✓/⚠ olarak.
 - **Kayıt günü modu:** büyük yazıyla tek ekran (A−/A+ ile 3 kademe, cihazda hatırlanır); açıkken telefon ekranı
   kararmaz (destekleyen tarayıcıda); en üstte "Sıradaki ders" kartı (SIS sırasıyla işaretlenmemiş ilk
   ders, kod ve section kopyalama düğmeleriyle); her dersin altında seçilen section'ların gün ve saati

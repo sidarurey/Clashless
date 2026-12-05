@@ -11,6 +11,7 @@ import { TEXT_SIZES, useTextSize } from './textSize.ts';
 import { sectionsTimeLabel } from './timeSummary.ts';
 import { LONG_LINK } from './registration.ts';
 import { useWakeLock } from './wakeLock.ts';
+import type { Check } from '../student/checks.ts';
 import { QrCode } from './QrCode.tsx';
 
 interface Props {
@@ -28,6 +29,8 @@ interface Props {
   electives?: ReadonlySet<string>;
   onSectionFull?(courseCode: string, sectionId: string, registered: Record<string, string[]>): void;
   undoLabel?: string;
+  /** Kayıt öncesi son kontrol (✓/⚠) */
+  checks?: Check[];
   onUndo?(): void;
 }
 
@@ -51,6 +54,7 @@ export function RegistrationMode({
   onSectionFull,
   undoLabel,
   onUndo,
+  checks,
 }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -150,6 +154,20 @@ export function RegistrationMode({
               Geri al
             </button>
           </p>
+        )}
+        {checks && checks.length > 0 && (
+          <section className="regmode-checks" aria-label="Son kontrol">
+            <h3>Son kontrol</h3>
+            <ul>
+              {checks.map((c) => (
+                <li key={c.text} className={c.ok ? 'check-ok' : 'check-warn'}>
+                  <span aria-hidden="true">{c.ok ? '✓' : '⚠'}</span>
+                  <span className="sr-only">{c.ok ? 'Tamam: ' : 'Dikkat: '}</span>
+                  {c.text}
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
         <div className="regmode-progress">
           <div className="regmode-progress-head">
