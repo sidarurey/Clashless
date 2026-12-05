@@ -14,10 +14,10 @@ gerekiyorsa PR'da nedeni yazılır).
 
 ## İlk sıra (önce bunlar, bu sırayla)
 
-G-097, K-041, G-116, G-181, G-182, G-007, G-154, G-112.
+G-097, K-041, G-182, G-007, G-154, G-112.
 
 Bitenler: G-180, G-111, G-001, G-002, G-005, G-014, G-149, G-152, G-168, G-027, G-053, G-083, G-028, K-002,
-K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003.
+K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181.
 
 ## İncelemeden dersler (ajanlar için; aynı hatayı tekrarlama)
 
@@ -189,7 +189,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003.
 - **G-113** (P2·M) Tab sırası e2e — klavyeyle baştan sona akış.
 - **G-114** (P2·S) Tek canlı bölge — sonuç değişince tek duyuru.
 - **G-115** (P2·S) Form hataları — aria-describedby (AKTS sınırı, plan adı).
-- **G-116** (P1·S) Koyu tema kontrastı — axe koyu modda.
+- ✅ (#45) **G-116** (P1·S) Koyu tema kontrastı — axe koyu modda.
 - **G-117** (P3·S) Başlık düzeyleri — h2/h3 tutarlılığı.
 - **G-118** (P3·S) Zorluk rozeti — aria-controls.
 - **G-119** (P2·S) Kaydırmanın düğme karşılığı — parmakla yapılan her işlemin (program değiştirme, sepetten silme)
@@ -269,7 +269,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003.
 - **G-178** (P3·M) Mutasyon testi — solver ve student için ayda bir.
 - **G-179** (P2·M) Görsel regresyon — ana ekran, telefon, koyu tema ekran görüntüsü testleri.
 - ✅ (#16) **G-180** (P1·M) Örnek öğrenci e2e — yapıştır → hepsini ekle → program → kayıt modu → işaretle (telefon + masaüstü).
-- **G-181** (P1·S) Bölümünü seç e2e.
+- ✅ (#46) **G-181** (P1·S) Bölümünü seç e2e.
 - **G-182** (P1·S) QR/paylaşım linki e2e — açılınca aynı (sabitli) program.
 - **G-183** (P2·S) ICS indirme e2e — tatil EXDATE içerikte.
 - **G-184** (P2·S) Link çözücü fuzz — bozuk girdilerde çökme yok.
