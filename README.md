@@ -70,6 +70,7 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
 
 ### Sığan section'lar
 
+- **Aramada saat özeti:** her sonuçta teori section'larının günü ve saati ("Pzt 9–11, Per 13"); lab/PS hariç.
 - **Seçmeden önce uyarı:** her section'ın yanında "⚠ EEEN 103 ile Salı 16:00'da çakışır".
 - **Otomatik program üretici:** her ders için teori + kendi lab/PS section'ı kombinasyonları puana göre sıralı (en fazla 200).
 - **Section türü:** teori, lab ve PS ayrı tutulur; bir ders hem lab hem PS istiyorsa ikisi de programa girer.

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { course } from '../test-data/courses.ts';
+import { course, sec } from '../test-data/courses.ts';
 import { CourseSearch } from './CourseSearch.tsx';
 
 const courses = [
@@ -59,5 +59,24 @@ describe('CourseSearch', () => {
     await userEvent.clear(screen.getByRole('searchbox'));
     await userEvent.type(screen.getByRole('searchbox'), 'cmpe');
     expect(screen.getByText('Tekrar alınabilir')).toBeInTheDocument();
+  });
+});
+
+describe('CourseSearch — saat özeti', () => {
+  it('sonuçta dersin gün ve saat özeti görünür', async () => {
+    const withTimes = [
+      {
+        ...course('AA 101', [
+          sec('AA 101', '01', [
+            [0, [9, 10, 11]],
+            [3, [13]],
+          ]),
+        ]),
+        name: 'Deneme',
+      },
+    ];
+    render(<CourseSearch courses={withTimes} inCart={new Set()} onAdd={() => {}} />);
+    await userEvent.type(screen.getByRole('searchbox'), 'aa101');
+    expect(screen.getByRole('button', { name: /AA 101 Deneme/ })).toHaveTextContent('Pzt 9–11, Per 13');
   });
 });

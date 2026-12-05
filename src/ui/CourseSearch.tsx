@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Course } from '../data/schema.ts';
 import { searchKey } from './format.ts';
+import { courseTimeSummary } from './timeSummary.ts';
 
 interface Props {
   courses: Course[];
@@ -25,7 +26,12 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits }: P
     () =>
       courses.map((c) => {
         const hocalar = new Set(c.sections.flatMap((s) => s.sessions.flatMap((x) => x.instructors)));
-        return { c, key: searchKey(`${c.code} ${c.name}`), people: searchKey([...hocalar].join('|')) };
+        return {
+          c,
+          key: searchKey(`${c.code} ${c.name}`),
+          people: searchKey([...hocalar].join('|')),
+          times: courseTimeSummary(c),
+        };
       }),
     [courses],
   );
@@ -117,10 +123,11 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits }: P
       {(key || prefix) && results.length === 0 && <p className="muted">Bu dönemde eşleşen ders yok.</p>}
       {results.length > 0 && (
         <ul className="results">
-          {results.map(({ c }) => (
+          {results.map(({ c, times }) => (
             <li key={c.code}>
               <button type="button" onClick={() => add(c.code)}>
                 <b>{c.code}</b> {c.name}
+                {times && <span className="muted">{` · ${times}`}</span>}
                 {badges?.get(c.code)?.map((b) => (
                   <span key={b} className="badge">
                     {b}
