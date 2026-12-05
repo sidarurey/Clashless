@@ -75,6 +75,8 @@ Doğruluk: rastgele 1200 örnekte kaba kuvvet aramasıyla aynı sonucu verdiği 
 ## Kalite
 
 - TypeScript strict, ESLint + Prettier.
+- Ana paket küçük tutulur: QR, resim (PNG) ve takvim (.ics) dışa aktarması ayrı parçalardır, düğmeye basınca
+  yüklenir (çevrim dışı da önbellekte hazırdır).
 - Vitest ile 400+ birim/bileşen testi; Playwright ile masaüstü, telefon (Pixel 7) ve 320 px ekranda uçtan uca
   testler, gerçek dokunma olayları, çevrim dışı (Service Worker) davranışı ve axe erişilebilirlik denetimi.
 - Örnek öğrenci akışı masaüstü ve telefonda SIS müfredatını yükleme, önerilen dersleri ekleme, programı açma ve

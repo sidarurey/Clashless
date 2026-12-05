@@ -39,7 +39,8 @@ describe('Results — dışa aktarma', () => {
     Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:x'), revokeObjectURL: vi.fn() });
     render(<Results result={result} courses={[CMPE351]} index={0} onIndex={() => {}} termLabel="Bahar" />);
     await userEvent.click(screen.getByRole('button', { name: 'Resim olarak indir (PNG)' }));
-    expect(renderPng).toHaveBeenCalled();
+    // Dışa aktarma modülü düğmeye basınca yüklenir (dinamik import): sonucu bekle.
+    await vi.waitFor(() => expect(renderPng).toHaveBeenCalled());
     await vi.waitFor(() => expect(click).toHaveBeenCalled());
     click.mockRestore();
   });

@@ -2,8 +2,8 @@ import type { Course } from '../data/schema.ts';
 import { termLoad } from '../difficulty/estimate.ts';
 import { useEffect, useRef, useState } from 'react';
 import { advisorText } from '../export/advisor.ts';
-import { scheduleToIcs, type TermDates } from '../export/ics.ts';
-import { gridLayout, renderPng } from '../export/png.ts';
+// Resim ve takvim dışa aktarması nadir kullanılır: ana pakete girmesin, düğmeye basınca yüklensin.
+import type { TermDates } from '../export/ics.ts';
 import type { Schedule, SolveResult } from '../solver/solve.ts';
 import {
   campusChanges,
@@ -394,6 +394,7 @@ export function Results({
             onClick={async () => {
               try {
                 setPngError(null);
+                const { gridLayout, renderPng } = await import('../export/png.ts');
                 const blob = await renderPng(
                   gridLayout(current.options, courses, current.conflictSlots),
                   termLabel || 'Ders programı',
@@ -419,24 +420,21 @@ export function Results({
           <button
             type="button"
             className="secondary"
-            onClick={() =>
-              download(
-                new Blob(
-                  [
-                    scheduleToIcs(
-                      current.options,
-                      courses,
-                      { ...termDates, calName: termLabel ? `Clashless · ${termLabel}` : 'Clashless' },
-                      nowStamp(),
-                    ),
-                  ],
-                  {
-                    type: 'text/calendar;charset=utf-8',
-                  },
-                ),
-                'clashless-program.ics',
-              )
-            }
+            onClick={async () => {
+              try {
+                setPngError(null);
+                const { scheduleToIcs } = await import('../export/ics.ts');
+                const ics = scheduleToIcs(
+                  current.options,
+                  courses,
+                  { ...termDates, calName: termLabel ? `Clashless · ${termLabel}` : 'Clashless' },
+                  nowStamp(),
+                );
+                download(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'clashless-program.ics');
+              } catch {
+                setPngError('Takvim dosyası oluşturulamadı. Sayfayı yenileyip tekrar dene.');
+              }
+            }}
           >
             Takvime aktar (.ics)
           </button>

@@ -99,7 +99,8 @@ describe('Results', () => {
       />,
     );
     await userEvent.click(screen.getByRole('button', { name: 'Takvime aktar (.ics)' }));
-    expect(create).toHaveBeenCalled();
+    // Takvim modülü düğmeye basınca yüklenir (dinamik import): sonucu bekle.
+    await vi.waitFor(() => expect(create).toHaveBeenCalled());
     expect(click).toHaveBeenCalled();
     click.mockRestore();
   });
