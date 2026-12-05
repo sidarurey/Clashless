@@ -1345,6 +1345,8 @@ button.block {
 }
 .regmode-head {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   justify-content: space-between;
   align-items: center;
 }
@@ -1432,6 +1434,22 @@ button.block {
 .regmode-sections {
   font-size: 1.5rem;
   font-variant-numeric: tabular-nums;
+}
+/* Yazı boyutu kademeleri: zoom düzeni de ölçekler, dar ekranda yatay taşma olmaz. */
+.regmode-text-1 .regmode-inner {
+  zoom: 1.15;
+}
+.regmode-text-2 .regmode-inner {
+  zoom: 1.3;
+}
+.regmode-size {
+  display: flex;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+.regmode-size button {
+  min-width: 44px;
+  min-height: 44px;
 }
 .regmode-next {
   border: 2px solid var(--accent);

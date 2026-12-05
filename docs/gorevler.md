@@ -14,10 +14,10 @@ gerekiyorsa PR'da nedeni yazılır).
 
 ## İlk sıra (önce bunlar, bu sırayla)
 
-G-062, G-097, K-007, K-041, G-003, G-116, G-181, G-182, G-004, G-007, G-155.
+G-062, G-097, K-007, K-041, G-003, G-116, G-181, G-182, G-007, G-154, G-112.
 
 Bitenler: G-180, G-111, G-001, G-002, G-005, G-014, G-149, G-152, G-168, G-027, G-053, G-083, G-028, K-002,
-K-077, K-093, K-094, G-006, G-151, G-150.
+K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004.
 
 ## İncelemeden dersler (ajanlar için; aynı hatayı tekrarlama)
 
@@ -41,7 +41,7 @@ K-077, K-093, K-094, G-006, G-151, G-150.
   çağrısı doğrulanır.
 - **G-003** (P2·S) Ekran kararmasın — kayıt modu açıkken Screen Wake Lock API (destekleniyorsa) ekranı açık tutsun,
   kapanınca bıraksın; desteklenmiyorsa sessizce geçsin. **Test:** `navigator.wakeLock` sahte nesneyle istek/bırakma.
-- **G-004** (P2·S) Yazı boyutu — kayıt modunda A−/A+ (3 kademe), cihazda hatırlansın (try/catch). **Test:** kademe
+- ✅ (#38) **G-004** (P2·S) Yazı boyutu — kayıt modunda A−/A+ (3 kademe), cihazda hatırlansın (try/catch). **Test:** kademe
   değişince sınıf değişir, yeniden açınca hatırlanır.
 - ✅ (#20) **G-005** (P1·M) "Doldu" düğmesi — kayıt modunda her derste "Section doldu" düğmesi: o section'ı hariç tutar
   (`excludeSection`), program yeniden hesaplanır, kayıt modu yeni programla açık kalır, SIS'te işaretli diğer dersler
@@ -234,7 +234,7 @@ K-077, K-093, K-094, G-006, G-151, G-150.
 - ✅ (#23) **G-152** (P1·M) Bozuk kayıt onarımı — store alanları zod ile doğrulanır; bozuk alan varsayılana döner, diğerleri kalır.
 - **G-153** (P3·S) Önbellek sınırı — service worker en fazla 3 dönem verisi.
 - **G-154** (P2·S) Güncellemeyi ertele — kayıt modu açıkken "yenile" önerisi bekler.
-- **G-155** (P2·S) Hata ayrıntısını kopyala — yalnız teknik mesaj ve sürüm.
+- ✅ (#37) **G-155** (P2·S) Hata ayrıntısını kopyala — yalnız teknik mesaj ve sürüm.
 - **G-156** (P2·S) Genel hata yakalayıcı — unhandledrejection için nazik not.
 - **G-157** (P3·S) Lisans denetimi CI'da.
 - **G-158** (P2·S) npm audit CI'da (high).

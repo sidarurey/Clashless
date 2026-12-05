@@ -7,6 +7,7 @@ import {
   registrationList,
   type RegistrationStep,
 } from '../solver/stats.ts';
+import { TEXT_SIZES, useTextSize } from './textSize.ts';
 import { sectionsTimeLabel } from './timeSummary.ts';
 import { LONG_LINK } from './registration.ts';
 import { QrCode } from './QrCode.tsx';
@@ -58,6 +59,7 @@ export function RegistrationMode({
   const [copied, setCopied] = useState('');
   // SIS'te eklenen dersler: ders kodu → işaretlendiği andaki section'lar. Yedeğe geçince diğer işaretler kalır.
   const [registered, setRegistered] = useRegistered(termId);
+  const [textSize, setTextSize] = useTextSize();
   const shortIds = (code: string, ids: string[]) => ids.map((id) => id.slice(code.length + 1)).join(' + ');
   const doneCount = schedule.options.filter((o) => registered[o.courseCode]).length;
   const byCode = new Map(courses.map((c) => [c.code, c]));
@@ -103,10 +105,36 @@ export function RegistrationMode({
   const next = groups.flatMap((g) => g.options).find((o) => !registered[o.courseCode]);
 
   return (
-    <div ref={rootRef} className="regmode" role="dialog" aria-modal="true" aria-labelledby="regmode-title">
+    <div
+      ref={rootRef}
+      className={`regmode regmode-text-${textSize}`}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="regmode-title"
+    >
       <div className="regmode-inner">
         <div className="regmode-head">
           <h2 id="regmode-title">Kayıt günü</h2>
+          <div className="regmode-size" role="group" aria-label="Yazı boyutu">
+            <button
+              type="button"
+              className="secondary"
+              aria-label="A− yazıyı küçült"
+              disabled={textSize === 0}
+              onClick={() => setTextSize(textSize - 1)}
+            >
+              A−
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              aria-label="A+ yazıyı büyüt"
+              disabled={textSize === TEXT_SIZES - 1}
+              onClick={() => setTextSize(textSize + 1)}
+            >
+              A+
+            </button>
+          </div>
           <button ref={closeRef} type="button" className="secondary" onClick={onClose}>
             Kapat
           </button>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { clearRegistrationMarks, registrationMarkTerms } from '../state/deviceData.ts';
+import { clearTextSize } from './textSize.ts';
 
 interface Props {
   planCount: number;
@@ -106,6 +107,7 @@ export function DeviceData({
                   type="button"
                   onClick={() => {
                     clearRegistrationMarks();
+                    clearTextSize();
                     setMarkTerms(registrationMarkTerms());
                     onClearAll();
                     setConfirming(false);
