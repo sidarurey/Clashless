@@ -2085,3 +2085,95 @@ body {
 #program {
   scroll-margin-top: 5rem;
 }
+
+/* ───────── Açık tema (isteğe bağlı; üst banttaki düğmeyle) ─────────
+   Aynı pano düzeni, açık zemin. Vurgu beyaz üstünde okunacak kadar koyu yeşil. */
+:root[data-theme='light'] {
+  --paper: #eef3f1;
+  --panel: #ffffff;
+  --ink: #10231d;
+  --ink-soft: #4a5f58;
+  --line: #d5e0dc;
+  --accent: #0f7a56;
+  --on-accent: #ffffff;
+  --accent-soft: #dcefe7;
+  --conflict: #c8263e;
+  --c0: #dbe7ff;
+  --c0-ink: #1f3d99;
+  --c1: #dff3e4;
+  --c1-ink: #1f6b3a;
+  --c2: #fde8d4;
+  --c2-ink: #8a4410;
+  --c3: #efe3fb;
+  --c3-ink: #5b2a8c;
+  --c4: #d9f3f4;
+  --c4-ink: #145e63;
+  --c5: #fbe1ea;
+  --c5-ink: #8c1f45;
+  --c6: #f1f0d2;
+  --c6-ink: #5e5a12;
+  --c7: #e3e8ee;
+  --c7-ink: #2e3a48;
+  --shadow: 0 1px 2px rgb(16 35 29 / 6%), 0 8px 24px -14px rgb(16 35 29 / 22%);
+  color-scheme: light;
+}
+:root[data-theme='light'] .regmode-checks .check-warn > span:first-child {
+  color: #b45309;
+}
+
+/* Tema düğmesi */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+@media (max-width: 640px) {
+  /* Telefonda yalnız simge görünür; ad ekran okuyucu ve dokunma için kalır */
+  .theme-toggle {
+    padding: 0.45rem 0.75rem;
+    min-width: 44px;
+    justify-content: center;
+  }
+  .theme-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .app .top {
+    gap: 0.5rem;
+  }
+  .app .term {
+    margin-left: auto;
+  }
+}
+/* En dar telefonlarda (≤ 400 px) üst bant: marka, dönem ve tema düğmesi tek satıra sığsın */
+@media (max-width: 400px) {
+  .app .brand {
+    font-size: 1.15rem;
+    white-space: nowrap;
+  }
+  .app .term select {
+    padding: 0.4rem 0.55rem;
+    font-size: 0.85rem;
+  }
+  .app .top {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    gap: 0.4rem;
+  }
+  .theme-toggle {
+    padding: 0.4rem 0.6rem;
+  }
+}

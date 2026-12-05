@@ -23,6 +23,7 @@ import { MyStatus } from './ui/MyStatus.tsx';
 import { InstallHint } from './ui/InstallHint.tsx';
 import { DeviceData } from './ui/DeviceData.tsx';
 import { MobileNav, type Section } from './ui/MobileNav.tsx';
+import { ThemeToggle } from './ui/ThemeToggle.tsx';
 import { Plans } from './ui/Plans.tsx';
 import { countdownText, lockedShareState } from './ui/registration.ts';
 import { RegistrationMode } from './ui/RegistrationMode.tsx';
@@ -351,6 +352,7 @@ export default function App() {
         <h1 className="brand">Clashless</h1>
         <p className="tagline">Bilgi'nin dersleri, senin programın.</p>
         {terms.length > 0 && <TermSelect terms={terms} value={store.termId} onChange={store.setTerm} />}
+        <ThemeToggle />
       </header>
       {countdown && (
         <p className="note countdown" role="status">

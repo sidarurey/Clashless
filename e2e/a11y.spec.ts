@@ -98,3 +98,23 @@ test('koyu temada da kontrast ve etiketler erişilebilir', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Kayıt günü' })).toBeVisible();
   expect(await scan(page)).toEqual([]);
 });
+
+test('açık temada da kontrast ve etiketler erişilebilir; seçim yenilemede kalır', async ({ page }) => {
+  await mockData(page);
+  await page.goto('/');
+  await expect(page.getByText('Veri güncellemesi: 4 Aralık 2026')).toBeVisible();
+  await page.getByRole('button', { name: 'Açık tema' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  expect(await scan(page)).toEqual([]);
+  const search = page.getByRole('searchbox');
+  await search.fill('cmpe351');
+  await search.press('Enter');
+  await expect(page.getByText(/program bulundu/)).toBeAttached();
+  expect(await scan(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Kayıt günü modu' }).click();
+  await expect(page.getByRole('dialog', { name: 'Kayıt günü' })).toBeVisible();
+  expect(await scan(page)).toEqual([]);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.getByRole('button', { name: 'Koyu tema' })).toBeVisible();
+});
