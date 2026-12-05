@@ -22,18 +22,18 @@ function progressKeyFor(termLabel: string, schedule: Schedule): string {
     .map((option) => option.courseCode + ":" + option.sectionIds.slice().sort().join("+"))
     .sort()
     .join("|");
-  return "clashless:registration-progress:" + termLabel + ":" + signature;
+  return 'clashless:registration-progress:' + termLabel + ':' + signature;
 }
 
 function readCompleted(key: string, validCodes: Set<string>): string[] {
-  if (typeof window === "undefined") return [];
+  if (typeof window === 'undefined') return [];
   try {
-    const saved: unknown = JSON.parse(window.sessionStorage.getItem(key) ?? "[]");
+    const saved: unknown = JSON.parse(window.sessionStorage.getItem(key) ?? '[]');
     if (!Array.isArray(saved)) return [];
     return Array.from(
       new Set(
         saved.filter(
-          (code): code is string => typeof code === "string" && validCodes.has(code),
+          (code): code is string => typeof code === 'string' && validCodes.has(code),
         ),
       ),
     );
@@ -43,7 +43,7 @@ function readCompleted(key: string, validCodes: Set<string>): string[] {
 }
 
 function saveCompleted(key: string, codes: string[]): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
   try {
     window.sessionStorage.setItem(key, JSON.stringify(codes));
   } catch {
