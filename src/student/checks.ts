@@ -52,8 +52,10 @@ export function preRegistrationChecks(p: CheckInput): Check[] {
         : { ok: true, text: `Seçmeli boşlukların dolu (${p.electiveSlots.length})` },
     );
   }
-  if (p.ectsLimit === null) checks.push({ ok: true, text: `AKTS: ${p.ects} (sınır girilmedi)` });
-  else
+  // AKTS verisi olmayan derslerde toplam 0 görünür: yanıltmasın diye o durumda satır yok.
+  if (p.ectsLimit === null) {
+    if (p.ects > 0) checks.push({ ok: true, text: `AKTS: ${p.ects} (sınır girilmedi)` });
+  } else
     checks.push(
       p.ects > p.ectsLimit
         ? { ok: false, text: `AKTS sınırı aşılıyor: ${p.ects} / ${p.ectsLimit}` }

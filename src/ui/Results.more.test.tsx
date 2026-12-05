@@ -18,7 +18,7 @@ const course = { ...CMPE351, ects: 6 };
 describe('Results: özet, kayıt listesi, kilit, klavye', () => {
   it('program özetini gösterir (gün, boşluk, saat aralığı, AKTS)', () => {
     render(<Results result={result} courses={[course]} index={0} onIndex={() => {}} />);
-    expect(screen.getByTestId('stats').textContent).toMatch(/gün kampüste.*boşluk.*–.*6 AKTS/);
+    expect(screen.getByTestId('stats').textContent).toMatch(/gün kampüste.*[Bb]oşluk.*–.*6 AKTS/);
   });
 
   it('SIS kayıt listesini kopyalar ve ekran okuyucuya duyurur', async () => {

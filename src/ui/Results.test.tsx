@@ -78,9 +78,9 @@ describe('Results', () => {
     render(<Results result={result(1)} courses={[c]} index={0} onIndex={() => {}} />);
     const stats = screen.getByTestId('stats');
     const weekly = result(1).schedules[0]!.options[0]!.parts.length; // en az teori ders saati kadar
-    expect(stats.textContent).toMatch(/^haftada \d+ saat ders · /);
-    expect(Number(/haftada (\d+)/.exec(stats.textContent!)![1])).toBeGreaterThanOrEqual(weekly);
-    expect(stats).toHaveTextContent('ortalama zorluk 6.1/10');
+    expect(stats.textContent).toMatch(/^\d+ saat haftalık ders/);
+    expect(Number(/^(\d+) saat haftalık/.exec(stats.textContent!)![1])).toBeGreaterThanOrEqual(weekly);
+    expect(stats).toHaveTextContent('6.1/10 ortalama zorluk');
     expect(stats).not.toHaveTextContent('153');
   });
 

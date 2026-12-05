@@ -1,6 +1,6 @@
 import type { Course } from '../data/schema.ts';
 import { termLoad } from '../difficulty/estimate.ts';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { advisorText } from '../export/advisor.ts';
 // Resim ve takvim dışa aktarması nadir kullanılır: ana pakete girmesin, düğmeye basınca yüklensin.
 import type { TermDates } from '../export/ics.ts';
@@ -133,6 +133,7 @@ export function Results({
   const touch = useRef<{ x: number; y: number } | null>(null);
   /** Ekran okuyucuya duyuru (kopyalandı vb.) */
   const [announce, setAnnounce] = useState('');
+  const actId = useId();
   const [pngError, setPngError] = useState<string | null>(null);
   const n = result.schedules.length;
   const i = Math.min(index, n - 1);
@@ -240,18 +241,41 @@ export function Results({
           )}
         </div>
       )}
-      <p className="load" data-testid="stats">
-        haftada {stats.weeklyHours} saat ders · {stats.days} gün kampüste ·{' '}
-        {stats.gapHours ? `${stats.gapHours} saat boşluk` : 'boşluk yok'}
+      {/* Program özeti: kart kart. Ekran okuyucu için kartlar arasında görünmez ayraç. */}
+      <ul className="load stat-cards" data-testid="stats">
+        <li>
+          <b>{`${stats.weeklyHours} saat`}</b> haftalık ders
+        </li>
+        <li>
+          <b>{`${stats.days} gün`}</b> kampüste
+        </li>
+        <li>
+          {stats.gapHours ? (
+            <>
+              <b>{`${stats.gapHours} saat`}</b> boşluk
+            </>
+          ) : (
+            <>
+              <b>Boşluk</b> yok
+            </>
+          )}
+        </li>
         {stats.earliest !== null && stats.latestEnd !== null && (
-          <>
-            {' '}
-            · {hourLabel(stats.earliest)}–{hourLabel(stats.latestEnd)}
-          </>
+          <li>
+            <b>{`${hourLabel(stats.earliest)}–${hourLabel(stats.latestEnd)}`}</b> saat aralığı
+          </li>
         )}
-        {stats.ects > 0 && ` · ${stats.ects} AKTS${stats.ectsUnknown ? '+' : ''}`}
-        {load.avgDifficulty !== null && ` · ortalama zorluk ${load.avgDifficulty}/10`}
-      </p>
+        {stats.ects > 0 && (
+          <li>
+            <b>{`${stats.ects}${stats.ectsUnknown ? '+' : ''} AKTS`}</b> toplam
+          </li>
+        )}
+        {load.avgDifficulty !== null && (
+          <li>
+            <b>{`${load.avgDifficulty}/10`}</b> ortalama zorluk
+          </li>
+        )}
+      </ul>
       {other && otherStats && otherIndex !== null && (
         <details className="schedule-difference">
           <summary>{otherIndex > i ? 'Sonraki programla farkı' : 'Önceki programla farkı'}</summary>
@@ -298,6 +322,30 @@ export function Results({
           {`${DAY_NAMES[x.day]} ${hourLabel(x.hour)}: arada mola yok ve kampüs değişiyor (${x.from} → ${x.to}); yetişmek zor olabilir.`}
         </p>
       ))}
+      <div className="action-main">
+        {onRegistrationMode && (
+          <button type="button" className="primary-cta" onClick={onRegistrationMode}>
+            Kayıt günü modu
+          </button>
+        )}
+        {(onLock || onUnlock) &&
+          (locked ? (
+            <button type="button" className="secondary" onClick={onUnlock}>
+              Kilidi aç
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="secondary"
+              title="Bu programın section'larını sabitler; ders ekleyip çıkarınca bu program korunur"
+              onClick={() =>
+                onLock?.(current.options.map((o) => ({ courseCode: o.courseCode, sectionIds: o.sectionIds })))
+              }
+            >
+              Bu programı kilitle
+            </button>
+          ))}
+      </div>
       <div className="view-toggle" role="group" aria-label="Görünüm">
         <button type="button" aria-pressed={view === 'tablo'} onClick={() => setView('tablo')}>
           Tablo
@@ -332,102 +380,90 @@ export function Results({
         )}
       </div>
       <div className="after-grid">
-        <button
-          type="button"
-          className="secondary"
-          onClick={() =>
-            copy(registrationList(current.options, registrationSets), 'Kayıt listesi kopyalandı')
-          }
-          title="Kayıt günü SIS'e girilecek ders ve section kodları"
-        >
-          Kayıt listesini kopyala
-        </button>
-        {onRegistrationMode && (
-          <button type="button" className="secondary" onClick={onRegistrationMode}>
-            Kayıt günü modu
-          </button>
-        )}
-        <button
-          type="button"
-          className="secondary"
-          onClick={async () => {
-            if (await copy(advisorText(current, courses, termLabel), 'Danışman metni kopyalandı')) {
-              setCopied(true);
-              setTimeout(() => setCopied(false), 2000);
-            }
-          }}
-        >
-          {copied ? 'Kopyalandı' : 'Danışman için metni kopyala'}
-        </button>
-        {(onLock || onUnlock) &&
-          (locked ? (
-            <button type="button" className="secondary" onClick={onUnlock}>
-              Kilidi aç
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="secondary"
-              title="Bu programın section'larını sabitler; ders ekleyip çıkarınca bu program korunur"
-              onClick={() =>
-                onLock?.(current.options.map((o) => ({ courseCode: o.courseCode, sectionIds: o.sectionIds })))
-              }
-            >
-              Bu programı kilitle
-            </button>
-          ))}
-        {(['genis', 'hikaye'] as const).map((format) => (
+        <div className="action-group" role="group" aria-labelledby={`${actId}-copy`}>
+          <span id={`${actId}-copy`} className="action-label">
+            Kopyala
+          </span>
           <button
-            key={format}
+            type="button"
+            className="secondary"
+            onClick={() =>
+              copy(registrationList(current.options, registrationSets), 'Kayıt listesi kopyalandı')
+            }
+            title="Kayıt günü SIS'e girilecek ders ve section kodları"
+          >
+            Kayıt listesini kopyala
+          </button>
+          <button
             type="button"
             className="secondary"
             onClick={async () => {
-              try {
-                setPngError(null);
-                const { gridLayout, renderPng } = await import('../export/png.ts');
-                const blob = await renderPng(
-                  gridLayout(current.options, courses, current.conflictSlots),
-                  termLabel || 'Ders programı',
-                  format,
-                );
-                if (format === 'hikaye')
-                  await shareOrDownload(blob, 'clashless-program-dikey.png', 'Ders programım');
-                else download(blob, 'clashless-program.png');
-              } catch (e) {
-                setPngError(e instanceof Error ? e.message : 'Resim oluşturulamadı.');
+              if (await copy(advisorText(current, courses, termLabel), 'Danışman metni kopyalandı')) {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
               }
             }}
           >
-            {format === 'genis' ? 'Resim olarak indir (PNG)' : 'Telefon için dikey resim'}
+            {copied ? 'Kopyalandı' : 'Danışman için metni kopyala'}
           </button>
-        ))}
+        </div>
+        <div className="action-group" role="group" aria-labelledby={`${actId}-save`}>
+          <span id={`${actId}-save`} className="action-label">
+            İndir
+          </span>
+          {(['genis', 'hikaye'] as const).map((format) => (
+            <button
+              key={format}
+              type="button"
+              className="secondary"
+              onClick={async () => {
+                try {
+                  setPngError(null);
+                  const { gridLayout, renderPng } = await import('../export/png.ts');
+                  const blob = await renderPng(
+                    gridLayout(current.options, courses, current.conflictSlots),
+                    termLabel || 'Ders programı',
+                    format,
+                  );
+                  if (format === 'hikaye')
+                    await shareOrDownload(blob, 'clashless-program-dikey.png', 'Ders programım');
+                  else download(blob, 'clashless-program.png');
+                } catch (e) {
+                  setPngError(e instanceof Error ? e.message : 'Resim oluşturulamadı.');
+                }
+              }}
+            >
+              {format === 'genis' ? 'Resim olarak indir (PNG)' : 'Telefon için dikey resim'}
+            </button>
+          ))}
+          {termDates && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={async () => {
+                try {
+                  setPngError(null);
+                  const { scheduleToIcs } = await import('../export/ics.ts');
+                  const ics = scheduleToIcs(
+                    current.options,
+                    courses,
+                    { ...termDates, calName: termLabel ? `Clashless · ${termLabel}` : 'Clashless' },
+                    nowStamp(),
+                  );
+                  download(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'clashless-program.ics');
+                } catch {
+                  setPngError('Takvim dosyası oluşturulamadı. Sayfayı yenileyip tekrar dene.');
+                }
+              }}
+            >
+              Takvime aktar (.ics)
+            </button>
+          )}
+        </div>
         {pngError && (
           <p className="warn" role="alert">
             {pngError}
           </p>
-        )}
-        {termDates && (
-          <button
-            type="button"
-            className="secondary"
-            onClick={async () => {
-              try {
-                setPngError(null);
-                const { scheduleToIcs } = await import('../export/ics.ts');
-                const ics = scheduleToIcs(
-                  current.options,
-                  courses,
-                  { ...termDates, calName: termLabel ? `Clashless · ${termLabel}` : 'Clashless' },
-                  nowStamp(),
-                );
-                download(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'clashless-program.ics');
-              } catch {
-                setPngError('Takvim dosyası oluşturulamadı. Sayfayı yenileyip tekrar dene.');
-              }
-            }}
-          >
-            Takvime aktar (.ics)
-          </button>
         )}
         {excluded.length > 0 && onUnexclude && (
           <div className="plan-b">

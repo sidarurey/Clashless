@@ -93,7 +93,9 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
 - **Kampüs uyarısı:** aynı gün arada mola olmadan farklı kampüse geçiş varsa söyler.
 - **Meşgul saatler, öğle arası, kampüse daha az gün:** "Salı 13–15 işteyim" gibi saatlere ders konmaz; her gün
   12:00–13:50 arasında bir saat boş kalabilir; az günlü programlar öne çıkar.
-- **SIS'e benzer haftalık tablo**, açık/koyu tema, mobil uyumlu.
+- **Koyu pano tasarımı (isteyene açık tema):** üst banttaki düğmeyle açık temaya geçilir, seçim bu cihazda
+  hatırlanır. Üstte programın özeti (haftalık saat, kampüs günü, boşluk, AKTS), hemen altında
+  "Kayıt günü modu"; haftalık tabloda aynı dersin ardışık saatleri tek blok. Telefonda alt çubuk, düğmeler tam genişlik.
 
 ### Telefonda rahat
 
