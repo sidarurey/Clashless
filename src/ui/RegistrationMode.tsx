@@ -10,6 +10,8 @@ import {
 import { TEXT_SIZES, useTextSize } from './textSize.ts';
 import { sectionsTimeLabel } from './timeSummary.ts';
 import { LONG_LINK } from './registration.ts';
+import { useWakeLock } from './wakeLock.ts';
+import type { Check } from '../student/checks.ts';
 import { QrCode } from './QrCode.tsx';
 
 interface Props {
@@ -27,6 +29,8 @@ interface Props {
   electives?: ReadonlySet<string>;
   onSectionFull?(courseCode: string, sectionId: string, registered: Record<string, string[]>): void;
   undoLabel?: string;
+  /** Kayıt öncesi son kontrol (✓/⚠) */
+  checks?: Check[];
   onUndo?(): void;
 }
 
@@ -50,6 +54,7 @@ export function RegistrationMode({
   onSectionFull,
   undoLabel,
   onUndo,
+  checks,
 }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -60,6 +65,8 @@ export function RegistrationMode({
   // SIS'te eklenen dersler: ders kodu → işaretlendiği andaki section'lar. Yedeğe geçince diğer işaretler kalır.
   const [registered, setRegistered] = useRegistered(termId);
   const [textSize, setTextSize] = useTextSize();
+  // Kayıt günü telefon elde: ekran kararmasın.
+  useWakeLock();
   const shortIds = (code: string, ids: string[]) => ids.map((id) => id.slice(code.length + 1)).join(' + ');
   const doneCount = schedule.options.filter((o) => registered[o.courseCode]).length;
   const byCode = new Map(courses.map((c) => [c.code, c]));
@@ -147,6 +154,20 @@ export function RegistrationMode({
               Geri al
             </button>
           </p>
+        )}
+        {checks && checks.length > 0 && (
+          <section className="regmode-checks" aria-label="Son kontrol">
+            <h3>Son kontrol</h3>
+            <ul>
+              {checks.map((c) => (
+                <li key={c.text} className={c.ok ? 'check-ok' : 'check-warn'}>
+                  <span aria-hidden="true">{c.ok ? '✓' : '⚠'}</span>
+                  <span className="sr-only">{c.ok ? 'Tamam: ' : 'Dikkat: '}</span>
+                  {c.text}
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
         <div className="regmode-progress">
           <div className="regmode-progress-head">
