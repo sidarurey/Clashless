@@ -28,7 +28,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg}'],
-        navigateFallbackDenylist: [/^\/(zorluk|yer-imi)\.html$/],
+        navigateFallbackDenylist: [/^\/(zorluk|yer-imi|gizlilik)\.html$/],
         runtimeCaching: [
           {
             // Ders verisi: önce ağ (güncel), ağ yoksa son kaydedilen.
