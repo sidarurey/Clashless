@@ -1542,3 +1542,26 @@ button.block {
   margin: 1rem 0 0.25rem;
   font-size: 1.05rem;
 }
+
+/* Ders durumu tablosu: dar ekranda yatay kaydırma tablonun içinde kalır, sayfa taşmaz. */
+.table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.status-table table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  width: 100%;
+}
+.status-table th,
+.status-table td {
+  text-align: left;
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.status-table summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
