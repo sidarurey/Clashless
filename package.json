@@ -15,6 +15,7 @@
     "bookmarklet": "tsx tools/bookmarklet/build.ts",
     "merge": "tsx tools/merge-term.ts",
     "demo": "tsx tools/demo/build-demo.ts",
+    "icons": "node tools/icons.mjs",
     "prebuild": "npm run bookmarklet"
   },
   "dependencies": {

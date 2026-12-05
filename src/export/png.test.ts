@@ -1,6 +1,6 @@
 import { buildOptions } from '../solver/options.ts';
 import { CMPE351 } from '../test-data/courses.ts';
-import { gridLayout } from './png.ts';
+import { gridLayout, pngGeometry } from './png.ts';
 
 describe('gridLayout', () => {
   const opt = buildOptions(CMPE351).find((o) => o.sectionIds[0] === 'CMPE 351.02')!;
@@ -20,5 +20,24 @@ describe('gridLayout', () => {
   it('çakışan hücreyi işaretler', () => {
     const L2 = gridLayout([opt], [CMPE351], [{ day: 4, hour: 10, courses: ['A', 'B'] }]);
     expect(L2.blocks.find((x) => x.label === 'CMPE 351.02')!.conflict).toBe(true);
+  });
+});
+
+describe('pngGeometry: hikâye formatı (telefon)', () => {
+  it('1080×1920, tablo alana sığar, yazı büyür', () => {
+    const layout = {
+      days: [0, 1, 2, 3, 4] as const,
+      hours: Array.from({ length: 9 }, (_, i) => 9 + i),
+      blocks: [],
+    };
+    const g = pngGeometry({ ...layout, days: [...layout.days] }, 'hikaye');
+    expect([g.W, g.H]).toEqual([1080, 1920]);
+    expect(g.left + g.colW * 5).toBeLessThanOrEqual(1080);
+    expect(g.top + g.rowH * 9).toBeLessThanOrEqual(1920);
+    expect(g.f).toBeGreaterThanOrEqual(1.4);
+  });
+  it('geniş format eski ölçülerde kalır', () => {
+    const g = pngGeometry({ days: [0, 1, 2, 3, 4], hours: [9, 10], blocks: [] });
+    expect([g.colW, g.rowH, g.f]).toEqual([180, 44, 1]);
   });
 });

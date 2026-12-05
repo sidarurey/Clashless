@@ -70,6 +70,15 @@ tercihlerini seçersin, en iyi programlar saniyeler içinde sıralanır; danış
   12:00–13:50 arasında bir saat boş kalabilir; az günlü programlar öne çıkar.
 - **SIS'e benzer haftalık tablo**, açık/koyu tema, mobil uyumlu.
 
+### Telefonda rahat
+
+- **Alt gezinme çubuğu:** Dersler · Tercihler · Program (kaç program bulunduğu üstünde); tek dokunuşla ilgili bölüme.
+- **Gün gün liste:** dar ekranda tablo yerine her ders tam okunur (saat, section, tür, derslik, hoca); istenirse tablo.
+- **Bloğa dokununca ayrıntı**, **parmakla kaydırarak** sonraki/önceki program, katlanır tercihler (kapalıyken özet).
+- **Paylaş:** telefonun paylaşım menüsü (WhatsApp vb.); **telefon için dikey resim** (1080×1920, galeri/hikâye).
+- **Uygulama gibi:** ana ekrana eklenebilir (Android ve iPhone simgeleri, yükleme ipucu); en az 44 px dokunma alanları.
+  Gerçek tarayıcı testleri telefon (412 px) ve en dar ekran (320 px) için ayrıca çalışır.
+
 ### Kayıt günü hızlı
 
 - **3 adımda program:** ders durumunu yapıştır → önerilenleri ekle → tercihlerini seç. Programlar arasında ← / →.
@@ -135,6 +144,7 @@ npm run dev
 | `npm run bookmarklet`                                      | Veri toplama yer imini üretir (`dist-tools/bookmarklet.txt`) |
 | `npm run merge -- --term 2026-2 --label "2026-2027 Bahar"` | Ders dosyalarını dönem verisinde birleştirir                 |
 | `npm run demo`                                             | Örnek dönemi (uydurma veri) yeniden üretir                   |
+| `npm run icons`                                            | `public/icon.svg`'den telefon simgelerini (PNG) üretir       |
 
 ## Teknoloji
 

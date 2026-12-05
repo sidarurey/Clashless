@@ -913,3 +913,221 @@ select {
   border-style: dashed;
   color: var(--ink-soft);
 }
+
+/* ---------- Telefon (A grubu) ---------- */
+.prefs-box > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.25rem 0;
+}
+.prefs-box > summary::-webkit-details-marker {
+  display: none;
+}
+.prefs-title {
+  font-weight: 800;
+}
+.prefs-title::before {
+  content: '▸ ';
+  color: var(--ink-soft);
+}
+.prefs-box[open] .prefs-title::before {
+  content: '▾ ';
+}
+.prefs-summary {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+.mobile-nav {
+  display: none;
+}
+.nav-count {
+  margin-left: 0.35rem;
+  min-width: 1.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--panel);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-block;
+  text-align: center;
+}
+@media (max-width: 959px) {
+  .mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom));
+    gap: 0.35rem;
+  }
+  .mobile-nav button {
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-weight: 600;
+    border-radius: 8px;
+  }
+  .mobile-nav .nav-program {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+  .app {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+  /* Sabit çubuğun altında kalmasın */
+  #dersler,
+  #tercihler,
+  #program {
+    scroll-margin-top: 0.5rem;
+  }
+}
+@media print {
+  .mobile-nav {
+    display: none !important;
+  }
+}
+
+/* Tablo blokları dokunulabilir (ayrıntı açar) */
+button.block {
+  width: 100%;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+}
+.block-detail {
+  margin-top: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.block-detail p {
+  margin: 0.2rem 0 0;
+}
+.block-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Görünüm seçimi: Tablo / Gün gün */
+.view-toggle {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0 0 0.5rem;
+}
+.view-toggle button {
+  border: 0;
+  background: transparent;
+  padding: 0.3rem 0.9rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.view-toggle button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--panel);
+}
+
+/* Gün gün liste */
+.day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.day h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+}
+.day ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.day-item {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.day-item.is-conflict {
+  outline: 2px solid var(--conflict);
+}
+.day-time {
+  font-weight: 700;
+}
+.day-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.day-kind,
+.day-meta {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+.day-name {
+  font-size: 0.85rem;
+}
+.day-warn {
+  color: var(--conflict);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+/* Dokunmatik ekran: en az 44 px dokunma alanı (Apple/Google önerisi) */
+@media (pointer: coarse) {
+  .chip,
+  .icon,
+  .link,
+  .secondary,
+  .section-actions button,
+  .view-toggle button,
+  .pager button,
+  .day-toggle,
+  .term select,
+  .prefs select,
+  .blocked-add select {
+    min-height: 44px;
+  }
+  .icon {
+    min-width: 44px;
+  }
+  .chip {
+    padding: 0.35rem 0.85rem;
+    font-size: 0.85rem;
+  }
+  .check input[type='checkbox'] {
+    width: 22px;
+    height: 22px;
+  }
+  .check {
+    min-height: 44px;
+  }
+}
+
+/* Örnek dönem uyarısı sayfa içeriğiyle aynı genişlikte; dar ekranda kenarlara yapışmaz */
+.app > .note-demo {
+  width: calc(100% - 2rem);
+  max-width: calc(1280px - 2rem);
+  margin: 0 auto 0.75rem;
+  box-sizing: border-box;
+}

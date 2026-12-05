@@ -1,7 +1,7 @@
 import type { Course, Day } from '../data/schema.ts';
 import type { CourseOption } from '../solver/options.ts';
 import type { ConflictSlot } from '../solver/solve.ts';
-import { colorIndex, DAY_NAMES, hourLabel } from '../ui/format.ts';
+import { colorIndex, DAY_NAMES, DAY_SHORT, hourLabel } from '../ui/format.ts';
 
 export interface LayoutBlock {
   col: number;
@@ -89,15 +89,46 @@ export function gridLayout(
 const FILL = ['#dbe7ff', '#dff3e4', '#fde8d4', '#efe3fb', '#d9f3f4', '#fbe1ea', '#f1f0d2', '#e3e8ee'];
 const INK = ['#1f3d99', '#1f6b3a', '#8a4410', '#5b2a8c', '#145e63', '#8c1f45', '#5e5a12', '#2e3a48'];
 
+export type PngFormat = 'genis' | 'hikaye';
+
+/** Resim ölçüleri. "hikaye": telefon hikâyesi/galeri için dikey 1080×1920; tablo tüm alana yayılır. */
+export function pngGeometry(layout: GridLayout, format: PngFormat = 'genis') {
+  if (format === 'genis') {
+    const colW = 180;
+    const rowH = 44;
+    const left = 64;
+    const top = 76;
+    return {
+      colW,
+      rowH,
+      left,
+      top,
+      W: left + colW * layout.days.length + 16,
+      H: top + rowH * layout.hours.length + 40,
+      scale: 2,
+      f: 1,
+    };
+  }
+  const W = 1080;
+  const H = 1920;
+  const left = 110;
+  const top = 260;
+  const bottom = 120;
+  const colW = (W - left - 30) / layout.days.length;
+  const rowH = (H - top - bottom) / layout.hours.length;
+  // Yazı boyutu: dar sütunda taşmasın, kısa satırda sıkışmasın.
+  const f = Math.max(1.4, Math.min(2.4, colW / 120, rowH / 44));
+  return { colW, rowH, left, top, W, H, scale: 1, f };
+}
+
 /** Düzeni bir tuvale çizer ve PNG Blob'u döndürür (tarayıcıda). */
-export async function renderPng(layout: GridLayout, title: string): Promise<Blob> {
-  const colW = 180;
-  const rowH = 44;
-  const left = 64;
-  const top = 76;
-  const W = left + colW * layout.days.length + 16;
-  const H = top + rowH * layout.hours.length + 40;
-  const scale = 2;
+export async function renderPng(
+  layout: GridLayout,
+  title: string,
+  format: PngFormat = 'genis',
+): Promise<Blob> {
+  const { colW, rowH, left, top, W, H, scale, f } = pngGeometry(layout, format);
+  const px = (n: number) => Math.round(n * f);
   const canvas = document.createElement('canvas');
   canvas.width = W * scale;
   canvas.height = H * scale;
@@ -107,20 +138,22 @@ export async function renderPng(layout: GridLayout, title: string): Promise<Blob
   g.fillStyle = '#f4f6f5';
   g.fillRect(0, 0, W, H);
   g.fillStyle = '#1b2430';
-  g.font = '800 22px "Schibsted Grotesk", system-ui, sans-serif';
-  g.fillText('Clashless', 16, 32);
-  g.font = '500 14px system-ui, sans-serif';
+  g.font = `800 ${px(22)}px "Schibsted Grotesk", system-ui, sans-serif`;
+  g.fillText('Clashless', px(16), px(32));
+  g.font = `500 ${px(14)}px system-ui, sans-serif`;
   g.fillStyle = '#5b6573';
-  g.fillText(title, 16, 54);
-  g.font = '600 12px system-ui, sans-serif';
-  layout.days.forEach((d, i) => g.fillText(DAY_NAMES[d], left + i * colW + 8, top - 8));
+  g.fillText(title, px(16), px(54));
+  g.font = `600 ${px(12)}px system-ui, sans-serif`;
+  layout.days.forEach((d, i) =>
+    g.fillText(format === 'hikaye' ? DAY_SHORT[d] : DAY_NAMES[d], left + i * colW + 8, top - px(8)),
+  );
   layout.hours.forEach((h, r) => {
     g.fillStyle = '#5b6573';
-    g.fillText(hourLabel(h), 12, top + r * rowH + 16);
+    g.fillText(hourLabel(h), 12, top + r * rowH + px(16));
     g.strokeStyle = '#d9dfe2';
     g.beginPath();
     g.moveTo(left, top + r * rowH);
-    g.lineTo(W - 16, top + r * rowH);
+    g.lineTo(W - (format === 'hikaye' ? 30 : 16), top + r * rowH);
     g.stroke();
   });
   for (const b of layout.blocks) {
@@ -137,14 +170,14 @@ export async function renderPng(layout: GridLayout, title: string): Promise<Blob
       g.lineWidth = 1;
     }
     g.fillStyle = INK[b.color]!;
-    g.font = '700 12px system-ui, sans-serif';
-    g.fillText(b.label, x + 6, y + 16, laneW - 18);
-    g.font = '400 11px system-ui, sans-serif';
-    g.fillText(b.sub, x + 6, y + 31, laneW - 18);
+    g.font = `700 ${px(12)}px system-ui, sans-serif`;
+    g.fillText(b.label, x + 6, y + px(16), laneW - 18);
+    g.font = `400 ${px(11)}px system-ui, sans-serif`;
+    g.fillText(b.sub, x + 6, y + px(31), laneW - 18);
   }
   g.fillStyle = '#5b6573';
-  g.font = '400 11px system-ui, sans-serif';
-  g.fillText("Resmi değildir. Saatleri SIS'ten doğrulayın.", 16, H - 14);
+  g.font = `400 ${px(11)}px system-ui, sans-serif`;
+  g.fillText("Resmi değildir. Saatleri SIS'ten doğrulayın.", px(16), H - px(14));
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Resim oluşturulamadı.'))), 'image/png'),
   );

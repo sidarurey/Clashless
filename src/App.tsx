@@ -16,6 +16,8 @@ import { DifficultyBadge } from './ui/DifficultyBadge.tsx';
 import { CourseSearch } from './ui/CourseSearch.tsx';
 import { DiagnosisPanel } from './ui/Diagnosis.tsx';
 import { MyStatus } from './ui/MyStatus.tsx';
+import { InstallHint } from './ui/InstallHint.tsx';
+import { MobileNav, type Section } from './ui/MobileNav.tsx';
 import { Plans } from './ui/Plans.tsx';
 import { PreferencesPanel } from './ui/Preferences.tsx';
 import { Results } from './ui/Results.tsx';
@@ -29,6 +31,18 @@ function formatDate(iso: string): string {
   return Number.isNaN(d.getTime())
     ? iso
     : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/** Geniş ekran (iki sütun): tercihler açık başlar, alt gezinme çubuğu gizlidir. */
+const isWide = () =>
+  typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 960px)').matches;
+
+/** Telefonda alt çubuktan bölüme git; tercihler kapalıysa aç. */
+function goTo(section: Section) {
+  const el = document.getElementById(section);
+  if (!el) return;
+  if (el instanceof HTMLDetailsElement) el.open = true;
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 const clearHash = () => history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -214,8 +228,18 @@ export default function App() {
     return { hidden, badges };
   }, [courses, status]);
 
+  const canNativeShare = typeof navigator.share === 'function';
   const share = async () => {
     const url = `${window.location.origin}${window.location.pathname}${HASH_PREFIX}${encodeState(store)}`;
+    // Telefonda cihazın paylaşım menüsü (WhatsApp vb.); yoksa ya da hata verirse panoya kopyala.
+    if (canNativeShare) {
+      try {
+        await navigator.share({ title: 'Clashless — ders programım', url });
+        return;
+      } catch (e) {
+        if (e instanceof DOMException && e.name === 'AbortError') return;
+      }
+    }
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -240,7 +264,7 @@ export default function App() {
       )}
 
       <div className="layout">
-        <aside className="side">
+        <aside className="side" id="dersler">
           {notice && (
             <p className="note" role="status">
               {notice}
@@ -318,7 +342,7 @@ export default function App() {
               );
             }}
           />
-          <PreferencesPanel prefs={store.prefs} onChange={store.setPrefs} />
+          <PreferencesPanel prefs={store.prefs} onChange={store.setPrefs} defaultOpen={isWide()} />
           <Plans
             plans={store.savedPlans}
             canSave={store.cart.length > 0}
@@ -328,7 +352,7 @@ export default function App() {
           />
           {store.cart.length > 0 && (
             <button type="button" className="secondary" onClick={share}>
-              {copied ? 'Link kopyalandı' : 'Paylaşım linkini kopyala'}
+              {copied ? 'Link kopyalandı' : canNativeShare ? 'Programı paylaş' : 'Paylaşım linkini kopyala'}
             </button>
           )}
           {store.cart.length > 0 && (
@@ -338,7 +362,7 @@ export default function App() {
           )}
         </aside>
 
-        <main className="main">
+        <main className="main" id="program">
           {(termsError || termError) && <p className="note note-conflict">{termsError ?? termError}</p>}
           {updateReady && (
             <p className="note" role="status">
@@ -406,6 +430,7 @@ export default function App() {
               locked={locked}
             />
           )}
+          {solver.result && solver.result.schedules.length > 0 && <InstallHint />}
           {solver.result?.timedOut && solver.result.schedules.length === 0 && (
             <p className="note" role="status">
               Arama süresi doldu, bu sepetle henüz program bulunamadı. Birkaç section sabitle, ders sayısını
@@ -423,6 +448,14 @@ export default function App() {
         </main>
       </div>
 
+      {term && (
+        <MobileNav
+          cartCount={store.cart.length}
+          programCount={store.cart.length && solver.result ? solver.result.schedules.length : null}
+          running={solver.running}
+          onGo={goTo}
+        />
+      )}
       <footer className="foot">
         <p>Resmi değildir. Ders saatlerini kayıttan önce SIS&apos;ten doğrulayın.</p>
         {term && <p>Veri güncellemesi: {formatDate(term.updatedAt)}</p>}

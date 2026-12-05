@@ -13,10 +13,13 @@ test('ders ekle, program gör, linki paylaş ve aynı sepeti geri yükle', async
   await page.getByRole('button', { name: /CMPE 321/ }).click();
 
   await expect(page.getByText(/program bulundu/)).toBeVisible();
-  await expect(page.getByRole('table')).toContainText('CMPE 351');
+  // Telefonda gün gün liste, bilgisayarda tablo açılır; ikisinde de ders görünmeli.
+  await expect(page.locator('.results-panel')).toContainText('CMPE 351');
 
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.getByRole('button', { name: 'Paylaşım linkini kopyala' }).click();
+  // Paylaşım menüsü olan tarayıcıda "Programı paylaş"; testte panoya kopyalama yolunu sına.
+  await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined }));
+  await page.getByRole('button', { name: /Paylaşım linkini kopyala|Programı paylaş/ }).click();
   const url = await page.evaluate(() => navigator.clipboard.readText());
   expect(url).toContain('#p=');
 

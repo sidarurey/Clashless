@@ -1,12 +1,13 @@
 import type { Course } from '../data/schema.ts';
 import { termLoad } from '../difficulty/estimate.ts';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { advisorText } from '../export/advisor.ts';
 import { scheduleToIcs, type TermDates } from '../export/ics.ts';
 import { gridLayout, renderPng } from '../export/png.ts';
 import type { SolveResult } from '../solver/solve.ts';
 import { registrationList, scheduleStats } from '../solver/stats.ts';
 import { hourLabel, slotsSentence } from './format.ts';
+import { DayList } from './DayList.tsx';
 import { WeeklyGrid } from './WeeklyGrid.tsx';
 
 interface Props {
@@ -45,6 +46,20 @@ function download(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** Telefonda paylaşım menüsü (WhatsApp, Instagram, galeri), olmazsa indirme. */
+async function shareOrDownload(blob: Blob, filename: string, title: string) {
+  const file = new File([blob], filename, { type: blob.type });
+  if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title });
+      return;
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return; // kullanıcı vazgeçti
+    }
+  }
+  download(blob, filename);
+}
+
 const nowStamp = () =>
   new Date()
     .toISOString()
@@ -66,6 +81,14 @@ export function Results({
   locked = false,
 }: Props) {
   const [copied, setCopied] = useState(false);
+  // Telefonda gün gün liste varsayılan: dar ekranda tablo hücreleri kesilir.
+  const [view, setView] = useState<'tablo' | 'liste'>(() =>
+    typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 640px)').matches
+      ? 'liste'
+      : 'tablo',
+  );
+  // Ref: hızlı kaydırmada touchend, durum güncellenmeden gelebilir.
+  const touch = useRef<{ x: number; y: number } | null>(null);
   /** Ekran okuyucuya duyuru (kopyalandı vb.) */
   const [announce, setAnnounce] = useState('');
   const [pngError, setPngError] = useState<string | null>(null);
@@ -150,7 +173,39 @@ export function Results({
         </p>
       )}
       {crossLab && <p className="note">Başka section'ın labı seçildi; hoca onayı gerekir.</p>}
-      <WeeklyGrid options={current.options} courses={courses} conflictSlots={current.conflictSlots} />
+      <div className="view-toggle" role="group" aria-label="Görünüm">
+        <button type="button" aria-pressed={view === 'tablo'} onClick={() => setView('tablo')}>
+          Tablo
+        </button>
+        <button type="button" aria-pressed={view === 'liste'} onClick={() => setView('liste')}>
+          Gün gün
+        </button>
+      </div>
+      <div
+        data-testid="swipe-area"
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          touch.current = t ? { x: t.clientX, y: t.clientY } : null;
+        }}
+        onTouchEnd={(e) => {
+          const t = e.changedTouches[0];
+          const start = touch.current;
+          touch.current = null;
+          if (!start || !t) return;
+          const dx = t.clientX - start.x;
+          const dy = t.clientY - start.y;
+          // Yatay ve belirgin kaydırma: program değiştir; dikey kaydırma sayfayı kaydırır.
+          if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+          if (dx < 0 && i < n - 1) onIndex(i + 1);
+          else if (dx > 0 && i > 0) onIndex(i - 1);
+        }}
+      >
+        {view === 'tablo' ? (
+          <WeeklyGrid options={current.options} courses={courses} conflictSlots={current.conflictSlots} />
+        ) : (
+          <DayList options={current.options} courses={courses} conflictSlots={current.conflictSlots} />
+        )}
+      </div>
       <div className="after-grid">
         <button
           type="button"
@@ -189,24 +244,30 @@ export function Results({
               Bu programı kilitle
             </button>
           ))}
-        <button
-          type="button"
-          className="secondary"
-          onClick={async () => {
-            try {
-              setPngError(null);
-              const blob = await renderPng(
-                gridLayout(current.options, courses, current.conflictSlots),
-                termLabel || 'Ders programı',
-              );
-              download(blob, 'clashless-program.png');
-            } catch (e) {
-              setPngError(e instanceof Error ? e.message : 'Resim oluşturulamadı.');
-            }
-          }}
-        >
-          Resim olarak indir (PNG)
-        </button>
+        {(['genis', 'hikaye'] as const).map((format) => (
+          <button
+            key={format}
+            type="button"
+            className="secondary"
+            onClick={async () => {
+              try {
+                setPngError(null);
+                const blob = await renderPng(
+                  gridLayout(current.options, courses, current.conflictSlots),
+                  termLabel || 'Ders programı',
+                  format,
+                );
+                if (format === 'hikaye')
+                  await shareOrDownload(blob, 'clashless-program-dikey.png', 'Ders programım');
+                else download(blob, 'clashless-program.png');
+              } catch (e) {
+                setPngError(e instanceof Error ? e.message : 'Resim oluşturulamadı.');
+              }
+            }}
+          >
+            {format === 'genis' ? 'Resim olarak indir (PNG)' : 'Telefon için dikey resim'}
+          </button>
+        ))}
         {pngError && (
           <p className="warn" role="alert">
             {pngError}

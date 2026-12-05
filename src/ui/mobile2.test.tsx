@@ -1,0 +1,87 @@
+// Telefon: gün gün liste, bloğa dokununca ayrıntı, kaydırarak program değiştirme.
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { buildOptions } from '../solver/options.ts';
+import type { SolveResult } from '../solver/solve.ts';
+import { CMPE351 } from '../test-data/courses.ts';
+import { DayList } from './DayList.tsx';
+import { Results } from './Results.tsx';
+import { WeeklyGrid } from './WeeklyGrid.tsx';
+
+const course = {
+  ...CMPE351,
+  sections: CMPE351.sections.map((s) => ({
+    ...s,
+    sessions: s.sessions.map((x) => ({ ...x, room: 'S-E1 305', instructors: ['Dr. Örnek'] })),
+  })),
+};
+const opts = buildOptions(course);
+const result: SolveResult = {
+  schedules: opts
+    .slice(0, 3)
+    .map((o, i) => ({ options: [o], droppedCourses: [], conflictSlots: [], score: i })),
+  truncated: false,
+  elapsedMs: 1,
+};
+
+describe('DayList', () => {
+  it('gün gün, saat sırasıyla; section, tür, derslik ve hoca yazar', () => {
+    render(<DayList options={[opts[0]!]} courses={[course]} />);
+    const days = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(days.length).toBeGreaterThan(0);
+    const first = screen.getAllByRole('listitem')[0]!;
+    expect(first).toHaveTextContent(/\d\d:00–\d\d:50/);
+    expect(first).toHaveTextContent('S-E1 305');
+    expect(first).toHaveTextContent('Dr. Örnek');
+  });
+  it('çakışan saatleri işaretler', () => {
+    const o = opts[0]!;
+    const sec = course.sections.find((s) => s.id === o.sectionIds[0])!;
+    const slot = {
+      day: sec.sessions[0]!.day,
+      hour: sec.sessions[0]!.hours[0]!,
+      courses: ['CMPE 351', 'XX 101'],
+    };
+    render(<DayList options={[o]} courses={[course]} conflictSlots={[slot]} />);
+    expect(screen.getAllByText(/çakışma/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('WeeklyGrid: bloğa dokununca ayrıntı', () => {
+  it('ayrıntı panelini açar ve kapatır', async () => {
+    render(<WeeklyGrid options={[opts[0]!]} courses={[course]} />);
+    const id = opts[0]!.sectionIds[0]!;
+    await userEvent.click(screen.getAllByRole('button', { name: new RegExp(`${id} ayrıntı`) })[0]!);
+    const panel = screen.getByRole('region', { name: 'Section ayrıntısı' });
+    expect(panel).toHaveTextContent('CMPE 351 · teori');
+    expect(panel).toHaveTextContent('Dr. Örnek');
+    await userEvent.click(within(panel).getByRole('button', { name: 'Kapat' }));
+    expect(screen.queryByRole('region', { name: 'Section ayrıntısı' })).toBeNull();
+  });
+});
+
+describe('Results: görünüm ve kaydırma', () => {
+  it('Tablo / Gün gün arasında geçer', async () => {
+    render(<Results result={result} courses={[course]} index={0} onIndex={() => {}} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Gün gün' }));
+    expect(screen.getByTestId('day-list')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Tablo' }));
+    expect(screen.queryByTestId('day-list')).toBeNull();
+  });
+  it('sola kaydırınca sonraki, sağa kaydırınca önceki program', () => {
+    const onIndex = vi.fn();
+    render(<Results result={result} courses={[course]} index={1} onIndex={onIndex} />);
+    const area = screen.getByTestId('swipe-area');
+    fireEvent.touchStart(area, { touches: [{ clientX: 300, clientY: 100 }] });
+    fireEvent.touchEnd(area, { changedTouches: [{ clientX: 150, clientY: 110 }] });
+    expect(onIndex).toHaveBeenLastCalledWith(2);
+    fireEvent.touchStart(area, { touches: [{ clientX: 100, clientY: 100 }] });
+    fireEvent.touchEnd(area, { changedTouches: [{ clientX: 260, clientY: 95 }] });
+    expect(onIndex).toHaveBeenLastCalledWith(0);
+    onIndex.mockClear();
+    // dikey kaydırma (sayfayı kaydırmak) program değiştirmez
+    fireEvent.touchStart(area, { touches: [{ clientX: 100, clientY: 100 }] });
+    fireEvent.touchEnd(area, { changedTouches: [{ clientX: 180, clientY: 300 }] });
+    expect(onIndex).not.toHaveBeenCalled();
+  });
+});

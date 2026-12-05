@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Course } from '../data/schema.ts';
 import { searchKey } from './format.ts';
 
@@ -17,6 +17,8 @@ const MAX_RESULTS = 30;
 
 export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits }: Props) {
   const [q, setQ] = useState('');
+  const focusTimer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(focusTimer.current), []);
   const id = useId();
   // Kod, ad ve hoca adlarıyla aranır.
   const index = useMemo(
@@ -58,6 +60,17 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits }: P
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
+        onFocus={(e) => {
+          // Telefonda klavye açılınca arama kutusu üstte kalsın, sonuçlar klavyenin altında kaybolmasın.
+          const el = e.currentTarget;
+          if (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 959px)').matches)
+            focusTimer.current = setTimeout(
+              () => el.scrollIntoView?.({ block: 'start', behavior: 'smooth' }),
+              300,
+            );
+        }}
+        // Kutudan çıkınca (ör. alt çubuğa dokununca) bekleyen kaydırma iptal: başka yere gidişi bozmasın.
+        onBlur={() => clearTimeout(focusTimer.current)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && results[0]) {
             e.preventDefault();

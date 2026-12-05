@@ -9,7 +9,7 @@ export default defineConfig({
     // Kayıt günü okul ağı yavaşlayabilir: site ve son görülen ders verisi internetsiz de açılır.
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'zorluk.html', 'yer-imi.html'],
+      includeAssets: ['icon.svg', 'icons/*.png', 'zorluk.html', 'yer-imi.html'],
       manifest: {
         name: 'Clashless — Bilgi ders programı planlayıcı',
         short_name: 'Clashless',
@@ -18,7 +18,13 @@ export default defineConfig({
         display: 'standalone',
         background_color: '#f4f6f5',
         theme_color: '#1b2430',
-        icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+        // Android ve iPhone "ana ekrana ekle" PNG ister (npm run icons ile public/icon.svg'den üretilir).
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+        ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg}'],

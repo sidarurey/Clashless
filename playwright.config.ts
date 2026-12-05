@@ -13,5 +13,11 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    // Küçük telefon (iPhone SE 1. nesil genişliği): taşma ve dokunma alanları en dar ekranda da doğru olmalı.
+    {
+      name: 'small',
+      use: { ...devices['Pixel 7'], viewport: { width: 320, height: 568 } },
+      testMatch: /mobile\.spec\.ts/,
+    },
   ],
 });

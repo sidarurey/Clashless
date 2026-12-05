@@ -1,7 +1,8 @@
-import { FIRST_HOUR, LAST_HOUR, type Course, type Section } from '../data/schema.ts';
+import { useState } from 'react';
+import { FIRST_HOUR, LAST_HOUR, sectionKind, type Course, type Section } from '../data/schema.ts';
 import type { CourseOption } from '../solver/options.ts';
 import type { ConflictSlot } from '../solver/solve.ts';
-import { colorIndex, DAY_NAMES, DAY_SHORT, hourLabel } from './format.ts';
+import { colorIndex, DAY_NAMES, DAY_SHORT, hourLabel, sessionLabel } from './format.ts';
 
 interface Props {
   options: CourseOption[];
@@ -19,6 +20,7 @@ interface Entry {
 const HOURS = Array.from({ length: LAST_HOUR - FIRST_HOUR + 1 }, (_, i) => FIRST_HOUR + i);
 
 export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
+  const [selected, setSelected] = useState<Entry | null>(null);
   const sectionById = new Map(courses.flatMap((c) => c.sections.map((s) => [s.id, s] as const)));
   const cells = new Map<string, Entry[]>();
   const online: Entry[] = [];
@@ -80,7 +82,7 @@ export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
                   >
                     {isConflict && <span className="sr-only">çakışma</span>}
                     {entries.map((e) => (
-                      <Block key={e.section.id} entry={e} />
+                      <Block key={e.section.id} entry={e} onSelect={setSelected} />
                     ))}
                   </td>
                 );
@@ -95,7 +97,7 @@ export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
               <td colSpan={days.length} className="week-cell">
                 <div className="online-list">
                   {online.map((e) => (
-                    <Block key={e.section.id} entry={e} />
+                    <Block key={e.section.id} entry={e} onSelect={setSelected} />
                   ))}
                 </div>
               </td>
@@ -103,16 +105,59 @@ export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
           )}
         </tbody>
       </table>
+      {selected && (
+        <Detail
+          entry={selected}
+          course={courses.find((c) => c.code === selected.courseCode)}
+          onClose={() => setSelected(null)}
+        />
+      )}
     </div>
   );
 }
 
-function Block({ entry }: { entry: Entry }) {
+const KIND: Record<string, string> = { teori: 'teori', lab: 'lab', ps: 'PS', uygulama: 'lab/PS' };
+
+/** Bloğa dokununca: dar ekranda kesilen bilgilerin tamamı. */
+function Detail({ entry, course, onClose }: { entry: Entry; course?: Course; onClose(): void }) {
+  const s = entry.section;
   return (
-    <div className={`block c${colorIndex(entry.courseCode)}`}>
+    <section className="block-detail" role="region" aria-label="Section ayrıntısı">
+      <div className="block-detail-head">
+        <b>{s.id}</b>
+        <button type="button" className="icon" aria-label="Kapat" onClick={onClose}>
+          ×
+        </button>
+      </div>
+      <p>
+        {course?.name ?? entry.courseCode} · {KIND[sectionKind(s)]}
+      </p>
+      {s.sessions.length === 0 ? (
+        <p>Online / saatsiz</p>
+      ) : (
+        s.sessions.map((x, i) => (
+          <p key={i} className="muted small">
+            {sessionLabel(x)}
+            {x.room && ` · ${x.room}`}
+            {x.instructors.length > 0 && ` · ${x.instructors.join(', ')}`}
+          </p>
+        ))
+      )}
+    </section>
+  );
+}
+
+function Block({ entry, onSelect }: { entry: Entry; onSelect(e: Entry): void }) {
+  return (
+    <button
+      type="button"
+      className={`block c${colorIndex(entry.courseCode)}`}
+      aria-label={`${entry.section.id} ayrıntı`}
+      onClick={() => onSelect(entry)}
+    >
       <b>{entry.section.id}</b>
       {entry.room && <span className="block-room">{entry.room}</span>}
       {entry.instructors.length > 0 && <span className="block-who">{entry.instructors.join(', ')}</span>}
-    </div>
+    </button>
   );
 }

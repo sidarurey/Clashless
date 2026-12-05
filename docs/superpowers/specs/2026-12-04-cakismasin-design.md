@@ -233,3 +233,13 @@ Amaç "en iyi programa en kolay ve en hızlı ulaşmak" gözüyle yapılan incel
   "zorluk X/10, programına sığar" etiketi (M14).
 - **Yayın:** `vercel.json` güvenlik başlıkları (CSP, nosniff, referrer, permissions), veri için `no-cache`,
   derlenmiş dosyalar için uzun önbellek; Dependabot; paylaşım önizleme etiketleri (Open Graph).
+
+## 16. Telefonda rahat kullanım (5 Aralık 2026, proje sahibinin isteği)
+
+"Telefondan da çok rahat kullanılabilsin." İncelemede telefonda sonuçların ~3 ekran aşağıda kaldığı ve tablo
+hücrelerinin kesildiği görüldü. Yapılanlar: alt gezinme çubuğu (Dersler/Tercihler/Program, program sayısıyla),
+telefonda varsayılan gün gün liste (tablo seçilebilir), bloğa dokununca ayrıntı, yatay kaydırmayla program
+değiştirme (dikey kaydırma sayfayı kaydırır), telefonda kapalı başlayan ve özet gösteren tercihler, dokunmatik
+ekranda en az 44 px dokunma alanı, arama kutusunun klavye açılınca üste kayması, cihazın paylaşım menüsü,
+1080×1920 dikey resim, PNG uygulama simgeleri (192/512/maskable/Apple) ve yükleme ipucu. Playwright'ta telefon
+(Pixel 7) ve 320 px projeleri bu davranışları gerçek dokunma olaylarıyla sınar.
