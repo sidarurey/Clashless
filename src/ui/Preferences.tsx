@@ -9,11 +9,13 @@ interface Props {
   onChange(p: Partial<Preferences>): void;
   /** Panel açık başlasın mı (telefonda kapalı başlar, özet görünür) */
   defaultOpen?: boolean;
+  /** Dönemde dersi olan hafta sonu günleri: "Boş kalsın"da hafta içinin ardından gösterilir */
+  weekendDays?: Day[];
 }
 
 const WEEKDAYS: Day[] = [0, 1, 2, 3, 4];
 
-export function PreferencesPanel({ prefs, onChange, defaultOpen = true }: Props) {
+export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendDays = [] }: Props) {
   const [open, setOpen] = useState(defaultOpen);
   const earlyId = useId();
   const conflictId = useId();
@@ -65,7 +67,7 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true }: Props)
         </div>
         <div className="prefs-days" role="group" aria-label="Boş kalsın">
           <span className="prefs-label">Boş kalsın</span>
-          {WEEKDAYS.map((d) => (
+          {[...WEEKDAYS, ...weekendDays].map((d) => (
             <label key={d} className="day-toggle">
               <input type="checkbox" checked={prefs.freeDays.includes(d)} onChange={() => toggleDay(d)} />
               <span aria-hidden="true">{DAY_SHORT[d]}</span>

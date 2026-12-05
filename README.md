@@ -82,7 +82,7 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
 
 ### Rahat bir hafta
 
-- **Tercihler:** boş gün, en erken ders saati, boşlukları azalt, section sabitle/hariç tut; tek dokunuşla hızlı
+- **Tercihler:** boş gün (dönemde hafta sonu dersi varsa Cumartesi/Pazar da), en erken ders saati, boşlukları azalt, section sabitle/hariç tut; tek dokunuşla hızlı
   tercihler (Sabah dersi yok · Cuma boş · Öğle arası · Az gün).
 - **Sırala, favorile, karşılaştır:** programları en az gün / en az boşluk / en geç başlayana göre sırala, beğendiklerini
   yıldızla ve yan yana karşılaştır.

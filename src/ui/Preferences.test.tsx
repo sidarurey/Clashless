@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DEFAULT_PREFS } from '../solver/solve.ts';
 import { PreferencesPanel } from './Preferences.tsx';
@@ -58,5 +58,23 @@ describe('PreferencesPanel — yeni tercihler', () => {
     expect(screen.getByText('Salı 13:00–15:50')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Salı 13:00–15:50 meşgul saatini kaldır' }));
     expect(onChange).toHaveBeenLastCalledWith({ blocked: [] });
+  });
+});
+
+describe('PreferencesPanel — hafta sonu', () => {
+  it('dönemde hafta sonu dersi yoksa Boş kalsın yalnız hafta içini gösterir', () => {
+    render(<PreferencesPanel prefs={DEFAULT_PREFS} onChange={() => {}} />);
+    const group = screen.getByRole('group', { name: 'Boş kalsın' });
+    expect(within(group).getAllByRole('checkbox')).toHaveLength(5);
+    expect(within(group).queryByRole('checkbox', { name: 'Cumartesi' })).toBeNull();
+  });
+
+  it('dönemde Cumartesi dersi varsa Cmt görünür ve seçilince boş gün olur', async () => {
+    const onChange = vi.fn();
+    render(<PreferencesPanel prefs={DEFAULT_PREFS} onChange={onChange} weekendDays={[5]} />);
+    const group = screen.getByRole('group', { name: 'Boş kalsın' });
+    expect(within(group).getAllByRole('checkbox')).toHaveLength(6);
+    await userEvent.click(within(group).getByRole('checkbox', { name: 'Cumartesi' }));
+    expect(onChange).toHaveBeenCalledWith({ freeDays: [5] });
   });
 });
