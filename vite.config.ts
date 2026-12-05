@@ -16,8 +16,8 @@ export default defineConfig({
         lang: 'tr',
         start_url: '/',
         display: 'standalone',
-        background_color: '#f4f6f5',
-        theme_color: '#1b2430',
+        background_color: '#0b1215',
+        theme_color: '#0b1215',
         // Android ve iPhone "ana ekrana ekle" PNG ister (npm run icons ile public/icon.svg'den üretilir).
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

@@ -44,6 +44,13 @@ export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
   const days = usesWeekend ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4];
   const lastUsed = Math.max(17, ...[...cells.keys()].map((k) => Number(k.split('-')[1])));
   const hours = HOURS.filter((h) => h <= lastUsed);
+  // Aynı section ardışık saatlerde (ve tek başına) varsa bloklar görsel olarak birleşir: ders tek parça okunur.
+  const alone = (d: number, h: number, id: string) => {
+    const list = cells.get(`${d}-${h}`);
+    return list?.length === 1 && list[0]!.section.id === id;
+  };
+  const joinOf = (d: number, h: number, id: string) =>
+    `${alone(d, h - 1, id) ? ' join-top' : ''}${alone(d, h + 1, id) ? ' join-bottom' : ''}`;
 
   return (
     <div className="grid-wrap">
@@ -82,7 +89,12 @@ export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
                   >
                     {isConflict && <span className="sr-only">çakışma</span>}
                     {entries.map((e) => (
-                      <Block key={e.section.id} entry={e} onSelect={setSelected} />
+                      <Block
+                        key={e.section.id}
+                        entry={e}
+                        onSelect={setSelected}
+                        join={entries.length === 1 ? joinOf(d, h, e.section.id) : ''}
+                      />
                     ))}
                   </td>
                 );
@@ -147,12 +159,16 @@ function Detail({ entry, course, onClose }: { entry: Entry; course?: Course; onC
   );
 }
 
-function Block({ entry, onSelect }: { entry: Entry; onSelect(e: Entry): void }) {
+function Block({ entry, onSelect, join = '' }: { entry: Entry; onSelect(e: Entry): void; join?: string }) {
+  // Devam saati: üstteki blokla aynı ders; ekran okuyucu ve klavye için ilk saatin bloğu yeter.
+  const continued = join.includes('join-top');
   return (
     <button
       type="button"
-      className={`block c${colorIndex(entry.courseCode)}`}
+      className={`block c${colorIndex(entry.courseCode)}${join}`}
       onClick={() => onSelect(entry)}
+      aria-hidden={continued || undefined}
+      tabIndex={continued ? -1 : undefined}
     >
       <b>{entry.section.id}</b>
       {entry.room && <span className="block-room">{entry.room}</span>}

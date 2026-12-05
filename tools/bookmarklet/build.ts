@@ -23,10 +23,10 @@ writeFileSync(
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clashless — bölümünü ekle</title>
 <style>
-body{font-family:system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1b2430;background:#f4f6f5}
-a.bm{display:inline-block;padding:.6rem 1rem;border-radius:8px;background:#2f5bea;color:#fff;text-decoration:none;font-weight:600}
-code{background:#e3e8ee;padding:0 .25rem;border-radius:4px}
-@media (prefers-color-scheme:dark){body{background:#12161c;color:#e6eaf0}code{background:#29313c}}
+body{font-family:system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#e6f0ec;background:#0b1215}
+a.bm{display:inline-block;padding:.6rem 1rem;border-radius:8px;background:#34d399;color:#04241a;text-decoration:none;font-weight:600}
+code{background:#1c2a26;padding:0 .25rem;border-radius:4px}
+@media (prefers-color-scheme:dark){body{background:#0b1215;color:#e6f0ec}code{background:#1c2a26}}
 </style></head><body>
 <h1>Bölümünü Clashless'a ekle</h1>
 <p>Ders saatlerini üniversitenin herkese açık ECTS kataloğundan, sayfayı kendin açıp bir yer imine tıklayarak

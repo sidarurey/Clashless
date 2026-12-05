@@ -60,4 +60,10 @@ describe('preRegistrationChecks', () => {
       'Çakışma yok',
     ]);
   });
+
+  it('AKTS verisi yokken (toplam 0) AKTS satırı çıkmaz', () => {
+    expect(
+      preRegistrationChecks({ ...base, ects: 0, ectsLimit: null }).some((c) => c.text.startsWith('AKTS')),
+    ).toBe(false);
+  });
 });
