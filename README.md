@@ -154,8 +154,11 @@ Ders saatleri üniversitenin herkese açık ECTS kataloğundan alınır. Sitenin
 otomatik bot yoktur; veri, sayfayı tarayıcıda açan bir kişinin tıkladığı bir yer imi (bookmarklet) ile
 ders ders kaydedilir. Yer imi yanlış dönemde ya da tek section filtresiyle açılmış sayfayı reddeder.
 Bölümünün verisini eklemek isteyen gönüllüler sitedeki **/yer-imi.html** sayfasından yer imini kurabilir.
-Kişisel veri toplanmaz. Yayında sıkı güvenlik başlıkları (CSP vb., `vercel.json`) kullanılır. Kullanım yalnızca çerezsiz Vercel Web Analytics (sayfa ziyareti, ülke, cihaz) ve Speed Insights (açılış hızı)
-ile ölçülür; ders kodu, not, kimlik bilgisi ya da paylaşım linkinin içeriği gönderilmez. Ayrıntı: [docs/veri-guncelleme.md](docs/veri-guncelleme.md).
+Öğrenci ders durumu yalnızca tarayıcıda işlenir; "Bu cihazda hatırla" seçilmezse diske de yazılmaz. Hesap, çerez
+ya da kimlik bilgisi yoktur. Kullanım çerezsiz Vercel Web Analytics ve Speed Insights ile ölçülür: "program
+oluşturuldu" olayı yalnızca ders sayısını taşır, paylaşım linkinin `#` kısmı ölçümden çıkarılır. Yayında sıkı
+güvenlik başlıkları (CSP vb., `vercel.json`) kullanılır. Ne nerede işlenir ve nasıl silinir:
+[gizlilik sayfası](public/gizlilik.html). Veri güncelleme yöntemi: [docs/veri-guncelleme.md](docs/veri-guncelleme.md).
 
 ## Yerelde çalıştırma
 
