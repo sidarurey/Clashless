@@ -1,6 +1,5 @@
 # Clashless — Uygulama Planı
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Amaç:** Bilgi öğrencilerinin en iyi ders programını en rahat, en kolay ve en hızlı şekilde kurmasını sağlayan statik web sitesi: doğru dersler, kolay/zor dengesi, sığan section'lar (çakışma kontrolü dahil), rahat bir hafta.
 
@@ -8,7 +7,7 @@
 
 **Teknoloji:** Vite 6 + React 18 + TypeScript (strict), Tailwind CSS 3, zod, zustand, Vitest + @testing-library/react + jsdom, Playwright, esbuild (bookmarklet), tsx (Node scriptleri), ESLint + Prettier, GitHub Actions, Vercel + @vercel/analytics.
 
-**Spec:** `docs/superpowers/specs/2026-12-04-cakismasin-design.md`
+**Spec:** `docs/tasarim.md`
 
 ## Durum (4 Aralık 2026)
 
@@ -345,7 +344,7 @@ Gözlenen işaretleme (4 Aralık 2026): ders kodu/adı `h1.panel-title` içindek
 - Consumes: `Course`, `CourseDetail` (Task 10a).
 - Produces:
   ```ts
-  // data-raw/<term>/difficulty.json — Claude müfredatı okuyarak yazar (spec §7)
+  // data-raw/<term>/difficulty.json — geliştirici müfredatı okuyarak yazar (spec §7)
   export interface ComponentRating { type: string /* "Ara Sınav" | "Dönem Sonu Sınavı" | "Proje" | ... */; score: number /* 1–10 */; reason: string }
   export interface CourseRating { code: string; components: ComponentRating[] }
   export const difficultyFileSchema: z.ZodType<CourseRating[]>;
@@ -432,10 +431,10 @@ Gözlenen işaretleme (4 Aralık 2026): ders kodu/adı `h1.panel-title` içindek
 - Create: `data-raw/2026-1/*.json`, `public/data/2026-1.json`, `public/data/terms.json`
 
 - [ ] **Step 1:** CMPE müfredatındaki dersler + CMPE öğrencilerinin sık aldığı dış dersler (MATH, PHYS, EEEN, BUS, seçmeli havuzu) listesini `docs/veri-guncelleme.md`'ye yaz (kaynak: ECTS "Zorunlu Olduğu Bölümler" + SIS "Mevcut Müfredat", proje sahibi doğrular).
-- [ ] **Step 2:** Proje sahibi (veya tarayıcı panelinde Claude, sayfa sayfa) her ders sayfasını açıp bookmarklet'e tıklar; dosyalar `data-raw/2026-1/`'e.
+- [ ] **Step 2:** Proje sahibi (veya tarayıcı panelinde geliştirici, sayfa sayfa) her ders sayfasını açıp bookmarklet'e tıklar; dosyalar `data-raw/2026-1/`'e.
   Her ders için hem program hem detay sayfası.
 - [ ] **Step 3:** `npm run merge -- --term 2026-1 --label "2026-2027 Güz"` → hatasız.
-- [ ] **Step 3b:** Claude `docs/zorluk-olcegi.md`'yi (1–10 ölçek tanımı, her seviyeye örnek) yazar. Ardından her dersin detayını (haftalık konular, değerlendirme, ön koşul, yük) okuyup `data-raw/2026-1/difficulty.json`'a kalem bazında puan + gerekçe yazar.
+- [ ] **Step 3b:** geliştirici `docs/zorluk-olcegi.md`'yi (1–10 ölçek tanımı, her seviyeye örnek) yazar. Ardından her dersin detayını (haftalık konular, değerlendirme, ön koşul, yük) okuyup `data-raw/2026-1/difficulty.json`'a kalem bazında puan + gerekçe yazar.
 - [ ] **Step 3c:** En zor 10 / en kolay 10 listesini proje sahibine göster. Proje sahibinin düzeltmelerini (örn. "EC 101 kolay") dosyaya işle ve `npm run merge`'ü yeniden çalıştır.
 - [ ] **Step 4:** Doğrulama: proje sahibinin SIS'teki Güz programındaki 14 şube satırı birleşik dosyada aynı gün/saat/derslikle bulunuyor (elle karşılaştırma, sonuç commit mesajına).
 - [ ] **Step 5:** Commit: `data: 2026-2027 Güz`. Bahar programı ECTS'de yayınlanınca aynı adımlar `2026-2` için.
@@ -451,5 +450,5 @@ Gözlenen işaretleme (4 Aralık 2026): ders kodu/adı `h1.panel-title` içindek
 - [ ] **Step 1: Failing e2e:** siteyi aç → "CMPE 351" ara, ekle → "CMPE 321" ekle → program tablosu görünür → linki kopyala, yeni sayfada aç → aynı sepet geliyor. İkinci senaryo: mobil viewport (375×812), yatay kaydırma yok.
 - [ ] **Step 2:** FAIL → **Step 3:** eksikleri düzelt → **Step 4:** `npm run e2e` PASS.
 - [ ] **Step 5:** `@vercel/analytics` ekle; "program oluşturuldu" özel olayı (kişisel veri yok).
-- [ ] **Step 6:** Proje sahibi GitHub reposunu ve Vercel projesini kendi hesabında oluşturur ve bağlar (Claude hesap açmaz). Canlı link README'ye.
+- [ ] **Step 6:** Proje sahibi GitHub reposunu ve Vercel projesini kendi hesabında oluşturur ve bağlar (geliştirici hesap açmaz). Canlı link README'ye.
 - [ ] **Step 7:** README: canlı demo linki, GIF, problem hikâyesi (4 çakışmalı program), algoritma açıklaması (bit maskeleri + geri izleme + budama), veri etiği notu, mimari şeması, test/CI rozetleri. Commit: `docs: README ve yayın`.

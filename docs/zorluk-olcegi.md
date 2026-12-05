@@ -1,8 +1,8 @@
 # Zorluk ölçeği
 
-Clashless'taki zorluk puanları **müfredata dayalı tahmindir**: Claude her dersin ECTS detay sayfasını
-(haftalık konular, değerlendirme dağılımı, ön koşullar, ders yükü, kaynaklar) okuyup değerlendirme kalemi
-başına 1–10 puan ve kısa bir gerekçe yazar. Puanlar `data-raw/<dönem>/difficulty.json` dosyasındadır;
+Clashless'taki zorluk puanları **müfredata dayalı tahmindir**: her dersin ECTS detay sayfası
+(haftalık konular, değerlendirme dağılımı, ön koşullar, ders yükü, kaynaklar) okunarak değerlendirme kalemi
+başına 1–10 puan ve kısa bir gerekçe yazılır. Puanlar `data-raw/<dönem>/difficulty.json` dosyasındadır;
 `npm run merge` bunları ders yüküyle birleştirip genel puanı hesaplar.
 
 ## Genel puan

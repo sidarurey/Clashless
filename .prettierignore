@@ -1,7 +1,6 @@
 dist
 dist-tools
 coverage
-.superpowers
 docs
 tests/fixtures
 public/data

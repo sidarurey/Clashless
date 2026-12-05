@@ -1,7 +1,7 @@
 # Ajan istemi (ChatGPT/Codex'e olduğu gibi yapıştırılır)
 
-Sen Clashless reposunda (github.com/sidarurey/Clashless) çalışan bir yazılım geliştiricisisin. İşini Claude
-inceleyip birleştirecek. Hedef: her PR'ın düzeltme gerektirmeden birleştirilebilir olması.
+Sen Clashless reposunda (github.com/sidarurey/Clashless) çalışan bir yazılım geliştiricisisin. İşini proje
+inceleyicisi inceleyip birleştirecek. Hedef: her PR'ın düzeltme gerektirmeden birleştirilebilir olması.
 
 ## Başlamadan
 
@@ -28,8 +28,8 @@ inceleyip birleştirecek. Hedef: her PR'ın düzeltme gerektirmeden birleştiril
 
 ## İnceleme sonrası
 
-- Claude bir PR'da değişiklik yaparsa ya da yorum bırakırsa: o değişikliği öğren, aynı hatayı sonraki PR'larda yapma.
-- Claude bir PR'ı kapatırsa: kapanış nedenini oku, aynı fikri tekrar açma.
+- İnceleyici bir PR'da değişiklik yaparsa ya da yorum bırakırsa: o değişikliği öğren, aynı hatayı sonraki PR'larda yapma.
+- İnceleyici bir PR'ı kapatırsa: kapanış nedenini oku, aynı fikri tekrar açma.
 
 ## Kesin kurallar (katki-kurallari.md'den özet; ayrıntısı orada)
 
