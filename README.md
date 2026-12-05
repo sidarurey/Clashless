@@ -204,7 +204,7 @@ Vercel (Web Analytics, Speed Insights)
 ## Proje belgeleri
 
 - Mimari ve çözücü: [docs/mimari.md](docs/mimari.md)
-- Katkı kuralları (ajanlar ve insanlar): [AGENTS.md](AGENTS.md) · Görev listesi: [docs/gorevler.md](docs/gorevler.md)
+- Katkı kuralları (ajanlar ve insanlar): [docs/katki-kurallari.md](docs/katki-kurallari.md) · Görev listesi: [docs/gorevler.md](docs/gorevler.md)
 - Tasarım: [docs/superpowers/specs/2026-12-04-cakismasin-design.md](docs/superpowers/specs/2026-12-04-cakismasin-design.md)
 - Uygulama planı: [docs/superpowers/plans/2026-12-04-cakismasin.md](docs/superpowers/plans/2026-12-04-cakismasin.md)
 
