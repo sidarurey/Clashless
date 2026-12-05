@@ -16,6 +16,7 @@ import {
 } from '../solver/stats.ts';
 import { DAY_NAMES, hourLabel, slotsSentence, withDative } from './format.ts';
 import { DayList } from './DayList.tsx';
+import { download } from './files.ts';
 import { WeeklyGrid } from './WeeklyGrid.tsx';
 
 interface Props {
@@ -56,17 +57,6 @@ interface Props {
 /** Yazı alanındayken ok tuşları imleci oynatır; program değiştirmez. */
 const typing = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-
-function download(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 /** Telefonda paylaşım menüsü (WhatsApp, Instagram, galeri), olmazsa indirme. */
 async function shareOrDownload(blob: Blob, filename: string, title: string) {

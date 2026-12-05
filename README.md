@@ -119,7 +119,8 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
   programı yeniden hesaplar; SIS'te eklenmiş olarak işaretlediğin diğer derslerin section'ları sabit kalır. Sonucu
   geri alabilirsin.
 - **Planlarım:** birden çok planı (A planı, B planı…) adlandırıp kaydet, tek tıkla aralarında geç (yükleme ve
-  silme geri alınabilir).
+  silme geri alınabilir). Planları dosyaya kaydedip başka cihazda dosyadan yükleyebilirsin; dosyaya ders durumu ve
+  not girmez.
 - **Danışman için metin ve PNG**, **takvime aktar (.ics)** (dönem boyunca haftalık, İstanbul saati, resmi
   tatiller atlanır), **yazdır** (yalnızca haftalık tablo).
 - **Paylaşım linki:** sepet ve tercihler URL'de; öğrenci notları asla linke girmez.

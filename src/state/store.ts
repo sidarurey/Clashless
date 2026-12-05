@@ -64,6 +64,8 @@ interface Actions {
   setProgramChoice(choice: State['programChoice']): void;
   /** Silinen planı geri koy (geri al) */
   restorePlan(plan: SavedPlan): void;
+  /** Planları topluca koy (dosyadan yükleme ve geri al) */
+  setPlans(plans: SavedPlan[]): void;
 }
 
 const initial = (): State => ({
@@ -160,6 +162,7 @@ export const useStore = create<State & Actions>()(
         setProgramChoice: (programChoice) => set({ programChoice }),
         restorePlan: (plan) =>
           set((s) => ({ savedPlans: [...s.savedPlans.filter((p) => p.name !== plan.name), plan] })),
+        setPlans: (plans) => set({ savedPlans: structuredClone(plans) }),
         toggleFavorite: (key) =>
           set((s) => ({
             favorites: s.favorites.includes(key)

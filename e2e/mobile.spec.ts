@@ -74,7 +74,7 @@ test('dokunma alanları en az 44 px ve yatay taşma yok', async ({ page }) => {
   const small = await page.evaluate(() =>
     [
       ...document.querySelectorAll<HTMLElement>(
-        '.side button, .side select, .results-panel button, .foot a, .mobile-nav button',
+        '.side button, .side select, .side label.link, .results-panel button, .foot a, .mobile-nav button',
       ),
     ]
       .filter((el) => el.offsetParent !== null)
