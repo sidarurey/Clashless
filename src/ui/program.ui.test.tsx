@@ -1,0 +1,77 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { Term } from '../data/schema.ts';
+import { course, sec } from '../test-data/courses.ts';
+import { MyStatus } from './MyStatus.tsx';
+
+const term: Term = {
+  id: 'demo',
+  label: 'x',
+  updatedAt: 'x',
+  courses: ['CMPE 212', 'CMPE 341', 'MATH 202'].map((c) => course(c, [sec(c, '01', [[0, [9]]])])),
+  electiveLists: [{ name: 'CMPE Fakülte Listesi', codes: ['CMPE 341'] }],
+  programs: [
+    {
+      id: 'cmpe',
+      name: 'Bilgisayar Mühendisliği',
+      semesters: [
+        { year: 1, semester: 'GÜZ', items: [{ item: 'MATH 101', credits: 7 }] },
+        {
+          year: 2,
+          semester: 'BAHAR',
+          items: [
+            { item: 'CMPE 212', credits: 6 },
+            { item: 'MATH 202', credits: 7 },
+            { item: 'CMPE Fakülte Listesi', credits: 6 },
+          ],
+        },
+      ],
+    },
+  ],
+};
+const base = {
+  term,
+  text: '',
+  remember: false,
+  inCart: new Set<string>(),
+  onLoad: () => {},
+  onClear: () => {},
+  onAdd: () => {},
+};
+
+describe('Bölümünü seç', () => {
+  it('bölüm ve dönem seçilince o dönemin önerileri gelir', async () => {
+    const onProgram = vi.fn();
+    render(<MyStatus {...base} onProgram={onProgram} />);
+    await userEvent.click(screen.getByText('Ders durumumu ekle (isteğe bağlı)'));
+    await userEvent.selectOptions(screen.getByLabelText('Bölümün'), 'cmpe');
+    await userEvent.selectOptions(screen.getByLabelText('Kaydolacağın dönem'), '2-BAHAR');
+    await userEvent.click(screen.getByRole('button', { name: 'Önerileri göster' }));
+    expect(onProgram).toHaveBeenCalledWith({ programId: 'cmpe', year: 2, semester: 'BAHAR' });
+  });
+
+  it('seçim varken o dönemin zorunluları ve seçmelileri listelenir; ders durumu yapıştırma önerilir', async () => {
+    const onProgram = vi.fn();
+    render(
+      <MyStatus
+        {...base}
+        onProgram={onProgram}
+        programChoice={{ programId: 'cmpe', year: 2, semester: 'BAHAR' }}
+      />,
+    );
+    expect(
+      screen.getByRole('heading', { name: /Bilgisayar Mühendisliği · 2\. yıl Bahar/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^CMPE 212 ekle/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^CMPE 341 ekle/ })).toBeInTheDocument();
+    expect(screen.getByText(/geçtiğin dersler gizlenmez/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Bölüm seçimini değiştir' }));
+    expect(onProgram).toHaveBeenCalledWith(null);
+  });
+
+  it('bölüm verisi yoksa seçim kutusu görünmez', async () => {
+    render(<MyStatus {...base} term={{ ...term, programs: undefined }} />);
+    await userEvent.click(screen.getByText('Ders durumumu ekle (isteğe bağlı)'));
+    expect(screen.queryByLabelText('Bölümün')).toBeNull();
+  });
+});

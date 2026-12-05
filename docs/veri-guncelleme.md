@@ -66,6 +66,28 @@ Başka döneme ait bir dosya (`termId` ≠ `--term`) ya da başka akademik yıla
 durdurur. Detay dosyası olmayan dersler ve eksik liste sayfaları için uyarı verilir.
 Zorluk puanları `data-raw/<dönem>/difficulty.json` dosyasından okunur ([ölçek](zorluk-olcegi.md)).
 
+## Bölüm müfredatları ("Bölümünü seç")
+
+Ders durumunu yapıştırmayan öğrenci bölümünü ve kaydolacağı dönemi seçip öneri alır. Veri:
+`data-raw/<dönem>/programs.json`, birleştirmede doğrulanıp dönem dosyasına eklenir. Biçim:
+
+```json
+[
+  {
+    "id": "cmpe",
+    "name": "Bilgisayar Mühendisliği",
+    "faculty": "Mühendislik ve Doğa Bilimleri",
+    "semesters": [
+      { "year": 2, "semester": "BAHAR", "items": [{ "item": "CMPE 212", "credits": 6 }, { "item": "CMPE Fakülte Listesi", "credits": 6 }] }
+    ]
+  }
+]
+```
+
+Seçmeli boşluk adları (`CMPE Fakülte Listesi`) seçmeli liste dosyalarındaki adlarla aynı olmalı. Kaynak, ECTS'teki
+herkese açık bölüm müfredatı sayfası. Yer imi bu sayfayı henüz okumuyor: ilk gerçek sayfa örneğiyle ayrıştırıcı
+eklenecek; o zamana kadar dosya elle hazırlanabilir.
+
 ## 4. Yayınla
 
 Site Vercel'de (`clashless.vercel.app`, proje `sidarurey/clashless`, Hobby planı). Vercel GitHub uygulaması

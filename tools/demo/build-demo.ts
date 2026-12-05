@@ -6,6 +6,8 @@ import { join, resolve } from 'node:path';
 import type { Course, CourseDetail, Day, Section, Term } from '../../src/data/schema.ts';
 import type { CourseRating } from '../../src/difficulty/estimate.ts';
 import { mergeCourses, type DetailFile } from '../merge-term.ts';
+import { SAMPLE_CURRICULUM } from '../../src/demo/sampleCurriculum.ts';
+import { parseCurriculum } from '../../src/student/parseCurriculum.ts';
 
 export const DEMO_ID = 'demo';
 const YEAR = 2026;
@@ -344,6 +346,16 @@ function toRating(spec: Spec): CourseRating {
   };
 }
 
+function demoSemesters(): NonNullable<Term['programs']>[number]['semesters'] {
+  const out: NonNullable<Term['programs']>[number]['semesters'] = [];
+  for (const r of parseCurriculum(SAMPLE_CURRICULUM)) {
+    let sem = out.find((x) => x.year === r.year && x.semester === r.semester);
+    if (!sem) out.push((sem = { year: r.year, semester: r.semester, items: [] }));
+    sem.items.push({ item: r.item, credits: r.credits });
+  }
+  return out;
+}
+
 export function buildDemoTerm(updatedAt = '2026-12-05'): Term {
   const { term } = mergeCourses(
     SPECS.map(toCourse),
@@ -367,6 +379,15 @@ export function buildDemoTerm(updatedAt = '2026-12-05'): Term {
       by: 'Clashless örnek verisi',
       date: updatedAt,
     },
+    // Örnek bölüm müfredatı ("Bölümünü seç"): örnek öğrencinin müfredat satırlarından.
+    programs: [
+      {
+        id: 'cmpe-ornek',
+        name: 'Bilgisayar Mühendisliği (örnek)',
+        faculty: 'Mühendislik ve Doğa Bilimleri',
+        semesters: demoSemesters(),
+      },
+    ],
     electiveLists: [
       { name: 'CMPE Fakülte Listesi', codes: ['CMPE 341', 'CMPE 352', 'CMPE 361', 'CMPE 374', 'CMPE 415'] },
     ],

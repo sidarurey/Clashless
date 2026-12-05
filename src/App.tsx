@@ -301,6 +301,8 @@ export default function App() {
                 return status && c ? prereqWarningFor(c, status) : null;
               }}
               sample={term.demo ? SAMPLE_CURRICULUM : undefined}
+              programChoice={store.programChoice}
+              onProgram={store.setProgramChoice}
               fits={fits}
             />
           )}

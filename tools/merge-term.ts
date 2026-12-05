@@ -210,7 +210,13 @@ function main() {
   const sectionKinds = existsSync(kindsPath)
     ? (JSON.parse(readFileSync(kindsPath, 'utf8')) as Record<string, string>)
     : undefined;
-  const { term, warnings } = mergeCourses(courses, meta, details, ratings, electivePages, sectionKinds);
+  const merged = mergeCourses(courses, meta, details, ratings, electivePages, sectionKinds);
+  const warnings = merged.warnings;
+  // Bölüm müfredatları ("Bölümünü seç"): data-raw/<dönem>/programs.json — şema Term['programs'].
+  const programsPath = join(rawDir, 'programs.json');
+  const term = existsSync(programsPath)
+    ? parseTerm({ ...merged.term, programs: JSON.parse(readFileSync(programsPath, 'utf8')) })
+    : merged.term;
   warnings.forEach((w) => console.warn('⚠', w));
 
   const outDir = resolve('public', 'data');

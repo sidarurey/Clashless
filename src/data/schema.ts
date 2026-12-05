@@ -89,6 +89,16 @@ export interface Course {
   sections: Section[];
 }
 
+/** Bölüm müfredatı (ECTS program sayfasından): yıl/dönem başına dersler ve seçmeli boşluklar. */
+export interface Program {
+  /** "cmpe" */
+  id: string;
+  /** "Bilgisayar Mühendisliği" */
+  name: string;
+  faculty?: string;
+  semesters: { year: number; semester: 'GÜZ' | 'BAHAR'; items: { item: string; credits: number }[] }[];
+}
+
 export interface Term {
   /** "2026-1" */
   id: string;
@@ -108,6 +118,8 @@ export interface Term {
   demo?: boolean;
   /** Resmi tatiller ve ders yapılmayan günler ("2027-03-10"); takvim dışa aktarımında atlanır. */
   holidays?: string[];
+  /** Bölüm müfredatları: ders durumunu yapıştırmayan öğrenci bölümünü seçip öneri alır. */
+  programs?: Program[];
 }
 
 const daySchema = z.union([
@@ -217,6 +229,22 @@ export const termSchema: z.ZodType<Term> = z.object({
   electiveLists: z.array(z.object({ name: z.string(), codes: z.array(z.string()) })).optional(),
   demo: z.boolean().optional(),
   holidays: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).optional(),
+  programs: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        name: z.string().min(1),
+        faculty: z.string().optional(),
+        semesters: z.array(
+          z.object({
+            year: z.number().int().min(1).max(6),
+            semester: z.enum(['GÜZ', 'BAHAR']),
+            items: z.array(z.object({ item: z.string().min(1), credits: z.number().min(0) })),
+          }),
+        ),
+      }),
+    )
+    .optional(),
 });
 
 /** Geçersiz veride, ilk sorunu açıklayan bir Error fırlatır. */

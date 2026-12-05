@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import type { Term } from '../data/schema.ts';
 import { parseCurriculum } from '../student/parseCurriculum.ts';
+import { programStatus } from '../student/program.ts';
 import { buildStatus } from '../student/status.ts';
 import { buildSuggestions } from '../student/suggestions.ts';
 
@@ -19,6 +20,15 @@ interface Props {
   sample?: string;
   /** Ders gösterilen programa sığar mı? (program yoksa verilmez) */
   fits?(code: string): boolean;
+  /** "Bölümünü seç": ders durumu yapıştırılmadıysa bölüm müfredatından öneri */
+  programChoice?: ProgramChoice | null;
+  onProgram?(choice: ProgramChoice | null): void;
+}
+
+export interface ProgramChoice {
+  programId: string;
+  year: number;
+  semester: 'GÜZ' | 'BAHAR';
 }
 
 export function MyStatus({
@@ -32,6 +42,8 @@ export function MyStatus({
   warnFor,
   sample,
   fits,
+  programChoice = null,
+  onProgram,
 }: Props) {
   const id = useId();
   const [draft, setDraft] = useState('');
@@ -39,7 +51,19 @@ export function MyStatus({
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
 
-  const status = useMemo(() => (text ? buildStatus(parseCurriculum(text)) : null), [text]);
+  const program = programChoice ? term.programs?.find((p) => p.id === programChoice.programId) : undefined;
+  const fromProgram = !text && program !== undefined;
+  const status = useMemo(
+    () =>
+      text
+        ? buildStatus(parseCurriculum(text))
+        : program && programChoice
+          ? programStatus(program, programChoice.year, programChoice.semester)
+          : null,
+    [text, program, programChoice],
+  );
+  const [pickProgram, setPickProgram] = useState('');
+  const [pickSem, setPickSem] = useState('');
   /** Seçmeli seçenekleri: programa sığanlar önce, sonra kolaydan zora; puanı olmayanlar sonda. */
   const fitRank = (code: string) => (fits && !fits(code) ? 1 : 0);
   const byEase = (codes: string[]) =>
@@ -143,6 +167,45 @@ export function MyStatus({
             Örnek öğrenciyle dene (uydurma veri)
           </button>
         )}
+        {onProgram && (term.programs?.length ?? 0) > 0 && (
+          <div className="program-pick">
+            <p className="small">
+              <b>Yapıştırmak istemiyor musun?</b> Bölümünü ve kaydolacağın dönemi seç; o dönemin derslerini
+              önerelim.
+            </p>
+            <label htmlFor={`${id}-p`}>Bölümün</label>
+            <select id={`${id}-p`} value={pickProgram} onChange={(e) => setPickProgram(e.target.value)}>
+              <option value="">Seç…</option>
+              {[...term.programs!]
+                .sort((a, b) => a.name.localeCompare(b.name, 'tr'))
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+            </select>
+            <label htmlFor={`${id}-s`}>Kaydolacağın dönem</label>
+            <select id={`${id}-s`} value={pickSem} onChange={(e) => setPickSem(e.target.value)}>
+              <option value="">Seç…</option>
+              {(term.programs!.find((p) => p.id === pickProgram)?.semesters ?? []).map((s) => (
+                <option key={`${s.year}-${s.semester}`} value={`${s.year}-${s.semester}`}>
+                  {`${s.year}. yıl ${s.semester === 'GÜZ' ? 'Güz' : 'Bahar'}`}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="secondary"
+              disabled={!pickProgram || !pickSem}
+              onClick={() => {
+                const [y, sem] = pickSem.split('-');
+                onProgram({ programId: pickProgram, year: Number(y), semester: sem as 'GÜZ' | 'BAHAR' });
+              }}
+            >
+              Önerileri göster
+            </button>
+          </div>
+        )}
       </details>
     );
   }
@@ -152,12 +215,27 @@ export function MyStatus({
   const failed = states.filter((s) => s === 'failed').length;
   return (
     <section className="mystatus is-loaded" aria-label="Ders durumum">
-      <h2>Ders durumum</h2>
-      <p className="small">
-        {locked} ders geçilmiş (aramada gizlendi) · {failed} ders alttan
-        {sugg.autoRequired.length > 0 &&
-          ` · ${sugg.autoRequired.length} tanesi bu dönem açık, sepete eklendi`}
-      </p>
+      {fromProgram ? (
+        <>
+          <h2>{`${program!.name} · ${programChoice!.year}. yıl ${programChoice!.semester === 'GÜZ' ? 'Güz' : 'Bahar'}`}</h2>
+          <p className="muted small">
+            Bölüm müfredatından öneri: notların bilinmediği için geçtiğin dersler gizlenmez, alttan dersler
+            eklenmez. Ders durumunu yapıştırırsan öneriler sana göre olur.
+          </p>
+          <button type="button" className="link" onClick={() => onProgram?.(null)}>
+            Bölüm seçimini değiştir
+          </button>
+        </>
+      ) : (
+        <>
+          <h2>Ders durumum</h2>
+          <p className="small">
+            {locked} ders geçilmiş (aramada gizlendi) · {failed} ders alttan
+            {sugg.autoRequired.length > 0 &&
+              ` · ${sugg.autoRequired.length} tanesi bu dönem açık, sepete eklendi`}
+          </p>
+        </>
+      )}
       {sugg.curriculum.length > 0 && (
         <>
           <h3>Müfredata göre alınmamış</h3>
@@ -228,16 +306,18 @@ export function MyStatus({
         </>
       )}
       <p className="muted small">Öneri ve uyarılardır; son karar SIS ve danışmanındır.</p>
-      <button
-        type="button"
-        className="link"
-        onClick={() => {
-          setKeep(false);
-          onClear();
-        }}
-      >
-        Verilerimi sil
-      </button>
+      {!fromProgram && (
+        <button
+          type="button"
+          className="link"
+          onClick={() => {
+            setKeep(false);
+            onClear();
+          }}
+        >
+          Verilerimi sil
+        </button>
+      )}
     </section>
   );
 }

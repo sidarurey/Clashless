@@ -28,6 +28,8 @@ interface State {
   favorites: string[];
   /** Öğrencinin AKTS sınırı (danışmanın verdiği); null = belirtilmedi */
   ectsLimit: number | null;
+  /** "Bölümünü seç" (ders durumu yapıştırılmadığında); not içermez */
+  programChoice: { programId: string; year: number; semester: 'GÜZ' | 'BAHAR' } | null;
 }
 
 interface Actions {
@@ -56,6 +58,7 @@ interface Actions {
   unlockAll(): void;
   toggleFavorite(key: string): void;
   setEctsLimit(limit: number | null): void;
+  setProgramChoice(choice: State['programChoice']): void;
   /** Silinen planı geri koy (geri al) */
   restorePlan(plan: SavedPlan): void;
 }
@@ -70,6 +73,7 @@ const initial = (): State => ({
   autoAdded: [],
   favorites: [],
   ectsLimit: null,
+  programChoice: null,
 });
 
 const toggle = (list: string[] | undefined, id: string) =>
@@ -150,6 +154,7 @@ export const useStore = create<State & Actions>()(
             };
           }),
         setEctsLimit: (ectsLimit) => set({ ectsLimit }),
+        setProgramChoice: (programChoice) => set({ programChoice }),
         restorePlan: (plan) =>
           set((s) => ({ savedPlans: [...s.savedPlans.filter((p) => p.name !== plan.name), plan] })),
         toggleFavorite: (key) =>
@@ -182,6 +187,7 @@ export const useStore = create<State & Actions>()(
         autoAdded: s.autoAdded,
         favorites: s.favorites,
         ectsLimit: s.ectsLimit,
+        programChoice: s.programChoice,
         ...(s.rememberStatus ? { curriculumText: s.curriculumText, rememberStatus: true } : {}),
       }),
     },
