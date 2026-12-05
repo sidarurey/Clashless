@@ -1,5 +1,5 @@
 import type { Course } from '../src/data/schema.ts';
-import { mergeCourses } from './merge-term.ts';
+import { consistencyWarnings, mergeCourses } from './merge-term.ts';
 
 const meta = { id: '2026-1', label: '2026-2027 Güz', updatedAt: '2026-12-04' };
 
@@ -321,5 +321,33 @@ describe('mergeCourses — section türü düzeltme dosyası (faz 3 I6)', () => 
     expect(warnings).toContain(
       'section-kinds: PHYS 101.01/0101 için geçersiz tür "deney" (lab, ps, uygulama, teori olmalı).',
     );
+  });
+});
+
+describe('consistencyWarnings (veri tutarlılığı)', () => {
+  const at = (code: string, id: string, room: string, who: string): Course['sections'][number] => ({
+    id: `${code}.${id}`,
+    code: id,
+    parent: null,
+    online: false,
+    sessions: [{ day: 0, hours: [9, 10], room, instructors: [who] }],
+  });
+  it('aynı saatte aynı derslikte iki ders ve iki yerde aynı hoca', () => {
+    const term = mergeCourses(
+      [
+        course('AA 101', [at('AA 101', '01', 'S-E1 101', 'Dr. X')]),
+        course('BB 101', [at('BB 101', '01', 'S-E1 101', 'Dr. Y')]),
+        course('CC 101', [at('CC 101', '01', 'S-E2 202', 'Dr. X')]),
+      ],
+      meta,
+    ).term;
+    const w = consistencyWarnings(term);
+    expect(w).toContain('Derslik: S-E1 101 Pazartesi 09:00 — AA 101.01, BB 101.01 (çapraz liste olabilir)');
+    expect(w).toContain('Hoca: Dr. X Pazartesi 09:00 iki yerde — AA 101.01 (S-E1 101), CC 101.01 (S-E2 202)');
+    expect(w.some((x) => x.includes('10:00'))).toBe(false); // aynı çakışma her saat için tekrar yazılmaz
+  });
+  it('tutarlı veride uyarı yok', () => {
+    const term = mergeCourses([course('AA 101', [at('AA 101', '01', 'S-E1 101', 'Dr. X')])], meta).term;
+    expect(consistencyWarnings(term)).toEqual([]);
   });
 });

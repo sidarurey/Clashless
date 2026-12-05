@@ -159,6 +159,55 @@ export function mergeCourses(
   return { term, warnings };
 }
 
+const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+const hh = (h: number) => `${String(h).padStart(2, '0')}:00`;
+
+/**
+ * Veri tutarlılığı: aynı saatte aynı derslikte farklı dersler ve aynı saatte iki farklı derslikte aynı hoca.
+ * Çapraz listelenen dersler (aynı ders iki kodla) bilinçli olabilir; uyarıdır, durdurmaz. Her çakışma bir kez yazılır.
+ */
+export function consistencyWarnings(term: Term): string[] {
+  const room = new Map<string, Set<string>>();
+  const who = new Map<string, Map<string, string>>(); // hoca|gün|saat → section → derslik
+  for (const c of term.courses)
+    for (const s of c.sections)
+      for (const x of s.sessions)
+        for (const h of x.hours) {
+          if (x.room && !/online/i.test(x.room)) {
+            const k = `${x.room}|${x.day}|${h}`;
+            room.set(k, (room.get(k) ?? new Set()).add(s.id));
+          }
+          for (const p of x.instructors) {
+            const k = `${p}|${x.day}|${h}`;
+            const m = who.get(k) ?? new Map<string, string>();
+            m.set(s.id, x.room);
+            who.set(k, m);
+          }
+        }
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const [k, ids] of room) {
+    if (ids.size < 2) continue;
+    const [r, d, h] = k.split('|');
+    const list = [...ids].sort().join(', ');
+    if (seen.has(`r|${r}|${list}`)) continue;
+    seen.add(`r|${r}|${list}`);
+    out.push(`Derslik: ${r} ${DAYS[Number(d)]} ${hh(Number(h))} — ${list} (çapraz liste olabilir)`);
+  }
+  for (const [k, m] of who) {
+    if (new Set(m.values()).size < 2) continue; // aynı derslikte (çapraz liste) sorun değil
+    const [p, d, h] = k.split('|');
+    const list = [...m.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([id, r]) => `${id} (${r})`)
+      .join(', ');
+    if (seen.has(`h|${p}|${list}`)) continue;
+    seen.add(`h|${p}|${list}`);
+    out.push(`Hoca: ${p} ${DAYS[Number(d)]} ${hh(Number(h))} iki yerde — ${list}`);
+  }
+  return out;
+}
+
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
   return i === -1 ? undefined : process.argv[i + 1];
@@ -220,6 +269,9 @@ function main() {
     ? parseTerm({ ...merged.term, programs: JSON.parse(readFileSync(programsPath, 'utf8')) })
     : merged.term;
   warnings.forEach((w) => console.warn('⚠', w));
+  const checks = consistencyWarnings(term);
+  checks.slice(0, 30).forEach((w) => console.warn('⚠ tutarlılık:', w));
+  if (checks.length > 30) console.warn(`⚠ tutarlılık: ${checks.length - 30} uyarı daha`);
 
   const outDir = resolve('public', 'data');
   mkdirSync(outDir, { recursive: true });

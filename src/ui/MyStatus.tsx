@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from 'react';
 import type { Term } from '../data/schema.ts';
 import { parseCurriculum } from '../student/parseCurriculum.ts';
 import { programStatus } from '../student/program.ts';
+import { curriculumProgress } from '../student/progress.ts';
 import { buildStatus } from '../student/status.ts';
 import { buildSuggestions } from '../student/suggestions.ts';
 
@@ -246,6 +247,20 @@ export function MyStatus({
             {sugg.autoRequired.length > 0 &&
               ` · ${sugg.autoRequired.length} tanesi bu dönem açık, sepete eklendi`}
           </p>
+          {(() => {
+            const p = curriculumProgress(status);
+            if (!p.total) return null;
+            const pct = Math.round((p.passed / p.total) * 100);
+            return (
+              <div className="progress small">
+                <label>
+                  {`Müfredat ilerlemen: ${p.passed} / ${p.total} kredi (%${pct})`}
+                  {p.inProgress > 0 && ` · ${p.inProgress} kredi sürüyor`}
+                  <progress max={p.total} value={p.passed} />
+                </label>
+              </div>
+            );
+          })()}
         </>
       )}
       {sugg.curriculum.length > 0 && (

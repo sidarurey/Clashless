@@ -32,15 +32,23 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits }: P
   const key = searchKey(q);
   const [easyFirst, setEasyFirst] = useState(false);
   const [onlyFits, setOnlyFits] = useState(false);
-  const matched = key
-    ? index.filter(
-        ({ c, key: k, people }) =>
-          (k.includes(key) || (key.length >= 3 && people.includes(key))) &&
-          !inCart.has(c.code) &&
-          !hidden?.has(c.code) &&
-          (!onlyFits || !fits || fits(c.code)),
-      )
-    : [];
+  const [prefix, setPrefix] = useState('');
+  const prefixes = useMemo(
+    () => [...new Set(courses.map((c) => c.code.split(' ')[0]!))].sort((a, b) => a.localeCompare(b, 'tr')),
+    [courses],
+  );
+  // Bölüm kodu seçiliyse yazmadan da o bölümün dersleri listelenir.
+  const matched =
+    key || prefix
+      ? index.filter(
+          ({ c, key: k, people }) =>
+            (!prefix || c.code.split(' ')[0] === prefix) &&
+            (!key || k.includes(key) || (key.length >= 3 && people.includes(key))) &&
+            !inCart.has(c.code) &&
+            !hidden?.has(c.code) &&
+            (!onlyFits || !fits || fits(c.code)),
+        )
+      : [];
   const results = (
     easyFirst
       ? [...matched].sort((a, b) => (a.c.difficulty?.overall ?? 99) - (b.c.difficulty?.overall ?? 99))
@@ -80,6 +88,19 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits }: P
         placeholder="Kod, ad ya da hoca: cmpe351, veritabanı…"
         autoComplete="off"
       />
+      {prefixes.length > 1 && (
+        <label className="prefix small">
+          <span>Bölüm kodu</span>
+          <select value={prefix} onChange={(e) => setPrefix(e.target.value)}>
+            <option value="">Tümü</option>
+            {prefixes.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="check small">
         <input type="checkbox" checked={easyFirst} onChange={(e) => setEasyFirst(e.target.checked)} />
         Kolaydan zora sırala
@@ -91,9 +112,9 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits }: P
         </label>
       )}
       <p className="sr-only" aria-live="polite">
-        {key ? `${results.length} ders bulundu` : ''}
+        {key || prefix ? `${results.length} ders bulundu` : ''}
       </p>
-      {key && results.length === 0 && <p className="muted">Bu dönemde eşleşen ders yok.</p>}
+      {(key || prefix) && results.length === 0 && <p className="muted">Bu dönemde eşleşen ders yok.</p>}
       {results.length > 0 && (
         <ul className="results">
           {results.map(({ c }) => (

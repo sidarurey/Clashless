@@ -13,6 +13,7 @@ import { SAMPLE_CURRICULUM } from './demo/sampleCurriculum.ts';
 import { parseCurriculum } from './student/parseCurriculum.ts';
 import { buildStatus, prereqWarningFor } from './student/status.ts';
 import { Cart } from './ui/Cart.tsx';
+import { CourseDetailCard } from './ui/CourseDetailCard.tsx';
 import { DifficultyBadge } from './ui/DifficultyBadge.tsx';
 import { CourseSearch } from './ui/CourseSearch.tsx';
 import { DiagnosisPanel } from './ui/Diagnosis.tsx';
@@ -389,6 +390,12 @@ export default function App() {
                   {warn && <p className="warn">{warn}</p>}
                   {status?.ineligible.has(code) && <p className="warn">SIS bu dersi şu an uygun görmüyor.</p>}
                   <DifficultyBadge difficulty={c?.difficulty} />
+                  {c && (
+                    <details className="cart-more">
+                      <summary className="small">Ders ayrıntısı</summary>
+                      <CourseDetailCard course={c} courses={courses} />
+                    </details>
+                  )}
                 </>
               );
             }}
