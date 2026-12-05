@@ -276,3 +276,16 @@ Proje sahibi kararı Claude'a bıraktı ("patron sensin, en son kontrol et"). Ya
   satırlarındaki F'lerdir (`requiredRetakes`).
 - Not yükseltmek için de aynı seçmeli şart değildir: C-/D+/D ile geçilen seçmelinin kalemi "Not yükseltmek
   istersen (isteğe bağlı)" altında listedeki derslerle gösterilir.
+
+## 19. SIS kayıt akışı ve paketler (proje sahibinden, 5 Aralık 2026)
+
+SIS önce alttan dersleri aldırır, sonra dönemin derslerini **paket** halinde sunar; öğrenci uygun paketi seçer.
+Çakışma çoksa geri dönüp alttan dersin section'ını değiştirip tekrar dener. Sistem çok yoğunken bu döngü
+zaman kaybettirir ve bu arada seçmeliler dolar. Projenin çıkış noktası burasıdır.
+
+- Yapılan: kayıt günü modu SIS sırasıyla gösterir: 1. alttan dersler, 2. dönem dersleri (paket), 3. seçmeliler;
+  her derste programın geri kalanını bozmayan "dolarsa" alternatifi hazırdır. Böylece deneme-yanılma kayıttan
+  önce Clashless'ta yapılır.
+- Bekleyen: paketlerin veri olarak modellenmesi (paket = dönemin zorunlu derslerinin sabit section takımı mı?).
+  SIS'teki paket seçim ekranından bir örnek gerekiyor; gelince çözücü serbest section seçimi yerine o dönemin
+  paketlerinden birini seçecek, alttan ve seçmeli dersler pakete göre yerleşecek.

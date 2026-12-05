@@ -72,10 +72,22 @@ interface Props {
   /** Telefona aktarmak için paylaşım linki (QR) */
   shareUrl: string;
   onClose(): void;
+  /** SIS sırası: önce alttan (zorunlu tekrar), sonra dönem paketi, en son seçmeliler */
+  retakes?: Set<string>;
+  electives?: Set<string>;
 }
 
 /** Kayıt günü: büyük yazı, tek ekranda ders ve section kodları, tek tek kopyalama, dolarsa alternatif. */
-export function RegistrationMode({ schedule, schedules, courses, termLabel, shareUrl, onClose }: Props) {
+export function RegistrationMode({
+  schedule,
+  schedules,
+  courses,
+  termLabel,
+  shareUrl,
+  onClose,
+  retakes,
+  electives,
+}: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -110,6 +122,27 @@ export function RegistrationMode({ schedule, schedules, courses, termLabel, shar
     }
   };
   const short = (courseCode: string, id: string) => id.slice(courseCode.length + 1);
+  // SIS önce alttan dersleri aldırır, sonra dönemin paketini seçtirir; seçmeliler en son (dolabilir).
+  const isRetake = (code: string) => retakes?.has(code) ?? false;
+  const isElective = (code: string) => !isRetake(code) && (electives?.has(code) ?? false);
+  const groups = (
+    retakes || electives
+      ? [
+          {
+            title: '1. Önce alttan dersler',
+            options: schedule.options.filter((o) => isRetake(o.courseCode)),
+          },
+          {
+            title: '2. Sonra dönem dersleri (paket)',
+            options: schedule.options.filter((o) => !isRetake(o.courseCode) && !isElective(o.courseCode)),
+          },
+          {
+            title: '3. En son seçmeliler',
+            options: schedule.options.filter((o) => isElective(o.courseCode)),
+          },
+        ]
+      : [{ title: '', options: schedule.options }]
+  ).filter((g) => g.options.length > 0);
 
   return (
     <div ref={rootRef} className="regmode" role="dialog" aria-modal="true" aria-labelledby="regmode-title">
@@ -121,36 +154,41 @@ export function RegistrationMode({ schedule, schedules, courses, termLabel, shar
           </button>
         </div>
         <p className="muted small">{termLabel}</p>
-        <ol className="regmode-list">
-          {schedule.options.map((o) => (
-            <li key={o.courseCode} aria-label={o.courseCode}>
-              <div className="regmode-row">
-                <button
-                  type="button"
-                  className="regmode-code"
-                  aria-label={`${o.courseCode} kodunu kopyala`}
-                  onClick={() => copy(o.courseCode, o.courseCode)}
-                >
-                  {o.courseCode} <span aria-hidden="true">⧉</span>
-                </button>
-                <span className="regmode-sections">
-                  {o.sectionIds.map((id) => short(o.courseCode, id)).join(' + ')}
-                </span>
-              </div>
-              <p className="muted small">{byCode.get(o.courseCode)?.name}</p>
-              {(alts.get(o.courseCode) ?? []).length > 0 && (
-                <p className="small">
-                  {'Dolarsa: '}
-                  {alts
-                    .get(o.courseCode)!
-                    .slice(0, 4)
-                    .map((ids) => ids.map((id) => short(o.courseCode, id)).join(' + '))
-                    .join(' · ')}
-                </p>
-              )}
-            </li>
-          ))}
-        </ol>
+        {groups.map((g) => (
+          <section key={g.title}>
+            {groups.length > 1 && <h3 className="regmode-step">{g.title}</h3>}
+            <ol className="regmode-list">
+              {g.options.map((o) => (
+                <li key={o.courseCode} aria-label={o.courseCode}>
+                  <div className="regmode-row">
+                    <button
+                      type="button"
+                      className="regmode-code"
+                      aria-label={`${o.courseCode} kodunu kopyala`}
+                      onClick={() => copy(o.courseCode, o.courseCode)}
+                    >
+                      {o.courseCode} <span aria-hidden="true">⧉</span>
+                    </button>
+                    <span className="regmode-sections">
+                      {o.sectionIds.map((id) => short(o.courseCode, id)).join(' + ')}
+                    </span>
+                  </div>
+                  <p className="muted small">{byCode.get(o.courseCode)?.name}</p>
+                  {(alts.get(o.courseCode) ?? []).length > 0 && (
+                    <p className="small">
+                      {'Dolarsa: '}
+                      {alts
+                        .get(o.courseCode)!
+                        .slice(0, 4)
+                        .map((ids) => ids.map((id) => short(o.courseCode, id)).join(' + '))
+                        .join(' · ')}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
         <p>
           <button
             type="button"

@@ -92,3 +92,38 @@ describe('QrCode', () => {
     );
   });
 });
+
+describe('RegistrationMode: SIS sırası', () => {
+  it('önce alttan, sonra dönem dersleri (paket), en son seçmeliler', () => {
+    const C = c('CC 101', [['01', 2, 11]]);
+    const s = {
+      options: [buildOptions(B)[0]!, buildOptions(A)[0]!, buildOptions(C)[0]!],
+      droppedCourses: [],
+      conflictSlots: [],
+      score: 0,
+    };
+    render(
+      <RegistrationMode
+        schedule={s}
+        schedules={[s]}
+        courses={[A, B, C]}
+        termLabel="Bahar"
+        shareUrl="https://x"
+        onClose={() => {}}
+        retakes={new Set(['AA 101'])}
+        electives={new Set(['CC 101'])}
+      />,
+    );
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(headings).toEqual([
+      '1. Önce alttan dersler',
+      '2. Sonra dönem dersleri (paket)',
+      '3. En son seçmeliler',
+    ]);
+    const order = screen
+      .getAllByRole('listitem')
+      .map((li) => li.getAttribute('aria-label'))
+      .filter(Boolean);
+    expect(order).toEqual(['AA 101', 'BB 101', 'CC 101']);
+  });
+});

@@ -569,6 +569,8 @@ export default function App() {
         <RegistrationMode
           schedule={shown}
           schedules={allSchedules}
+          retakes={status ? requiredRetakes(status) : undefined}
+          electives={new Set(store.cart.filter((i) => !i.required).map((i) => i.courseCode))}
           courses={courses}
           termLabel={term?.label ?? ''}
           shareUrl={`${window.location.origin}${window.location.pathname}${HASH_PREFIX}${encodeState(lockedShareState(store, shown.options))}`}
