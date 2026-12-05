@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event';
 import type { Course } from '../data/schema.ts';
 import { buildOptions } from '../solver/options.ts';
 import { alternativesFor } from '../solver/stats.ts';
-import { countdownText, RegistrationMode } from './RegistrationMode.tsx';
+import { countdownText } from './registration.ts';
+import { RegistrationMode } from './RegistrationMode.tsx';
 import { QrCode } from './QrCode.tsx';
 
 const c = (code: string, secs: [string, 0 | 1 | 2, number][]): Course => ({

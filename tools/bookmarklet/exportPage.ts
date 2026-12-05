@@ -3,8 +3,7 @@ import { parseEctsElectiveList } from '../../src/ingest/parseEctsElectiveList.ts
 import { parseEctsSchedulePage } from '../../src/ingest/parseEctsSchedule.ts';
 
 export type ExportResult =
-  | { ok: true; filename: string; json: string; warnings: string[] }
-  | { ok: false; error: string };
+  { ok: true; filename: string; json: string; warnings: string[] } | { ok: false; error: string };
 
 const TR: Record<string, string> = {
   ç: 'c',

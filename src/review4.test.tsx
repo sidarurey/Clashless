@@ -7,7 +7,8 @@ import type { SolveResult } from './solver/solve.ts';
 import { useStore } from './state/store.ts';
 import { decodeState } from './state/urlState.ts';
 import { Compare } from './ui/Compare.tsx';
-import { countdownText, RegistrationMode, lockedShareState } from './ui/RegistrationMode.tsx';
+import { countdownText, lockedShareState } from './ui/registration.ts';
+import { RegistrationMode } from './ui/RegistrationMode.tsx';
 import { Results } from './ui/Results.tsx';
 import { metaFromArgs } from '../tools/merge-term.ts';
 

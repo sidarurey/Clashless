@@ -66,7 +66,7 @@ export function workloadPercentiles(courses: Course[]): Map<string, number> {
   const n = withLoad.length;
   // Eşit yüklere aynı (ortalama) sıra verilir; sonuç giriş sırasından bağımsızdır.
   const out = new Map<string, number>();
-  for (let i = 0; i < n; ) {
+  for (let i = 0; i < n;) {
     let j = i;
     while (j + 1 < n && withLoad[j + 1]!.detail!.workloadHours === withLoad[i]!.detail!.workloadHours) j++;
     const rank = (i + j) / 2;

@@ -4,12 +4,7 @@ import { parsePrereq, unmetParts } from './prereq.ts';
 
 /** unknown: I (eksik), NG gibi sonucu belirsiz notlar — önerilmez, gizlenmez. */
 export type CourseState =
-  | 'passed-locked'
-  | 'passed-retakeable'
-  | 'failed'
-  | 'in-progress'
-  | 'not-taken'
-  | 'unknown';
+  'passed-locked' | 'passed-retakeable' | 'failed' | 'in-progress' | 'not-taken' | 'unknown';
 
 // EX/MUAF: muaf, S/P: başarılı (notsuz), T: transfer — hepsi geçilmiş sayılır.
 const LOCKED = new Set(['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'EX', 'MUAF', 'S', 'P', 'T']);
