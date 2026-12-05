@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { DEFAULT_PREFS, type CartItem, type Preferences } from '../solver/solve.ts';
+import { restorePersisted } from './restore.ts';
 import { safeStorage } from './safeStorage.ts';
 
 export const STORAGE_KEY = 'clashless:v1';
@@ -175,16 +176,8 @@ export const useStore = create<State & Actions>()(
     {
       name: STORAGE_KEY,
       storage: createJSONStorage(() => safeStorage),
-      // Eski sürümlerden kalan kayıtlarda olmayan tercih alanlarını varsayılanla doldur.
-      merge: (persisted, current) => {
-        const p = (persisted ?? {}) as Partial<State>;
-        return {
-          ...current,
-          ...p,
-          prefs: { ...DEFAULT_PREFS, ...(p.prefs ?? {}) },
-          favorites: p.favorites ?? [],
-        };
-      },
+      // Kayıt alan alan doğrulanır: bozuk ya da eski sürümde olmayan alan varsayılana döner, diğerleri kalır.
+      merge: (persisted, current) => ({ ...current, ...restorePersisted(persisted) }),
       partialize: (s) => ({
         termId: s.termId,
         cart: s.cart,
