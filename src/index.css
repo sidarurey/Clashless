@@ -1349,6 +1349,10 @@ button.block {
   gap: 0.75rem;
 }
 .regmode-code {
+  display: inline-grid;
+  grid-template-columns: max-content max-content;
+  align-items: center;
+  column-gap: 0.35em;
   font-size: 1.5rem;
   font-weight: 800;
   border: 1px solid var(--line);
@@ -1357,6 +1361,19 @@ button.block {
   padding: 0.25rem 0.6rem;
   cursor: pointer;
   min-height: 44px;
+}
+.regmode-code-label,
+.regmode-code-reserve {
+  grid-column: 1;
+  grid-row: 1;
+  white-space: nowrap;
+}
+.regmode-code-reserve {
+  visibility: hidden;
+}
+.regmode-code-icon {
+  grid-column: 2;
+  grid-row: 1;
 }
 .regmode-sections {
   font-size: 1.5rem;

@@ -1,5 +1,5 @@
 // Kayıt günü ilerlemesi: SIS'te eklenen dersleri işaretle. Cihazda kalıcı, dönem başına, ders başına.
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Course } from '../data/schema.ts';
 import { buildOptions } from '../solver/options.ts';
@@ -84,5 +84,52 @@ describe('kayıt ilerlemesi', () => {
     await userEvent.click(box('AA 101'));
     expect(box('AA 101')).toBeChecked();
     set.mockRestore();
+  });
+});
+
+describe('kayıt modunda kopyalama', () => {
+  it('ders kodu kopyalanınca görünür onay verir, ekran okuyucuya duyurur ve iki saniye sonra geri döner', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    vi.useFakeTimers();
+
+    try {
+      render(mode(sched(0)));
+      const button = screen.getByRole('button', { name: 'AA 101 kodunu kopyala' });
+      const label = button.querySelector('.regmode-code-label');
+      expect(label).not.toBeNull();
+
+      await act(async () => {
+        fireEvent.click(button);
+        await Promise.resolve();
+      });
+
+      expect(writeText).toHaveBeenCalledWith('AA 101');
+      expect(label).toHaveTextContent('✓ Kopyalandı');
+      expect(label).toBeVisible();
+      expect(button).toHaveAccessibleName('AA 101, ✓ Kopyalandı');
+      expect(screen.getByText('AA 101 kopyalandı')).toHaveAttribute('role', 'status');
+
+      await act(async () => {
+        vi.advanceTimersByTime(1999);
+      });
+      expect(label).toHaveTextContent('✓ Kopyalandı');
+
+      await act(async () => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(label).toHaveTextContent('AA 101');
+    } finally {
+      vi.useRealTimers();
+      if (originalClipboard) {
+        Object.defineProperty(navigator, 'clipboard', originalClipboard);
+      } else {
+        Reflect.deleteProperty(navigator, 'clipboard');
+      }
+    }
   });
 });
