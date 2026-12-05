@@ -105,7 +105,8 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
 - **3 adımda program:** ders durumunu yapıştır → önerilenleri ekle → tercihlerini seç. Programlar arasında ← / →.
 - **Kayıt listesi:** SIS'e girilecek ders ve section kodlarını tek tıkla kopyala; ders durumun yüklüyse liste SIS
   sırasıyla başlıklara ayrılır (1. Alttan, 2. Paket, 3. Seçmeli).
-- **Kayıt günü modu:** büyük yazıyla tek ekran; ders koduna dokununca kopyalanır (düğmede 2 saniye `✓ Kopyalandı` görünür), section dolarsa programın geri
+- **Kayıt günü modu:** büyük yazıyla tek ekran; ders koduna dokununca kopyalanır (düğmede 2 saniye `✓ Kopyalandı` görünür), section kodları ayrı
+  düğmeyle kopyalanır; section dolarsa programın geri
   kalanını bozmayan alternatif yazar; QR kodla programı telefona aktar. SIS'te eklediğin dersleri işaretleyip
   ilerlemeyi takip edersin; işaretler yalnızca bu cihazda, dönem başına saklanır, yedek section'a geçince
   diğerleri silinmez. Kayda kaç gün kaldığı en üstte yazar.
