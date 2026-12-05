@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Course } from '../data/schema.ts';
 import { buildOptions } from './options.ts';
-import { campusChanges, fitsSchedule, registrationList, scheduleStats, sortSchedules } from './stats.ts';
+import {
+  campusChanges,
+  fitsSchedule,
+  registrationList,
+  scheduleStats,
+  sortSchedules,
+  weekendDays,
+} from './stats.ts';
 
 const sec = (course: string, code: string, day: 0 | 1 | 2 | 3 | 4, hours: number[], ins = 'Dr. A') => ({
   id: `${course}.${code}`,
@@ -178,5 +185,14 @@ describe('campusChanges', () => {
     };
     const opts = [A, B, C].map((x) => buildOptions(x)[0]!);
     expect(campusChanges(opts, [A, B, C])).toEqual([{ day: 0, hour: 11, from: 'S', to: 'K' }]);
+  });
+});
+
+describe('weekendDays', () => {
+  it('dönemde ders olan hafta sonu günlerini verir', () => {
+    const sat: Course = { code: 'EE 101', name: 'E', sourceUrl: '', sections: [sec('EE 101', '01', 0, [9])] };
+    sat.sections[0]!.sessions[0]!.day = 5;
+    expect(weekendDays([AA, BB])).toEqual([]);
+    expect(weekendDays([AA, sat])).toEqual([5]);
   });
 });

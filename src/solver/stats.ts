@@ -1,4 +1,4 @@
-import { FIRST_HOUR, type Course } from '../data/schema.ts';
+import { FIRST_HOUR, type Course, type Day } from '../data/schema.ts';
 import { emptyMask, orMask, overlapCount } from './masks.ts';
 import { buildOptions, type CourseOption } from './options.ts';
 
@@ -50,6 +50,14 @@ export function scheduleStats(options: CourseOption[], courses: Course[]): Sched
     else ectsUnknown++;
   }
   return { days, gapHours, weeklyHours, earliest, latestEnd, ects, ectsUnknown };
+}
+
+/** Dönemde dersi olan hafta sonu günleri (5 = Cumartesi, 6 = Pazar), sıralı. */
+export function weekendDays(courses: Course[]): Day[] {
+  const days = new Set<Day>();
+  for (const c of courses)
+    for (const sec of c.sections) for (const s of sec.sessions) if (s.day >= 5) days.add(s.day);
+  return [...days].sort();
 }
 
 /** Ders, gösterilen programın boş saatlerine (en az bir section seçeneğiyle) çakışmadan sığar mı? */

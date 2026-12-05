@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTerm } from './data/useTerm.ts';
 import { useTerms } from './data/useTerms.ts';
 import type { SolveRequest } from './solver/solve.ts';
-import { fitsSchedule, scheduleKey, sortSchedules, type SortKey } from './solver/stats.ts';
+import { fitsSchedule, scheduleKey, sortSchedules, weekendDays, type SortKey } from './solver/stats.ts';
 import { Compare } from './ui/Compare.tsx';
 import { useSolver } from './solver/useSolver.ts';
 import { useStore } from './state/store.ts';
@@ -137,6 +137,7 @@ export default function App() {
   }, [term, linkTick]);
 
   const courses = useMemo(() => term?.courses ?? [], [term]);
+  const termWeekendDays = useMemo(() => weekendDays(courses), [courses]);
   const req: SolveRequest | null = useMemo(
     () => (term && store.cart.length ? { courses, cart: store.cart, prefs: store.prefs } : null),
     [term, courses, store.cart, store.prefs],
@@ -445,7 +446,12 @@ export default function App() {
               );
             }}
           />
-          <PreferencesPanel prefs={store.prefs} onChange={store.setPrefs} defaultOpen={isWide()} />
+          <PreferencesPanel
+            prefs={store.prefs}
+            onChange={store.setPrefs}
+            defaultOpen={isWide()}
+            weekendDays={termWeekendDays}
+          />
           <Plans
             plans={store.savedPlans}
             canSave={store.cart.length > 0}
