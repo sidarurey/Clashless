@@ -31,7 +31,11 @@ function readCompleted(key: string, validCodes: Set<string>): string[] {
     const saved: unknown = JSON.parse(window.sessionStorage.getItem(key) ?? "[]");
     if (!Array.isArray(saved)) return [];
     return Array.from(
-      new Set(saved.filter((code): code is string => typeof code === "string" && validCodes.has(code))),
+      new Set(
+        saved.filter(
+          (code): code is string => typeof code === "string" && validCodes.has(code),
+        ),
+      ),
     );
   } catch {
     return [];
@@ -161,7 +165,12 @@ export function RegistrationMode({
             <p id="regmode-progress-label" role="status" aria-live="polite">
               Kayıt ilerlemesi: {completedCount} / {schedule.options.length} ders
             </p>
-            <button type="button" className="link" onClick={resetProgress} disabled={completedCount === 0}>
+            <button
+              type="button"
+              className="link"
+              onClick={resetProgress}
+              disabled={completedCount === 0}
+            >
               Sıfırla
             </button>
           </div>
