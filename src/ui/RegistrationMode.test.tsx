@@ -5,27 +5,35 @@ import type { Schedule } from '../solver/solve.ts';
 import { CMPE351 } from '../test-data/courses.ts';
 import { RegistrationMode } from './RegistrationMode.tsx';
 
-const option = buildOptions(CMPE351)[0]!;
+const options = buildOptions(CMPE351);
+const option = options[0]!;
 const schedule: Schedule = {
   options: [option],
   droppedCourses: [],
   conflictSlots: [],
   score: 0,
 };
+const alternateSchedule: Schedule = {
+  options: [options[1]!],
+  droppedCourses: [],
+  conflictSlots: [],
+  score: 1,
+};
 
-const renderMode = () =>
-  render(
-    <RegistrationMode
-      schedule={schedule}
-      schedules={[schedule]}
-      courses={[CMPE351]}
-      termLabel="2026 Güz"
-      shareUrl="https://clashless.vercel.app/"
-      onClose={() => {}}
-      retakes={new Set([CMPE351.code])}
-      electives={new Set()}
-    />,
-  );
+const modeFor = (activeSchedule: Schedule) => (
+  <RegistrationMode
+    schedule={activeSchedule}
+    schedules={[activeSchedule]}
+    courses={[CMPE351]}
+    termLabel="2026 Güz"
+    shareUrl="https://clashless.vercel.app/"
+    onClose={() => {}}
+    retakes={new Set([CMPE351.code])}
+    electives={new Set()}
+  />
+);
+
+const renderMode = (activeSchedule: Schedule = schedule) => render(modeFor(activeSchedule));
 
 describe('RegistrationMode', () => {
   beforeEach(() => window.sessionStorage.clear());
@@ -46,5 +54,17 @@ describe('RegistrationMode', () => {
     expect(screen.getByRole('checkbox', { name: checkboxName })).toBeChecked();
     await userEvent.click(screen.getByRole('button', { name: 'Sıfırla' }));
     expect(screen.getByRole('checkbox', { name: checkboxName })).not.toBeChecked();
+  });
+  it('keeps registration progress separate when switching schedules', async () => {
+    const checkboxName = "CMPE 351 SIS'te tamamlandı";
+    const view = renderMode();
+    await userEvent.click(screen.getByRole('checkbox', { name: checkboxName }));
+
+    view.rerender(modeFor(alternateSchedule));
+    expect(screen.getByText('Kayıt ilerlemesi: 0 / 1 ders')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: checkboxName })).not.toBeChecked();
+
+    view.rerender(modeFor(schedule));
+    expect(screen.getByRole('checkbox', { name: checkboxName })).toBeChecked();
   });
 });
