@@ -63,7 +63,11 @@ test('tercihler kapalı başlar, özet görünür; alt çubuktan açılır', asy
 
 test('dokunma alanları en az 44 px ve yatay taşma yok', async ({ page }) => {
   const small = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('.side button, .side select, .results-panel button')]
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        '.side button, .side select, .results-panel button, .foot a, .mobile-nav button',
+      ),
+    ]
       .filter((el) => el.offsetParent !== null)
       .map((el) => ({ t: el.textContent?.trim().slice(0, 20), h: el.getBoundingClientRect().height }))
       .filter((x) => x.h < 43.5),
