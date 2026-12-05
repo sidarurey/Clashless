@@ -121,7 +121,8 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
 - **Paylaşım linki:** sepet ve tercihler URL'de; öğrenci notları asla linke girmez.
 - **İnternetsiz çalışma:** site bir kez açıldıktan sonra ağ yavaşlasa ya da kesilse de son görülen veriyle
   çalışır ve bunu açıkça söyler (PWA); telefona uygulama gibi eklenebilir. Yeni sürüm çıkınca "Yenile" önerir;
-  beklenmeyen bir hatada beyaz ekran yerine kayıtlı verileri sıfırlama seçeneği çıkar.
+  beklenmeyen bir hatada beyaz ekran yerine kayıtlı verileri sıfırlama seçeneği çıkar. Cihazdaki kayıt açılışta
+  alan alan doğrulanır: bozulan bir alan (ör. tercihler) varsayılana döner, sepet ve planlar korunur.
 
 Yolda (Ocak 2027 sürümü): gerçek Bahar 2027 verisi, tüm fakülteler.
 

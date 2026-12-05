@@ -67,6 +67,8 @@ Doğruluk: rastgele 1200 örnekte kaba kuvvet aramasıyla aynı sonucu verdiği 
 
 - Ders durumu yalnız tarayıcıda; "Bu cihazda hatırla" seçilmezse diske de yazılmaz. Paylaşım linkine, kayıtlı
   planlara ve analitiğe girmez (analitiğe giden adresten `#…` kısmı silinir).
+- Cihazdaki kayıt (`clashless:v1`) açılışta zod ile alan alan doğrulanır (`src/state/restore.ts`): bozuk alan
+  varsayılana döner, bozuk sepet öğesi ya da plan atılır, sağlam alanlar kalır.
 - Analitik çerezsiz: Vercel Web Analytics (ziyaret) ve Speed Insights (açılış hızı).
 - Yazı tipi siteden yüklenir (Google'a istek gitmez). Sıkı CSP ve güvenlik başlıkları (`vercel.json`).
 
