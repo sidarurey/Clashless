@@ -365,6 +365,7 @@ export function buildDemoTerm(updatedAt = '2026-12-05'): Term {
       updatedAt,
       startDate: '2027-01-25',
       endDate: '2027-05-07',
+      registration: { start: '2027-01-18', end: '2027-01-22' },
       academicYear: YEAR,
     },
     SPECS.map((s): DetailFile => ({ code: s.code, academicYear: YEAR, detail: toDetail(s) })),

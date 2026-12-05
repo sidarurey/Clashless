@@ -20,6 +20,7 @@ import { MyStatus } from './ui/MyStatus.tsx';
 import { InstallHint } from './ui/InstallHint.tsx';
 import { MobileNav, type Section } from './ui/MobileNav.tsx';
 import { Plans } from './ui/Plans.tsx';
+import { countdownText, RegistrationMode } from './ui/RegistrationMode.tsx';
 import { PreferencesPanel } from './ui/Preferences.tsx';
 import { Results } from './ui/Results.tsx';
 import { TermSelect } from './ui/TermSelect.tsx';
@@ -141,6 +142,7 @@ export default function App() {
   const [sortKey, setSortKey] = useState<SortKey>('puan');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [regMode, setRegMode] = useState(false);
   // Gösterilen liste: seçilen ölçüte göre sıralı; istenirse yalnız favoriler (favori yoksa hepsi).
   const allSchedules = useMemo(() => solver.result?.schedules ?? [], [solver.result]);
   const favoriteSet = useMemo(() => {
@@ -246,8 +248,11 @@ export default function App() {
   }, [courses, status]);
 
   const canNativeShare = typeof navigator.share === 'function';
+  const shareUrl = () =>
+    `${window.location.origin}${window.location.pathname}${HASH_PREFIX}${encodeState(store)}`;
+  const countdown = term?.registration ? countdownText(term.registration) : null;
   const share = async () => {
-    const url = `${window.location.origin}${window.location.pathname}${HASH_PREFIX}${encodeState(store)}`;
+    const url = shareUrl();
     // Telefonda cihazın paylaşım menüsü (WhatsApp vb.); yoksa ya da hata verirse panoya kopyala.
     if (canNativeShare) {
       try {
@@ -273,6 +278,11 @@ export default function App() {
         <p className="tagline">Bilgi'nin dersleri, senin programın.</p>
         {terms.length > 0 && <TermSelect terms={terms} value={store.termId} onChange={store.setTerm} />}
       </header>
+      {countdown && (
+        <p className="note countdown" role="status">
+          {countdown}
+        </p>
+      )}
       {term?.demo && (
         <p className="note note-demo" role="status">
           <b>Örnek dönem:</b> ders saatleri, hocalar ve zorluk puanları uydurmadır; siteyi denemek için.
@@ -479,6 +489,7 @@ export default function App() {
               favoritesOnly={favoritesOnly}
               onFavoritesOnly={setFavoritesOnly}
               onCompare={() => setCompareOpen(true)}
+              onRegistrationMode={() => setRegMode(true)}
               courses={courses}
               index={index}
               onIndex={setIndex}
@@ -522,6 +533,16 @@ export default function App() {
           programCount={store.cart.length && solver.result ? solver.result.schedules.length : null}
           running={solver.running}
           onGo={goTo}
+        />
+      )}
+      {regMode && shown && view && (
+        <RegistrationMode
+          schedule={shown}
+          schedules={view.schedules}
+          courses={courses}
+          termLabel={term?.label ?? ''}
+          shareUrl={shareUrl()}
+          onClose={() => setRegMode(false)}
         />
       )}
       <footer className="foot">

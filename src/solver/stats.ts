@@ -135,3 +135,24 @@ export const scheduleKey = (s: { options: CourseOption[] }) =>
     .flatMap((o) => o.sectionIds)
     .sort()
     .join('|');
+
+/**
+ * "Section dolarsa": diğer dersler aynen kalırken bu dersin alınabileceği diğer section takımları
+ * (bulunan programlar içinden). Ders kodu → section kimliği dizileri.
+ */
+export function alternativesFor(
+  current: { options: CourseOption[] },
+  schedules: { options: CourseOption[] }[],
+): Map<string, string[][]> {
+  const sig = (o: CourseOption) => o.sectionIds.join('+');
+  const mine = new Map(current.options.map((o) => [o.courseCode, sig(o)]));
+  const out = new Map<string, string[][]>(current.options.map((o) => [o.courseCode, []]));
+  for (const s of schedules) {
+    if (s.options.length !== current.options.length) continue;
+    const diff = s.options.filter((o) => mine.get(o.courseCode) !== sig(o));
+    if (diff.length !== 1 || !mine.has(diff[0]!.courseCode)) continue;
+    const list = out.get(diff[0]!.courseCode)!;
+    if (!list.some((x) => x.join('+') === sig(diff[0]!))) list.push([...diff[0]!.sectionIds]);
+  }
+  return out;
+}

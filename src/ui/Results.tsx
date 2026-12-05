@@ -46,6 +46,8 @@ interface Props {
   favoritesOnly?: boolean;
   onFavoritesOnly?(value: boolean): void;
   onCompare?(): void;
+  /** Kayıt günü modunu aç */
+  onRegistrationMode?(): void;
 }
 
 /** Yazı alanındayken ok tuşları imleci oynatır; program değiştirmez. */
@@ -103,6 +105,7 @@ export function Results({
   favoritesOnly = false,
   onFavoritesOnly,
   onCompare,
+  onRegistrationMode,
 }: Props) {
   const [copied, setCopied] = useState(false);
   // Telefonda gün gün liste varsayılan: dar ekranda tablo hücreleri kesilir.
@@ -294,6 +297,11 @@ export function Results({
         >
           Kayıt listesini kopyala
         </button>
+        {onRegistrationMode && (
+          <button type="button" className="secondary" onClick={onRegistrationMode}>
+            Kayıt günü modu
+          </button>
+        )}
         <button
           type="button"
           className="secondary"

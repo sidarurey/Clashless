@@ -19,6 +19,8 @@ export interface TermMeta {
   endDate?: string;
   /** Ders yapılmayan günler (takvimde atlanır) */
   holidays?: string[];
+  /** Ders kaydı tarihleri */
+  registration?: { start: string; end: string };
   /** Dönem kimliği yıl içermiyorsa (örnek dönem) detay ve seçmeli dosyalarının akademik yılı */
   academicYear?: number;
 }
@@ -167,7 +169,7 @@ function main() {
   const label = arg('label');
   if (!id || !label) {
     console.error(
-      'Kullanım: npm run merge -- --term 2026-2 --label "2026-2027 Bahar" [--start 2027-01-25 --end 2027-04-22] [--holidays 2027-03-10,2027-03-11]',
+      'Kullanım: npm run merge -- --term 2026-2 --label "2026-2027 Bahar" [--start 2027-01-25 --end 2027-04-22] [--holidays 2027-03-10,2027-03-11] [--kayit 2027-01-18,2027-01-22]',
     );
     process.exit(1);
   }

@@ -1,0 +1,154 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Course } from '../data/schema.ts';
+import type { Schedule } from '../solver/solve.ts';
+import { alternativesFor, registrationList } from '../solver/stats.ts';
+import { QrCode } from './QrCode.tsx';
+
+const MONTHS = [
+  'Ocak',
+  'Şubat',
+  'Mart',
+  'Nisan',
+  'Mayıs',
+  'Haziran',
+  'Temmuz',
+  'Ağustos',
+  'Eylül',
+  'Ekim',
+  'Kasım',
+  'Aralık',
+];
+const parse = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+  return new Date(y, m - 1, d);
+};
+const DAY = 86_400_000;
+
+/** Kayıt takvimine göre kısa not; kayıt bittiyse null. */
+export function countdownText(reg: { start: string; end: string }, now = new Date()): string | null {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const start = parse(reg.start);
+  const end = parse(reg.end);
+  const range =
+    start.getMonth() === end.getMonth()
+      ? `${start.getDate()}–${end.getDate()} ${MONTHS[end.getMonth()]}`
+      : `${start.getDate()} ${MONTHS[start.getMonth()]} – ${end.getDate()} ${MONTHS[end.getMonth()]}`;
+  if (today < start) {
+    const days = Math.round((start.getTime() - today.getTime()) / DAY);
+    return days === 1
+      ? `Ders kaydı yarın başlıyor (${range}).`
+      : `Ders kaydına ${days} gün kaldı (${range}).`;
+  }
+  if (today > end) return null;
+  if (today.getTime() === end.getTime()) return 'Ders kaydında bugün son gün.';
+  if (today.getTime() === start.getTime())
+    return `Ders kaydı bugün başladı (${end.getDate()} ${MONTHS[end.getMonth()]}'a kadar).`;
+  return `Ders kaydı sürüyor (${end.getDate()} ${MONTHS[end.getMonth()]}'a kadar).`;
+}
+
+interface Props {
+  schedule: Schedule;
+  schedules: Schedule[];
+  courses: Course[];
+  termLabel: string;
+  /** Telefona aktarmak için paylaşım linki (QR) */
+  shareUrl: string;
+  onClose(): void;
+}
+
+/** Kayıt günü: büyük yazı, tek ekranda ders ve section kodları, tek tek kopyalama, dolarsa alternatif. */
+export function RegistrationMode({ schedule, schedules, courses, termLabel, shareUrl, onClose }: Props) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const [copied, setCopied] = useState('');
+  const byCode = new Map(courses.map((c) => [c.code, c]));
+  const alts = alternativesFor(schedule, schedules);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const copy = async (text: string, what: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(`${what} kopyalandı`);
+    } catch {
+      window.prompt('Bu metni kopyala:', text);
+    }
+  };
+  const short = (courseCode: string, id: string) => id.slice(courseCode.length + 1);
+
+  return (
+    <div className="regmode" role="dialog" aria-modal="true" aria-labelledby="regmode-title">
+      <div className="regmode-inner">
+        <div className="regmode-head">
+          <h2 id="regmode-title">Kayıt günü</h2>
+          <button ref={closeRef} type="button" className="secondary" onClick={onClose}>
+            Kapat
+          </button>
+        </div>
+        <p className="muted small">{termLabel}</p>
+        <ol className="regmode-list">
+          {schedule.options.map((o) => (
+            <li key={o.courseCode} aria-label={o.courseCode}>
+              <div className="regmode-row">
+                <button
+                  type="button"
+                  className="regmode-code"
+                  aria-label={`${o.courseCode} kodunu kopyala`}
+                  onClick={() => copy(o.courseCode, o.courseCode)}
+                >
+                  {o.courseCode} <span aria-hidden="true">⧉</span>
+                </button>
+                <span className="regmode-sections">
+                  {o.sectionIds.map((id) => short(o.courseCode, id)).join(' + ')}
+                </span>
+              </div>
+              <p className="muted small">{byCode.get(o.courseCode)?.name}</p>
+              {(alts.get(o.courseCode) ?? []).length > 0 && (
+                <p className="small">
+                  {'Dolarsa: '}
+                  {alts
+                    .get(o.courseCode)!
+                    .slice(0, 4)
+                    .map((ids) => ids.map((id) => short(o.courseCode, id)).join(' + '))
+                    .join(' · ')}
+                </p>
+              )}
+            </li>
+          ))}
+        </ol>
+        <p>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => copy(registrationList(schedule.options), 'Liste')}
+          >
+            Tümünü kopyala
+          </button>
+        </p>
+        <p className="sr-only" role="status">
+          {copied}
+        </p>
+        <details className="regmode-help">
+          <summary>Nasıl kullanılır?</summary>
+          <ol className="small">
+            <li>SIS'te ders kayıt ekranını aç.</li>
+            <li>Ders koduna dokunup kopyala, SIS'te aramaya yapıştır.</li>
+            <li>Listede yazan section'ı (ve varsa lab/PS'ini) seçip ekle.</li>
+            <li>Section dolmuşsa "Dolarsa" satırındaki alternatifi dene; programın geri kalanı bozulmaz.</li>
+          </ol>
+          <p className="muted small">
+            Clashless resmi değildir; kayıt SIS'te yapılır, son kontrol SIS'tedir.
+          </p>
+        </details>
+        <div className="regmode-qr">
+          <QrCode text={shareUrl} label="Telefona aktar: bu kodu telefonun kamerasıyla okut" size={180} />
+          <p className="small">Telefonun kamerasıyla okut: aynı program telefonunda açılır.</p>
+        </div>
+      </div>
+    </div>
+  );
+}

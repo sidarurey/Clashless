@@ -1239,3 +1239,73 @@ button.block {
     min-height: 44px;
   }
 }
+
+/* Kayıt günü */
+.app > .countdown {
+  width: calc(100% - 2rem);
+  max-width: calc(1280px - 2rem);
+  margin: 0 auto 0.5rem;
+  box-sizing: border-box;
+  font-weight: 600;
+}
+.regmode {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--paper) 96%, transparent);
+  overflow-y: auto;
+  padding: 1rem;
+}
+.regmode-inner {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+.regmode-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.regmode-head h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.regmode-list {
+  padding-left: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.regmode-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.regmode-code {
+  font-size: 1.5rem;
+  font-weight: 800;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 0.25rem 0.6rem;
+  cursor: pointer;
+  min-height: 44px;
+}
+.regmode-sections {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.regmode-list p {
+  margin: 0.15rem 0 0;
+}
+.regmode-qr {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.qr {
+  border-radius: 8px;
+  background: #fff;
+}
