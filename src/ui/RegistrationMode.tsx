@@ -34,6 +34,7 @@ export function RegistrationMode({
   const closeRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
+  const copiedTimerRef = useRef<number | null>(null);
   onCloseRef.current = onClose;
   const [copied, setCopied] = useState('');
   // SIS'te eklenen dersler: ders kodu → işaretlendiği andaki section'lar. Yedeğe geçince diğer işaretler kalır.
@@ -55,6 +56,7 @@ export function RegistrationMode({
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
       others.forEach((el) => (el.inert = false));
       previous?.focus?.();
     };
@@ -64,6 +66,11 @@ export function RegistrationMode({
     try {
       await navigator.clipboard.writeText(text);
       setCopied(`${what} kopyalandı`);
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = window.setTimeout(() => {
+        copiedTimerRef.current = null;
+        setCopied('');
+      }, 2000);
     } catch {
       window.prompt('Bu metni kopyala:', text);
     }
@@ -129,55 +136,70 @@ export function RegistrationMode({
           <section key={g.title}>
             {groups.length > 1 && <h3 className="regmode-step">{g.title}</h3>}
             <ol className="regmode-list">
-              {g.options.map((o) => (
-                <li key={o.courseCode} aria-label={o.courseCode}>
-                  <div className="regmode-row">
-                    <button
-                      type="button"
-                      className="regmode-code"
-                      aria-label={`${o.courseCode} kodunu kopyala`}
-                      onClick={() => copy(o.courseCode, o.courseCode)}
-                    >
-                      {o.courseCode} <span aria-hidden="true">⧉</span>
-                    </button>
-                    <span className="regmode-sections">
-                      {o.sectionIds.map((id) => short(o.courseCode, id)).join(' + ')}
-                    </span>
-                  </div>
-                  <label className="regmode-complete">
-                    <input
-                      type="checkbox"
-                      aria-label={`${o.courseCode} SIS'te eklendi`}
-                      checked={Boolean(registered[o.courseCode])}
-                      onChange={(e) => {
-                        const next = { ...registered };
-                        if (e.target.checked) next[o.courseCode] = o.sectionIds;
-                        else delete next[o.courseCode];
-                        setRegistered(next);
-                      }}
-                    />
-                    <span>SIS'te eklendi</span>
-                  </label>
-                  {registered[o.courseCode] &&
-                    shortIds(o.courseCode, registered[o.courseCode]!) !==
-                      shortIds(o.courseCode, o.sectionIds) && (
-                      <p className="warn">
-                        {`SIS'te ${shortIds(o.courseCode, registered[o.courseCode]!)} ile işaretledin; bu programda ${shortIds(o.courseCode, o.sectionIds)}. SIS'teki kaydını kontrol et.`}
+              {g.options.map((o) => {
+                const courseCodeCopied = copied === `${o.courseCode} kopyalandı`;
+                return (
+                  <li key={o.courseCode} aria-label={o.courseCode}>
+                    <div className="regmode-row">
+                      <button
+                        type="button"
+                        className="regmode-code"
+                        aria-label={
+                          courseCodeCopied
+                            ? `${o.courseCode}, ✓ Kopyalandı`
+                            : `${o.courseCode} kodunu kopyala`
+                        }
+                        onClick={() => copy(o.courseCode, o.courseCode)}
+                      >
+                        <span className="regmode-code-label" aria-hidden="true">
+                          {courseCodeCopied ? '✓ Kopyalandı' : o.courseCode}
+                        </span>
+                        <span className="regmode-code-reserve" aria-hidden="true">
+                          ✓ Kopyalandı
+                        </span>
+                        <span className="regmode-code-icon" aria-hidden="true">
+                          ⧉
+                        </span>
+                      </button>
+                      <span className="regmode-sections">
+                        {o.sectionIds.map((id) => short(o.courseCode, id)).join(' + ')}
+                      </span>
+                    </div>
+                    <label className="regmode-complete">
+                      <input
+                        type="checkbox"
+                        aria-label={`${o.courseCode} SIS'te eklendi`}
+                        checked={Boolean(registered[o.courseCode])}
+                        onChange={(e) => {
+                          const next = { ...registered };
+                          if (e.target.checked) next[o.courseCode] = o.sectionIds;
+                          else delete next[o.courseCode];
+                          setRegistered(next);
+                        }}
+                      />
+                      <span>SIS'te eklendi</span>
+                    </label>
+                    {registered[o.courseCode] &&
+                      shortIds(o.courseCode, registered[o.courseCode]!) !==
+                        shortIds(o.courseCode, o.sectionIds) && (
+                        <p className="warn">
+                          {`SIS'te ${shortIds(o.courseCode, registered[o.courseCode]!)} ile işaretledin; bu programda ${shortIds(o.courseCode, o.sectionIds)}. SIS'teki kaydını kontrol et.`}
+                        </p>
+                      )}
+                    <p className="muted small">{byCode.get(o.courseCode)?.name}</p>
+                    {(alts.get(o.courseCode) ?? []).length > 0 && (
+                      <p className="small">
+                        {'Dolarsa: '}
+                        {alts
+                          .get(o.courseCode)!
+                          .slice(0, 4)
+                          .map((ids) => ids.map((id) => short(o.courseCode, id)).join(' + '))
+                          .join(' · ')}
                       </p>
                     )}
-                  <p className="muted small">{byCode.get(o.courseCode)?.name}</p>
-                  {(alts.get(o.courseCode) ?? []).length > 0 && (
-                    <p className="small">
-                      {'Dolarsa: '}
-                      {alts
-                        .get(o.courseCode)!
-                        .slice(0, 4)
-                        .map((ids) => ids.map((id) => short(o.courseCode, id)).join(' + '))
-                        .join(' · ')}
-                    </p>
-                  )}
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ol>
           </section>
         ))}
