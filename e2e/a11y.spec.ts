@@ -50,6 +50,14 @@ test('ana akış ve açılan paneller erişilebilir', async ({ page }) => {
   await page.getByRole('button', { name: 'Gün gün' }).click();
   expect(await scan(page)).toEqual([]);
 
+  // Ders durumu tablosu açıkken; dar ekranda sayfa yatay taşmaz (kaydırma tablonun içinde).
+  await page.getByText(/^Ders durumu tablosu \(/).click();
+  await expect(page.getByRole('table', { name: 'Ders durumu tablosu' })).toBeVisible();
+  expect(await scan(page)).toEqual([]);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(0);
+
   // Tercihler açıkken.
   const preferences = page.locator('details.prefs-box');
   if (!(await preferences.evaluate((el) => (el as HTMLDetailsElement).open))) {
