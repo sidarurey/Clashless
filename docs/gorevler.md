@@ -1,12 +1,12 @@
 # Clashless görev listesi
 
 Bu liste ajanlara (ChatGPT/Codex) ve katkıcılara verilen işlerdir. Her görev **bir PR**'dır; PR başlığı görev
-numarasıyla başlar (`G-014: …`). Kurallar: [AGENTS.md](../AGENTS.md). Önce "İlk sıra" bölümündekiler.
+numarasıyla başlar (`G-014: …`). Kurallar: [katki-kurallari.md](katki-kurallari.md). Önce "İlk sıra" bölümündekiler.
 
 Biçim: **Numara** (öncelik · boy) Başlık — ne. **Kabul:** neler doğru olmalı. **Test:** hangi test eklenmeli.
 Öncelik: P1 önce, P3 sonra. Boy: S (yarım gün), M (1–2 gün), L (daha fazla; parçalara böl).
 
-Genel kabul (her görevde geçerli, ayrıca yazılmaz): AGENTS.md'ye uyar; `lint/test/build/e2e` sıfırla biter; telefonda
+Genel kabul (her görevde geçerli, ayrıca yazılmaz): katki-kurallari.md'ye uyar; `lint/test/build/e2e` sıfırla biter; telefonda
 (320 px) çalışır; metin doğru Türkçe; README ve ilgili belge güncellenir; eski testler değiştirilmeden geçer (değişmesi
 gerekiyorsa PR'da nedeni yazılır).
 
@@ -291,7 +291,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003.
 
 - **G-195** (P2·S) README İngilizce özet — CV için kısa bölüm.
 - **G-196** (P2·S) Çözücü diyagramı — mimari belgede SVG.
-- **G-197** (P3·S) İnsanlar için kısa CONTRIBUTING.md — AGENTS.md'ye bağlantı, yerelde çalıştırma.
+- **G-197** (P3·S) İnsanlar için kısa CONTRIBUTING.md — katki-kurallari.md'ye bağlantı, yerelde çalıştırma.
 - **G-198** (P2·S) Demo videosu — Playwright videosu ile 30 sn akış, README'de GIF.
 - **G-199** (P3·S) Karar kayıtları (ADR) — sunucusuz mimari, yer imi, zorluk puanı.
 - **G-200** (P3·S) CHANGELOG.md.

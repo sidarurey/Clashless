@@ -1,12 +1,10 @@
 node_modules/
 dist/
 dist-tools/
-.superpowers/
 coverage/
 test-results/
 playwright-report/
 .vercel/
 .DS_Store
-.claude/
 *.tsbuildinfo
 public/yer-imi.html
