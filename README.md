@@ -175,7 +175,8 @@ npm run dev
 ## Teknoloji
 
 Vite · React 18 · TypeScript (strict) · Tailwind CSS · zod · zustand · Web Worker · PWA (Workbox) ·
-Vitest + Testing Library · Playwright (masaüstü, telefon, 320 px; axe erişilebilirlik denetimi) · GitHub Actions ·
+Vitest + Testing Library · Playwright (masaüstü, telefon, 320 px; axe erişilebilirlik denetimi ana sayfa, ders ayrıntısı,
+tercihler, karşılaştırma ve kayıt modunu kapsar) · GitHub Actions ·
 Vercel (Web Analytics, Speed Insights)
 
 ## Proje belgeleri

@@ -16,7 +16,7 @@ const scan = async (page: import('@playwright/test').Page) => {
     );
 };
 
-test('ana sayfa ve sonuçlar erişilebilir', async ({ page }) => {
+test('ana akış ve açılan paneller erişilebilir', async ({ page }) => {
   await mockData(page);
   await page.goto('/');
   await expect(page.getByText('Veri güncellemesi: 4 Aralık 2026')).toBeVisible();
@@ -26,6 +26,20 @@ test('ana sayfa ve sonuçlar erişilebilir', async ({ page }) => {
   await search.press('Enter');
   await expect(page.getByText(/program bulundu/)).toBeAttached();
   expect(await scan(page)).toEqual([]);
+
+  // Ders ayrıntısı açıkken.
+  await page.locator('details.cart-more').first().locator('summary').click();
+  expect(await scan(page)).toEqual([]);
+
+  // İki favori program yan yana karşılaştırılırken.
+  await page.getByRole('button', { name: '☆ Favori' }).click();
+  await page.getByRole('button', { name: 'Sonraki program' }).click();
+  await page.getByRole('button', { name: '☆ Favori' }).click();
+  await page.getByRole('button', { name: 'Karşılaştır' }).click();
+  await expect(page.getByRole('heading', { name: 'Favorileri karşılaştır' })).toBeVisible();
+  expect(await scan(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Karşılaştırmayı kapat' }).click();
+
   // Ders durumu yüklüyken (öneri düğmeleri) ve gün gün listede de
   await page.getByText('Ders durumumu ekle (isteğe bağlı)').click();
   await page
@@ -34,5 +48,17 @@ test('ana sayfa ve sonuçlar erişilebilir', async ({ page }) => {
   await page.getByRole('button', { name: 'Ders durumumu yükle' }).click();
   await expect(page.getByRole('region', { name: 'Ders durumum' })).toBeVisible();
   await page.getByRole('button', { name: 'Gün gün' }).click();
+  expect(await scan(page)).toEqual([]);
+
+  // Tercihler açıkken.
+  const preferences = page.locator('details.prefs-box');
+  if (!(await preferences.evaluate((el) => (el as HTMLDetailsElement).open))) {
+    await preferences.locator('summary').click();
+  }
+  expect(await scan(page)).toEqual([]);
+
+  // Kayıt günü penceresi açıkken.
+  await page.getByRole('button', { name: 'Kayıt günü modu' }).click();
+  await expect(page.getByRole('dialog', { name: 'Kayıt günü' })).toBeVisible();
   expect(await scan(page)).toEqual([]);
 });
