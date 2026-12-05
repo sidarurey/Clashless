@@ -23,6 +23,8 @@ const wireSchema = z.object({
   ),
   f: z.array(z.number().int().min(0).max(6)).optional(),
   h: z.number().int().min(9).max(22).nullable().optional(),
+  /** En geç ders saati (sonradan eklendi; eski linklerde yok) */
+  n: z.number().int().min(9).max(22).optional(),
   g: z.boolean().optional(),
   m: z.number().int().min(0).max(20).optional(),
   b: z
@@ -64,6 +66,7 @@ export function encodeState(s: SharedState): string {
       })),
       f: s.prefs.freeDays.length ? s.prefs.freeDays : undefined,
       h: s.prefs.earliestHour ?? undefined,
+      n: s.prefs.latestHour ?? undefined,
       g: s.prefs.minimizeGaps,
       m: s.prefs.maxConflictHours || undefined,
       b: s.prefs.blocked.length ? s.prefs.blocked.map((x) => [x.day, x.from, x.to]) : undefined,
@@ -101,6 +104,7 @@ export function decodeState(
   const prefs: Preferences = {
     freeDays: (parsed.f ?? DEFAULT_PREFS.freeDays) as Preferences['freeDays'],
     earliestHour: parsed.h ?? DEFAULT_PREFS.earliestHour,
+    latestHour: parsed.n ?? DEFAULT_PREFS.latestHour,
     minimizeGaps: parsed.g ?? DEFAULT_PREFS.minimizeGaps,
     maxConflictHours: parsed.m ?? DEFAULT_PREFS.maxConflictHours,
     blocked: (parsed.b ?? []).map(([day, from, to]) => ({ day: day as Day, from, to })),

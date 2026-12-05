@@ -20,6 +20,7 @@ const cartItem = z.object({
 const prefFields: { [K in keyof Preferences]: z.ZodType<Preferences[K], z.ZodTypeDef, unknown> } = {
   freeDays: z.array(day),
   earliestHour: hour.nullable(),
+  latestHour: hour.nullable(),
   minimizeGaps: z.boolean(),
   maxConflictHours: z.number().int().min(0),
   blocked: z.array(z.object({ day, from: hour, to: hour })),

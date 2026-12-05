@@ -50,6 +50,12 @@ const PREF_RELAXATIONS: {
     label: 'En erken saat sınırını kaldır',
     reason: 'en erken saat sınırın',
   },
+  {
+    active: (p) => p.latestHour !== null,
+    change: { latestHour: null },
+    label: 'En geç saat sınırını kaldır',
+    reason: 'en geç saat sınırın',
+  },
 ];
 
 export function diagnose(req: SolveRequest): Diagnosis {

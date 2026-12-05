@@ -10,6 +10,7 @@ const state: SharedState = {
   prefs: {
     freeDays: [4],
     earliestHour: 10,
+    latestHour: 18,
     minimizeGaps: false,
     maxConflictHours: 1,
     blocked: [],
@@ -71,5 +72,12 @@ describe('urlState — yeni tercihler', () => {
       },
     };
     expect(decodeState(encodeState(s2), known)?.state.prefs).toEqual(s2.prefs);
+  });
+
+  it('en geç saat alanı olmayan eski link açılır; sınır yok sayılır', () => {
+    // Sınır yokken link yeni alanı hiç taşımaz: eski sürümün ürettiği linkle aynıdır.
+    const old = encodeState({ ...state, prefs: { ...state.prefs, latestHour: null } });
+    expect(decodeState(old, known)?.state.prefs.latestHour).toBeNull();
+    expect(decodeState(encodeState(state), known)?.state.prefs.latestHour).toBe(18);
   });
 });

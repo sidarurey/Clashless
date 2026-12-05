@@ -9,6 +9,7 @@ describe('store', () => {
     expect(DEFAULT_PREFS).toEqual({
       freeDays: [],
       earliestHour: null,
+      latestHour: null,
       minimizeGaps: true,
       maxConflictHours: 0,
       blocked: [],

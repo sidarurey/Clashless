@@ -22,6 +22,8 @@ export interface BlockedTime {
 export interface Preferences {
   freeDays: Day[];
   earliestHour: number | null;
+  /** "18:00'den sonra ders olmasın": bu saatte ve sonra başlayan blok yok; null = sınır yok */
+  latestHour: number | null;
   minimizeGaps: boolean;
   maxConflictHours: number;
   /** "Salı 13–15 işteyim": bu saatlere ders konmaz */
@@ -35,6 +37,7 @@ export interface Preferences {
 export const DEFAULT_PREFS: Preferences = {
   freeDays: [],
   earliestHour: null,
+  latestHour: null,
   minimizeGaps: true,
   maxConflictHours: 0,
   blocked: [],
@@ -89,6 +92,9 @@ const TIME_BUDGET_MS = 1500;
 
 export function allowedOptions(course: Course, item: CartItem, prefs: Preferences): CourseOption[] {
   const early = prefs.earliestHour === null ? 0 : (1 << Math.max(0, prefs.earliestHour - FIRST_HOUR)) - 1;
+  // latestHour ve sonrası: 9:00–22:00 için 14 bitlik haftada üst bitler.
+  const late =
+    prefs.latestHour === null ? 0 : ~((1 << Math.max(0, prefs.latestHour - FIRST_HOUR)) - 1) & 0x3fff;
   return buildOptions(course, { allowCrossLab: item.allowCrossLab }).filter((o) => {
     if (item.pinnedSectionIds?.length && !item.pinnedSectionIds.every((id) => o.sectionIds.includes(id)))
       return false;
@@ -98,6 +104,7 @@ export function allowedOptions(course: Course, item: CartItem, prefs: Preference
       for (let h = b.from; h <= b.to; h++) if (o.mask[b.day]! & (1 << (h - FIRST_HOUR))) return false;
     if (prefs.lunchBreak && violatesLunch(o.mask)) return false;
     if (early) for (let d = 0; d < 7; d++) if (o.mask[d]! & early) return false;
+    if (late) for (let d = 0; d < 7; d++) if (o.mask[d]! & late) return false;
     return true;
   });
 }

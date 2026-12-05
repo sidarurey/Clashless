@@ -52,6 +52,12 @@ describe('solve — tercihler', () => {
     expect(r.schedules.map(ids)).toEqual([['A 101.02', 'B 101.02']]);
   });
 
+  it('en geç saatten sonra ders koymaz (18:00 sınırı 18:00 bloğunu da dışlar)', () => {
+    const L = course('L 101', [sec('L 101', '01', [[0, [17, 18]]]), sec('L 101', '02', [[1, [16, 17]]])]);
+    const r = solve({ courses: [L], cart: cartOf(['L 101']), prefs: prefs({ latestHour: 18 }) });
+    expect(r.schedules.map(ids)).toEqual([['L 101.02']]);
+  });
+
   it('sabitlenen şube dışını kullanmaz, hariç tutulanı hiç kullanmaz', () => {
     const cart: CartItem[] = [
       { courseCode: 'A 101', required: true, allowCrossLab: false, pinnedSectionIds: ['A 101.02'] },
