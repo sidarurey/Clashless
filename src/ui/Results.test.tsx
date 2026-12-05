@@ -27,9 +27,9 @@ describe('Results', () => {
     expect(screen.getAllByText('CMPE 351.01').length).toBeGreaterThan(0);
   });
 
-  it('sınır aşılınca ilk 200 notu', () => {
+  it('sınır aşılınca en iyi 200 notu', () => {
     render(<Results result={result(200, true)} courses={[CMPE351]} index={0} onIndex={() => {}} />);
-    expect(screen.getByText('İlk 200 program gösteriliyor')).toBeInTheDocument();
+    expect(screen.getByText('En iyi 200 program gösteriliyor')).toBeInTheDocument();
   });
 
   it('sonraki programa geçer', async () => {
@@ -76,7 +76,7 @@ describe('Results', () => {
       difficulty: { overall: 6.1, components: [], workloadScore: 5, tags: [] },
     };
     render(<Results result={result(1)} courses={[c]} index={0} onIndex={() => {}} />);
-    expect(screen.getByText('Ders yükü: 153 saat · ortalama zorluk 6.1/10')).toBeInTheDocument();
+    expect(screen.getByTestId('stats')).toHaveTextContent('ders yükü 153 saat · ortalama zorluk 6.1/10');
   });
 
   it('dönem tarihleri varsa takvim dosyası indirir', async () => {

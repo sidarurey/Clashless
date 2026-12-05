@@ -9,24 +9,46 @@ interface Props {
   /** Ders kodu → kısa etiket (örn. "tekrar alınabilir", "ön koşul eksik"). */
   badges?: Map<string, string[]>;
   hidden?: Set<string>;
+  /** Ders gösterilen programa sığar mı? (program yoksa verilmez) */
+  fits?(code: string): boolean;
 }
 
 const MAX_RESULTS = 30;
 
-export function CourseSearch({ courses, inCart, onAdd, badges, hidden }: Props) {
+export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits }: Props) {
   const [q, setQ] = useState('');
   const id = useId();
-  const index = useMemo(() => courses.map((c) => ({ c, key: searchKey(`${c.code} ${c.name}`) })), [courses]);
+  // Kod, ad ve hoca adlarıyla aranır.
+  const index = useMemo(
+    () =>
+      courses.map((c) => {
+        const hocalar = new Set(c.sections.flatMap((s) => s.sessions.flatMap((x) => x.instructors)));
+        return { c, key: searchKey(`${c.code} ${c.name}`), people: searchKey([...hocalar].join('|')) };
+      }),
+    [courses],
+  );
   const key = searchKey(q);
   const [easyFirst, setEasyFirst] = useState(false);
+  const [onlyFits, setOnlyFits] = useState(false);
   const matched = key
-    ? index.filter(({ c, key: k }) => k.includes(key) && !inCart.has(c.code) && !hidden?.has(c.code))
+    ? index.filter(
+        ({ c, key: k, people }) =>
+          (k.includes(key) || (key.length >= 3 && people.includes(key))) &&
+          !inCart.has(c.code) &&
+          !hidden?.has(c.code) &&
+          (!onlyFits || !fits || fits(c.code)),
+      )
     : [];
   const results = (
     easyFirst
       ? [...matched].sort((a, b) => (a.c.difficulty?.overall ?? 99) - (b.c.difficulty?.overall ?? 99))
       : matched
   ).slice(0, MAX_RESULTS);
+
+  const add = (code: string) => {
+    onAdd(code);
+    setQ('');
+  };
 
   return (
     <div className="search">
@@ -36,13 +58,25 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden }: Props) 
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Kod ya da ad: cmpe351, veritabanı…"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && results[0]) {
+            e.preventDefault();
+            add(results[0].c.code);
+          }
+        }}
+        placeholder="Kod, ad ya da hoca: cmpe351, veritabanı…"
         autoComplete="off"
       />
       <label className="check small">
         <input type="checkbox" checked={easyFirst} onChange={(e) => setEasyFirst(e.target.checked)} />
         Kolaydan zora sırala
       </label>
+      {fits && (
+        <label className="check small">
+          <input type="checkbox" checked={onlyFits} onChange={(e) => setOnlyFits(e.target.checked)} />
+          Yalnızca programıma sığanlar
+        </label>
+      )}
       <p className="sr-only" aria-live="polite">
         {key ? `${results.length} ders bulundu` : ''}
       </p>
@@ -51,19 +85,19 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden }: Props) 
         <ul className="results">
           {results.map(({ c }) => (
             <li key={c.code}>
-              <button
-                type="button"
-                onClick={() => {
-                  onAdd(c.code);
-                  setQ('');
-                }}
-              >
+              <button type="button" onClick={() => add(c.code)}>
                 <b>{c.code}</b> {c.name}
                 {badges?.get(c.code)?.map((b) => (
                   <span key={b} className="badge">
                     {b}
                   </span>
                 ))}
+                {fits &&
+                  (fits(c.code) ? (
+                    <span className="badge badge-fit">sığar</span>
+                  ) : (
+                    <span className="badge badge-clash">çakışır</span>
+                  ))}
               </button>
             </li>
           ))}

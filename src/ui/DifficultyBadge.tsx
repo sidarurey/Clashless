@@ -4,6 +4,11 @@ import type { DifficultyEstimate } from '../data/schema.ts';
 const LABEL: Record<string, string> = { 'Ara Sınav': 'Ara sınav', 'Dönem Sonu Sınavı': 'Final' };
 const label = (type: string) => LABEL[type] ?? type;
 
+/** Her zorluk puanının yanında, tıklamadan görünen kaynak notu. İzin e-postasında bu cümle birebir alıntılanır. */
+export const DIFFICULTY_NOTE =
+  "Ders müfredatından tahmin; hocayı ya da section'ı değerlendirmez, öğrenci görüşü değildir.";
+export const SAMPLE_DIFFICULTY_NOTE = 'Örnek puan: bu dönem gerçek değil, puan uydurmadır.';
+
 export function DifficultyBadge({ difficulty }: { difficulty?: DifficultyEstimate }) {
   const [open, setOpen] = useState(false);
   if (!difficulty) return <span className="diff diff-none">Zorluk: veri yok</span>;
@@ -22,6 +27,9 @@ export function DifficultyBadge({ difficulty }: { difficulty?: DifficultyEstimat
       >
         {summary}
       </button>
+      <p className="diff-source muted small">
+        {difficulty.source === 'ornek' ? SAMPLE_DIFFICULTY_NOTE : DIFFICULTY_NOTE}
+      </p>
       {open && (
         <div className="diff-detail">
           <ul>
@@ -45,11 +53,15 @@ export function DifficultyBadge({ difficulty }: { difficulty?: DifficultyEstimat
               ))}
             </p>
           )}
-          <p className="muted small">
-            Kaynak: Clashless, dersin ECTS müfredatından tahmin etti (haftalık konular, not dağılımı, ön
-            koşullar, ders yükü; yapay zekâ desteğiyle). Ders içeriğinin zorluğudur; hocayı ya da section'ı
-            değerlendirmez, öğrenci görüşü değildir. <a href="/zorluk.html">Nasıl hesaplanıyor?</a>
-          </p>
+          {difficulty.source === 'ornek' ? (
+            <p className="muted small">Örnek veri; gerekçeler gerçek ders değerlendirmesi değildir.</p>
+          ) : (
+            <p className="muted small">
+              Kaynak: Clashless, dersin ECTS müfredatından tahmin etti (haftalık konular, not dağılımı, ön
+              koşullar, ders yükü; yapay zekâ desteğiyle). Ders içeriğinin zorluğudur; hocayı ya da section'ı
+              değerlendirmez, öğrenci görüşü değildir. <a href="/zorluk.html">Nasıl hesaplanıyor?</a>
+            </p>
+          )}
         </div>
       )}
     </div>

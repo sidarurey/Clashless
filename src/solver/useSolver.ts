@@ -4,6 +4,18 @@ import type { SolveRequest } from './solve.ts';
 
 export interface SolverState extends Partial<SolveOutput> {
   running: boolean;
+  /** Hesaplama hata verdi (uygulama çökmesin diye yakalandı) */
+  error?: string;
+}
+
+const COMPUTE_ERROR = 'Program hesaplanamadı. Sayfayı yenileyip tekrar dene; sorun sürerse sepeti değiştir.';
+
+function safeCompute(req: SolveRequest): SolverState {
+  try {
+    return { ...compute(req), running: false };
+  } catch {
+    return { running: false, error: COMPUTE_ERROR };
+  }
 }
 
 function requestKey(req: SolveRequest | null): string {
@@ -44,6 +56,8 @@ export function useSolver(req: SolveRequest | null): SolverState {
   }, []);
 
   const busy = useRef(false);
+  /** Çöken worker sayısı: ilkinde yeni worker denenir, ikincisinde eşzamanlı yedeğe geçilir. */
+  const crashes = useRef(0);
 
   useEffect(() => {
     const current = reqRef.current;
@@ -55,8 +69,8 @@ export function useSolver(req: SolveRequest | null): SolverState {
     const id = ++seq.current;
     setState((s) => ({ ...s, running: true }));
     if (worker === null) {
-      const out = compute(current);
-      if (id === seq.current) setState({ ...out, running: false });
+      const out = safeCompute(current);
+      if (id === seq.current) setState(out);
       return;
     }
     if (busy.current) {
@@ -76,19 +90,22 @@ export function useSolver(req: SolveRequest | null): SolverState {
       setState({ ...out, running: false });
     };
     const onError = () => {
-      // Worker çöktü: ana iş parçacığında hesaplamaya geç.
+      // Worker çöktü (ya da mesaj okunamadı): önce bir kez yeni worker dene, yine olmazsa ana iş parçacığına geç.
       busy.current = false;
       worker.terminate();
-      workerRef.current = null;
-      setWorker(null);
+      const next = ++crashes.current < 2 ? createWorker() : null;
+      workerRef.current = next;
+      setWorker(next);
     };
     worker.addEventListener('message', onMessage);
     worker.addEventListener('error', onError);
+    worker.addEventListener('messageerror', onError);
     busy.current = true;
     worker.postMessage({ id, req: current });
     return () => {
       worker.removeEventListener('message', onMessage);
       worker.removeEventListener('error', onError);
+      worker.removeEventListener('messageerror', onError);
     };
   }, [key, worker]);
 

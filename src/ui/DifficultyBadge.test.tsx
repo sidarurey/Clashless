@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { DifficultyBadge } from './DifficultyBadge.tsx';
+import { DIFFICULTY_NOTE, DifficultyBadge } from './DifficultyBadge.tsx';
 
 const d = {
   overall: 6.1,
@@ -27,12 +27,23 @@ describe('DifficultyBadge', () => {
     expect(screen.getByText('Dönem boyu proje.')).toBeInTheDocument();
     expect(screen.getByText('Proje ağırlıklı')).toBeInTheDocument();
     expect(screen.getByText(/Clashless, dersin ECTS müfredatından tahmin etti/)).toBeInTheDocument();
-    expect(screen.getByText(/hocayı ya da section'ı değerlendirmez/)).toBeInTheDocument();
+    expect(screen.getAllByText(/hocayı ya da section'ı değerlendirmez/)).toHaveLength(2);
     expect(screen.getByRole('link', { name: 'Nasıl hesaplanıyor?' })).toHaveAttribute('href', '/zorluk.html');
   });
 
   it('veri yoksa söyler', () => {
     render(<DifficultyBadge />);
     expect(screen.getByText('Zorluk: veri yok')).toBeInTheDocument();
+  });
+});
+
+describe('DifficultyBadge: kaynak notu her zaman görünür (hoca geri bildirimi)', () => {
+  it('tıklamadan da "müfredattan tahmin, hoca değerlendirmesi değil" yazar', () => {
+    render(<DifficultyBadge difficulty={{ ...d, source: 'mufredat-tahmini' }} />);
+    expect(screen.getByText(DIFFICULTY_NOTE)).toBeVisible();
+  });
+  it('örnek dönemde uydurma olduğunu yazar', () => {
+    render(<DifficultyBadge difficulty={{ ...d, source: 'ornek' }} />);
+    expect(screen.getByText(/Örnek puan/)).toBeVisible();
   });
 });

@@ -1,11 +1,12 @@
 import type { Course } from '../data/schema.ts';
 import { termLoad } from '../difficulty/estimate.ts';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { advisorText } from '../export/advisor.ts';
 import { scheduleToIcs, type TermDates } from '../export/ics.ts';
 import { gridLayout, renderPng } from '../export/png.ts';
 import type { SolveResult } from '../solver/solve.ts';
-import { slotsSentence } from './format.ts';
+import { registrationList, scheduleStats } from '../solver/stats.ts';
+import { hourLabel, slotsSentence } from './format.ts';
 import { WeeklyGrid } from './WeeklyGrid.tsx';
 
 interface Props {
@@ -22,7 +23,16 @@ interface Props {
   /** Hariç tutulan section'lar ve geri alma (M15) */
   excluded?: { courseCode: string; sectionId: string }[];
   onUnexclude?(courseCode: string, sectionId: string): void;
+  /** "Bu programı kilitle": gösterilen programın section'larını sabitle */
+  onLock?(options: { courseCode: string; sectionIds: string[] }[]): void;
+  onUnlock?(): void;
+  /** Sepette sabitlenmiş section var */
+  locked?: boolean;
 }
+
+/** Yazı alanındayken ok tuşları imleci oynatır; program değiştirmez. */
+const typing = (t: EventTarget | null) =>
+  t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
 function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -51,8 +61,13 @@ export function Results({
   termLabel = '',
   excluded = [],
   onUnexclude,
+  onLock,
+  onUnlock,
+  locked = false,
 }: Props) {
   const [copied, setCopied] = useState(false);
+  /** Ekran okuyucuya duyuru (kopyalandı vb.) */
+  const [announce, setAnnounce] = useState('');
   const [pngError, setPngError] = useState<string | null>(null);
   const n = result.schedules.length;
   const i = Math.min(index, n - 1);
@@ -60,12 +75,36 @@ export function Results({
   const crossLab = current.options.some((o) => o.crossLab);
   const inSchedule = new Set(current.options.map((o) => o.courseCode));
   const load = termLoad(courses.filter((c) => inSchedule.has(c.code)));
+  const stats = scheduleStats(current.options, courses);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || typing(e.target)) return;
+      if (e.key === 'ArrowRight' && i < n - 1) onIndex(i + 1);
+      else if (e.key === 'ArrowLeft' && i > 0) onIndex(i - 1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [i, n, onIndex]);
+
+  const copy = async (text: string, done: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setAnnounce(done);
+      setTimeout(() => setAnnounce(''), 2500);
+      return true;
+    } catch {
+      window.prompt('Bu metni kopyala:', text);
+      return false;
+    }
+  };
+
   return (
     <section className="results-panel">
       <div className="results-bar">
         <p className="results-count" aria-live="polite">
           <strong>{n} program bulundu</strong>
-          {result.truncated && <span className="muted">İlk {n} program gösteriliyor</span>}
+          {result.truncated && <span className="muted">En iyi {n} program gösteriliyor</span>}
         </p>
         <div className="pager">
           <button type="button" aria-label="Önceki program" disabled={i === 0} onClick={() => onIndex(i - 1)}>
@@ -84,12 +123,18 @@ export function Results({
           </button>
         </div>
       </div>
-      {load.workloadHours > 0 && (
-        <p className="load">
-          Ders yükü: {Math.round(load.workloadHours)} saat
-          {load.avgDifficulty !== null && ` · ortalama zorluk ${load.avgDifficulty}/10`}
-        </p>
-      )}
+      <p className="load" data-testid="stats">
+        {stats.days} gün kampüste · {stats.gapHours ? `${stats.gapHours} saat boşluk` : 'boşluk yok'}
+        {stats.earliest !== null && stats.latestEnd !== null && (
+          <>
+            {' '}
+            · {hourLabel(stats.earliest)}–{hourLabel(stats.latestEnd)}
+          </>
+        )}
+        {stats.ects > 0 && ` · ${stats.ects} AKTS${stats.ectsUnknown ? '+' : ''}`}
+        {load.workloadHours > 0 && ` · ders yükü ${Math.round(load.workloadHours)} saat`}
+        {load.avgDifficulty !== null && ` · ortalama zorluk ${load.avgDifficulty}/10`}
+      </p>
       {result.complete === false && (
         <p className="note">
           Arama süresi doldu; bulunan en iyi programlar gösteriliyor. Birkaç section sabitlemek aramayı
@@ -110,18 +155,40 @@ export function Results({
         <button
           type="button"
           className="secondary"
+          onClick={() => copy(registrationList(current.options), 'Kayıt listesi kopyalandı')}
+          title="Kayıt günü SIS'e girilecek ders ve section kodları"
+        >
+          Kayıt listesini kopyala
+        </button>
+        <button
+          type="button"
+          className="secondary"
           onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(advisorText(current, courses, termLabel));
+            if (await copy(advisorText(current, courses, termLabel), 'Danışman metni kopyalandı')) {
               setCopied(true);
               setTimeout(() => setCopied(false), 2000);
-            } catch {
-              window.prompt('Bu metni kopyala:', advisorText(current, courses, termLabel));
             }
           }}
         >
           {copied ? 'Kopyalandı' : 'Danışman için metni kopyala'}
         </button>
+        {(onLock || onUnlock) &&
+          (locked ? (
+            <button type="button" className="secondary" onClick={onUnlock}>
+              Kilidi aç
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="secondary"
+              title="Bu programın section'larını sabitler; ders ekleyip çıkarınca bu program korunur"
+              onClick={() =>
+                onLock?.(current.options.map((o) => ({ courseCode: o.courseCode, sectionIds: o.sectionIds })))
+              }
+            >
+              Bu programı kilitle
+            </button>
+          ))}
         <button
           type="button"
           className="secondary"
@@ -140,16 +207,30 @@ export function Results({
         >
           Resim olarak indir (PNG)
         </button>
-        {pngError && <p className="warn">{pngError}</p>}
+        {pngError && (
+          <p className="warn" role="alert">
+            {pngError}
+          </p>
+        )}
         {termDates && (
           <button
             type="button"
             className="secondary"
             onClick={() =>
               download(
-                new Blob([scheduleToIcs(current.options, courses, termDates, nowStamp())], {
-                  type: 'text/calendar;charset=utf-8',
-                }),
+                new Blob(
+                  [
+                    scheduleToIcs(
+                      current.options,
+                      courses,
+                      { ...termDates, calName: termLabel ? `Clashless · ${termLabel}` : 'Clashless' },
+                      nowStamp(),
+                    ),
+                  ],
+                  {
+                    type: 'text/calendar;charset=utf-8',
+                  },
+                ),
                 'clashless-program.ics',
               )
             }
@@ -192,6 +273,9 @@ export function Results({
           </div>
         )}
       </div>
+      <p className="sr-only" role="status">
+        {announce}
+      </p>
     </section>
   );
 }

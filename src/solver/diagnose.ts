@@ -16,8 +16,9 @@ export interface Diagnosis {
 }
 
 const SUGGESTION_LIMIT = 50;
-/** Her öneri araması için kısa süre: açıklama paneli hızlı gelsin (M4). */
+/** Öneri araması başına üst sınır ve tüm öneriler için ortak bütçe: açıklama paneli hızlı gelsin (M4). */
 const SUGGESTION_BUDGET_MS = 300;
+const TOTAL_SUGGESTION_BUDGET_MS = 1500;
 
 const PREF_RELAXATIONS: {
   active: (p: Preferences) => boolean;
@@ -93,6 +94,8 @@ export function diagnose(req: SolveRequest): Diagnosis {
       }
     }
 
+  const searches = items.length + PREF_RELAXATIONS.filter((r) => r.active(req.prefs)).length;
+  const budget = Math.min(SUGGESTION_BUDGET_MS, TOTAL_SUGGESTION_BUDGET_MS / Math.max(1, searches));
   // Tüm dersler (zorunlular dahil) için: bu ders bırakılırsa, kalanların hepsiyle kaç program çıkar?
   // solve isteğe bağlı dersleri zaten bırakmayı denediği için yalnız isteğe bağlılar sonuç vermez.
   const dropSuggestions = items
@@ -100,7 +103,7 @@ export function diagnose(req: SolveRequest): Diagnosis {
       const cart = req.cart
         .filter((c) => c.courseCode !== x.item.courseCode)
         .map((c) => ({ ...c, required: true }));
-      const r = solve({ ...req, cart, limit: SUGGESTION_LIMIT, timeBudgetMs: SUGGESTION_BUDGET_MS });
+      const r = solve({ ...req, cart, limit: SUGGESTION_LIMIT, timeBudgetMs: budget });
       return { courseCode: x.item.courseCode, resultingCount: r.schedules.length, required: x.item.required };
     })
     .sort((a, b) => b.resultingCount - a.resultingCount || a.courseCode.localeCompare(b.courseCode, 'tr'));
@@ -112,7 +115,7 @@ export function diagnose(req: SolveRequest): Diagnosis {
             ...req,
             prefs: { ...req.prefs, ...r.change },
             limit: SUGGESTION_LIMIT,
-            timeBudgetMs: SUGGESTION_BUDGET_MS,
+            timeBudgetMs: budget,
           });
           return { label: r.label, change: r.change, resultingCount: res.schedules.length };
         })

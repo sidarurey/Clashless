@@ -1,0 +1,54 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { Course } from '../data/schema.ts';
+import { course, sec } from '../test-data/courses.ts';
+import { CourseSearch } from './CourseSearch.tsx';
+
+const withHoca = (c: Course, name: string): Course => ({
+  ...c,
+  sections: c.sections.map((s) => ({
+    ...s,
+    sessions: s.sessions.map((x) => ({ ...x, instructors: [name] })),
+  })),
+});
+const courses = [
+  withHoca(
+    { ...course('CMPE 351', [sec('CMPE 351', '01', [[0, [9]]])]), name: 'Veritabanı Sistemleri' },
+    'Dr. Ayşe Örnek',
+  ),
+  withHoca(
+    { ...course('CMPE 361', [sec('CMPE 361', '01', [[1, [9]]])]), name: 'Oyun Programlama' },
+    'Dr. Mert Deneme',
+  ),
+];
+
+describe('CourseSearch: hoca, Enter, sığma', () => {
+  it('hoca adıyla bulur', async () => {
+    render(<CourseSearch courses={courses} inCart={new Set()} onAdd={() => {}} />);
+    await userEvent.type(screen.getByRole('searchbox'), 'ayşe');
+    expect(screen.getByRole('button', { name: /CMPE 351/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /CMPE 361/ })).toBeNull();
+  });
+
+  it('Enter ilk sonucu ekler', async () => {
+    const onAdd = vi.fn();
+    render(<CourseSearch courses={courses} inCart={new Set()} onAdd={onAdd} />);
+    await userEvent.type(screen.getByRole('searchbox'), 'cmpe{Enter}');
+    expect(onAdd).toHaveBeenCalledWith('CMPE 351');
+  });
+
+  it('programa sığıp sığmadığını gösterir ve yalnızca sığanları süzer', async () => {
+    const fits = (code: string) => code === 'CMPE 361';
+    render(<CourseSearch courses={courses} inCart={new Set()} onAdd={() => {}} fits={fits} />);
+    await userEvent.type(screen.getByRole('searchbox'), 'cmpe');
+    expect(screen.getByRole('button', { name: /CMPE 351.*çakışır/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /CMPE 361.*sığar/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText('Yalnızca programıma sığanlar'));
+    expect(screen.queryByRole('button', { name: /CMPE 351/ })).toBeNull();
+  });
+
+  it('program yokken sığma süzgeci görünmez', () => {
+    render(<CourseSearch courses={courses} inCart={new Set()} onAdd={() => {}} />);
+    expect(screen.queryByLabelText('Yalnızca programıma sığanlar')).toBeNull();
+  });
+});

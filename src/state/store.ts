@@ -44,6 +44,12 @@ interface Actions {
   loadPlan(name: string): void;
   deletePlan(name: string): void;
   reset(): void;
+  /** Geri al: önceki sepeti olduğu gibi koy */
+  setCart(cart: CartItem[]): void;
+  clearCart(): void;
+  /** Gösterilen programın section'larını sabitle ("Bu programı kilitle") */
+  lockSchedule(options: { courseCode: string; sectionIds: string[] }[]): void;
+  unlockAll(): void;
 }
 
 const initial = (): State => ({
@@ -122,6 +128,18 @@ export const useStore = create<State & Actions>()(
           set((s) => (s.autoAdded.includes(key) ? s : { autoAdded: [...s.autoAdded, key] })),
         deletePlan: (name) => set((s) => ({ savedPlans: s.savedPlans.filter((p) => p.name !== name) })),
         reset: () => set(initial()),
+        setCart: (cart) => set({ cart: structuredClone(cart) }),
+        clearCart: () => set({ cart: [] }),
+        lockSchedule: (options) =>
+          set((s) => {
+            const ids = new Map(options.map((o) => [o.courseCode, o.sectionIds]));
+            return {
+              cart: s.cart.map((i) =>
+                ids.has(i.courseCode) ? { ...i, pinnedSectionIds: [...ids.get(i.courseCode)!] } : i,
+              ),
+            };
+          }),
+        unlockAll: () => set((s) => ({ cart: s.cart.map((i) => ({ ...i, pinnedSectionIds: [] })) })),
       };
     },
     {

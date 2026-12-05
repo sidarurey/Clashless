@@ -64,8 +64,8 @@ export type PrereqExpr =
   | { type: 'or'; items: PrereqExpr[] };
 
 export interface DifficultyEstimate {
-  /** Puanın kaynağı: şimdilik yalnızca müfredattan tahmin (öğrenci görüşü değil, hoca değerlendirmesi değil). */
-  source?: 'mufredat-tahmini';
+  /** Puanın kaynağı: müfredattan tahmin (öğrenci görüşü değil, hoca değerlendirmesi değil) ya da örnek dönemin uydurma puanı. */
+  source?: 'mufredat-tahmini' | 'ornek';
   /** 1–10, tek ondalık */
   overall: number;
   components: { type: string; score: number; reason: string; percent: number }[];
@@ -104,6 +104,10 @@ export interface Term {
   courses: Course[];
   /** Seçmeli listeleri (ECTS), ad → ders kodları */
   electiveLists?: { name: string; codes: string[] }[];
+  /** Örnek dönem: ders saatleri ve puanlar uydurmadır; gerçek veri gelene kadar siteyi denemek için. */
+  demo?: boolean;
+  /** Resmi tatiller ve ders yapılmayan günler ("2027-03-10"); takvim dışa aktarımında atlanır. */
+  holidays?: string[];
 }
 
 const daySchema = z.union([
@@ -179,7 +183,7 @@ const courseSchema = z
         ),
         workloadScore: z.number().min(1).max(10),
         tags: z.array(z.string()),
-        source: z.literal('mufredat-tahmini').optional(),
+        source: z.enum(['mufredat-tahmini', 'ornek']).optional(),
       })
       .optional(),
     sections: z.array(sectionSchema),
@@ -211,6 +215,8 @@ export const termSchema: z.ZodType<Term> = z.object({
   difficultyInfo: z.object({ method: z.string(), by: z.string(), date: z.string() }).optional(),
   courses: z.array(courseSchema),
   electiveLists: z.array(z.object({ name: z.string(), codes: z.array(z.string()) })).optional(),
+  demo: z.boolean().optional(),
+  holidays: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).optional(),
 });
 
 /** Geçersiz veride, ilk sorunu açıklayan bir Error fırlatır. */

@@ -1,0 +1,96 @@
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import App from './App.tsx';
+import { useStore } from './state/store.ts';
+
+const term = {
+  id: '2026-2',
+  label: '2026-2027 Bahar',
+  updatedAt: '2026-12-05',
+  courses: [
+    {
+      code: 'AA 101',
+      name: 'Aa',
+      sourceUrl: '',
+      ects: 6,
+      sections: [
+        {
+          id: 'AA 101.01',
+          code: '01',
+          parent: null,
+          online: false,
+          sessions: [{ day: 0, hours: [9], room: 'R', instructors: [] }],
+        },
+      ],
+    },
+    {
+      code: 'BB 101',
+      name: 'Bb',
+      sourceUrl: '',
+      ects: 5,
+      sections: [
+        {
+          id: 'BB 101.01',
+          code: '01',
+          parent: null,
+          online: false,
+          sessions: [{ day: 0, hours: [9], room: 'R', instructors: [] }],
+        },
+        {
+          id: 'BB 101.02',
+          code: '02',
+          parent: null,
+          online: false,
+          sessions: [{ day: 1, hours: [9], room: 'R', instructors: [] }],
+        },
+      ],
+    },
+  ],
+};
+
+beforeEach(() => {
+  useStore.getState().reset();
+  vi.spyOn(globalThis, 'fetch').mockImplementation(
+    async (url) =>
+      new Response(
+        JSON.stringify(
+          String(url).endsWith('terms.json')
+            ? [{ id: term.id, label: term.label, updatedAt: term.updatedAt }]
+            : term,
+        ),
+      ),
+  );
+});
+
+describe('App: sepet toplamı, temizle/geri al, kilit', () => {
+  it('AKTS toplamını gösterir; temizlenen sepet geri alınır', async () => {
+    render(<App />);
+    await screen.findByText('Ders ara');
+    act(() => {
+      useStore.getState().addCourse('AA 101');
+      useStore.getState().addCourse('BB 101');
+    });
+    expect(await screen.findByText(/2 ders · 11 AKTS/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Sepeti temizle' }));
+    expect(useStore.getState().cart).toEqual([]);
+    await userEvent.click(screen.getByRole('button', { name: 'Geri al' }));
+    expect(useStore.getState().cart.map((c) => c.courseCode)).toEqual(['AA 101', 'BB 101']);
+  });
+
+  it("Bu programı kilitle section'ları sabitler; Kilidi aç kaldırır", async () => {
+    render(<App />);
+    await screen.findByText('Ders ara');
+    act(() => {
+      useStore.getState().addCourse('AA 101');
+      useStore.getState().addCourse('BB 101');
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Bu programı kilitle' }));
+    await waitFor(() =>
+      expect(useStore.getState().cart.find((c) => c.courseCode === 'BB 101')?.pinnedSectionIds).toEqual([
+        'BB 101.02',
+      ]),
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Kilidi aç' }));
+    expect(useStore.getState().cart.every((c) => (c.pinnedSectionIds ?? []).length === 0)).toBe(true);
+  });
+});

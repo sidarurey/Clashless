@@ -838,7 +838,6 @@ select {
   margin: 0 0 0.5rem;
   font-size: 0.9rem;
   color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -846,4 +845,72 @@ select {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* Örnek dönem uyarısı: gerçek veri olmadığı hiç gözden kaçmasın */
+.note-demo {
+  border-color: var(--accent);
+  border-left-width: 4px;
+}
+
+.diff-source {
+  margin: 0.15rem 0 0;
+}
+
+.cart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
+}
+.badge-fit {
+  background: var(--c1);
+  color: var(--c1-ink);
+}
+.badge-clash {
+  background: var(--c5);
+  color: var(--c5-ink);
+}
+.chip-clash {
+  opacity: 0.75;
+}
+
+/* Yazdır: yalnızca seçili program (başlık, özet, haftalık tablo) */
+@media print {
+  .side,
+  .term,
+  .pager,
+  .after-grid,
+  .foot a,
+  .note:not(.note-conflict):not(.note-demo),
+  .undo {
+    display: none !important;
+  }
+  .layout {
+    display: block;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .week {
+    font-size: 9pt;
+  }
+}
+
+/* Tercihlerdeki onay kutuları: ".prefs label" blok kuralını ez, kutu ile yazı arasında boşluk kalsın */
+.prefs label.check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-weight: 400;
+  margin: 0.35rem 0;
+}
+
+/* Önerilerde sepete eklenmiş ders: düğme gibi değil, sakin bir etiket */
+.chip-done {
+  cursor: default;
+  border-style: dashed;
+  color: var(--ink-soft);
 }

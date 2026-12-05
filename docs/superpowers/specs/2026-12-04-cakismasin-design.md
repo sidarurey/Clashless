@@ -210,3 +210,26 @@ Proje sahibi: Ocak sürümü yalnızca mühendislik için değil, **tüm fakült
 - **Kişi başı tek oy:** okul e-postasıyla tek kullanımlık kod ile giriş. E-posta açık saklanmaz, yalnızca gizli anahtarlı özeti (HMAC) tutulur, puanla doğrudan bağlanmaz.
 - **Yorumlar:** ilk sürümde serbest metin yok, yalnızca hazır etiketler ("proje ağırlıklı", "devam sıkı"). Serbest metin eklenirse yayın öncesi denetim zorunlu olur, hakaret/kişi adı içeren yorum yayınlanmaz. Kaldırma yetkisi ve süreci baştan yazılır (proje sahibi + bölümün belirlediği bir sorumlu).
 - **Önkoşul:** bölüm başkanlığının görüşü alınmadan yayına alınmaz.
+
+## 15. Genel inceleme turu (5 Aralık 2026)
+
+Amaç "en iyi programa en kolay ve en hızlı ulaşmak" gözüyle yapılan inceleme ve sonuçları:
+
+- **Örnek dönem** (`demo`, `tools/demo/build-demo.ts`): gerçek veri gelene kadar site boş kalmasın ve
+  gösterilebilsin diye uydurma ders saatleri; sayfanın en üstünde "gerçek veri değil" uyarısı, puan kaynağı
+  `ornek`. "Örnek öğrenciyle dene" uydurma bir müfredat metni yükler. İlk gerçek dönem birleştirilince listeden çıkar.
+- **Zorluk kaynağı her zaman görünür** (öğretim üyesi uyarısı): her puanın altında tıklamadan görünen not
+  "Ders müfredatından tahmin; hocayı ya da section'ı değerlendirmez, öğrenci görüşü değildir." İzin e-postası
+  bu cümleyi birebir alıntılar (`DIFFICULTY_NOTE`).
+- **Program özeti** (gün, boşluk, saat aralığı, AKTS), **sığma göstergesi** (arama ve seçmeli önerilerinde
+  gösterilen programa sığar/çakışır; sığanlar önce), **hoca adıyla arama**, **Enter ile ekleme**.
+- **Kayıt günü:** SIS kayıt listesi kopyalama, "Bu programı kilitle", ← / → ile gezinme, sepeti temizle ve geri al,
+  sepette AKTS toplamı, yazdırma görünümü.
+- **Sağlamlık:** hata sınırı (kayıtlı verileri sıfırlama), worker bir kez yeniden denenir, `messageerror`
+  yakalanır, eşzamanlı hesaplama hatası uygulamayı düşürmez, yeni sürüm bildirimi; çözücüde ikinci geçiş alt
+  sınırı (M2), bırakma seviyesinde süre dolarsa daha fazla ders bırakılmaz (M3), açıklama aramalarına ortak bütçe (M4).
+- **Takvim:** resmi tatiller `term.holidays` → EXDATE (`npm run merge -- --holidays …`), çakışmayan UID,
+  takvim adı (M7). **Erişilebilirlik:** kopyalama duyuruları, PNG hatasında `role="alert"`, öneri düğmelerinde
+  "zorluk X/10, programına sığar" etiketi (M14).
+- **Yayın:** `vercel.json` güvenlik başlıkları (CSP, nosniff, referrer, permissions), veri için `no-cache`,
+  derlenmiş dosyalar için uzun önbellek; Dependabot; paylaşım önizleme etiketleri (Open Graph).

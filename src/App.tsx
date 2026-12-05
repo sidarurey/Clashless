@@ -3,9 +3,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTerm } from './data/useTerm.ts';
 import { useTerms } from './data/useTerms.ts';
 import type { SolveRequest } from './solver/solve.ts';
+import { fitsSchedule } from './solver/stats.ts';
 import { useSolver } from './solver/useSolver.ts';
 import { useStore } from './state/store.ts';
+import type { CartItem } from './solver/solve.ts';
 import { decodeState, encodeState } from './state/urlState.ts';
+import { SAMPLE_CURRICULUM } from './demo/sampleCurriculum.ts';
 import { parseCurriculum } from './student/parseCurriculum.ts';
 import { buildStatus, prereqWarningFor } from './student/status.ts';
 import { Cart } from './ui/Cart.tsx';
@@ -52,6 +55,12 @@ export default function App() {
     initialLink === 'invalid' ? 'Paylaşım linki okunamadı; bozuk ya da eksik kopyalanmış olabilir.' : null,
   );
   const [index, setIndex] = useState(0);
+  const [updateReady, setUpdateReady] = useState(false);
+  useEffect(() => {
+    const on = () => setUpdateReady(true);
+    window.addEventListener('clashless:update', on);
+    return () => window.removeEventListener('clashless:update', on);
+  }, []);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -129,6 +138,44 @@ export default function App() {
   const shown = solver.result?.schedules[Math.min(index, (solver.result?.schedules.length ?? 1) - 1)];
   const inCart = useMemo(() => new Set(store.cart.map((c) => c.courseCode)), [store.cart]);
 
+  // Gösterilen programa sığar mı? (arama ve seçmeli önerileri için; ders başına bir kez hesaplanır)
+  const fits = useMemo(() => {
+    if (!shown) return undefined;
+    const cache = new Map<string, boolean>();
+    const byCode = new Map(courses.map((c) => [c.code, c]));
+    return (code: string) => {
+      if (!cache.has(code)) {
+        const c = byCode.get(code);
+        cache.set(code, c ? fitsSchedule(c, shown.options) : false);
+      }
+      return cache.get(code)!;
+    };
+  }, [shown, courses]);
+
+  // Sepetten çıkarma ve temizleme geri alınabilir.
+  // Not 10 sn görünür; sonradan yapılan eklemeleri yanlışlıkla geri almasın diye kısa tutulur.
+  const [undo, setUndo] = useState<{ label: string; cart: CartItem[] } | null>(null);
+  const undoTimer = useRef<ReturnType<typeof setTimeout>>();
+  const offerUndo = (label: string) => {
+    setUndo({ label, cart: store.cart });
+    clearTimeout(undoTimer.current);
+    undoTimer.current = setTimeout(() => setUndo(null), 10_000);
+  };
+  useEffect(() => () => clearTimeout(undoTimer.current), []);
+  const removeCourse = (code: string) => {
+    offerUndo(`${code} çıkarıldı.`);
+    store.removeCourse(code);
+  };
+  const clearCart = () => {
+    offerUndo(`Sepet temizlendi (${store.cart.length} ders).`);
+    store.clearCart();
+  };
+  const cartEcts = store.cart.reduce((sum, i) => {
+    const c = courses.find((x) => x.code === i.courseCode);
+    return sum + (c?.ects ?? c?.detail?.ects ?? 0);
+  }, 0);
+  const locked = store.cart.some((i) => (i.pinnedSectionIds ?? []).length > 0);
+
   // Öğrenci durumu (yalnızca tarayıcıda): geçilenleri gizle, durum etiketleri ve uyarılar.
   const status = useMemo(
     () => (store.curriculumText ? buildStatus(parseCurriculum(store.curriculumText)) : null),
@@ -161,7 +208,7 @@ export default function App() {
       if (st === 'failed') list.push('Alttan');
       if (status?.ineligible.has(c.code)) list.push('SIS: uygun değil');
       if (status && prereqWarningFor(c, status)) list.push('Ön koşul eksik');
-      if (c.difficulty) list.push(`Zorluk ${c.difficulty.overall}`);
+      if (c.difficulty) list.push(`Zorluk ${c.difficulty.overall}/10`);
       if (list.length) badges.set(c.code, list);
     }
     return { hidden, badges };
@@ -185,6 +232,12 @@ export default function App() {
         <p className="tagline">Bilgi'nin dersleri, senin programın.</p>
         {terms.length > 0 && <TermSelect terms={terms} value={store.termId} onChange={store.setTerm} />}
       </header>
+      {term?.demo && (
+        <p className="note note-demo" role="status">
+          <b>Örnek dönem:</b> ders saatleri, hocalar ve zorluk puanları uydurmadır; siteyi denemek için.
+          Gerçek dönem verisi eklenince bu dönem listeden kalkar.
+        </p>
+      )}
 
       <div className="layout">
         <aside className="side">
@@ -206,6 +259,8 @@ export default function App() {
                 const c = courses.find((x) => x.code === code);
                 return status && c ? prereqWarningFor(c, status) : null;
               }}
+              sample={term.demo ? SAMPLE_CURRICULUM : undefined}
+              fits={fits}
             />
           )}
           <CourseSearch
@@ -214,12 +269,39 @@ export default function App() {
             onAdd={(code) => store.addCourse(code)}
             hidden={hidden}
             badges={badges}
+            fits={fits}
           />
+          {undo && (
+            <p className="note undo" role="status">
+              {undo.label}{' '}
+              <button
+                type="button"
+                className="link"
+                onClick={() => {
+                  store.setCart(undo.cart);
+                  setUndo(null);
+                }}
+              >
+                Geri al
+              </button>
+            </p>
+          )}
+          {store.cart.length > 0 && (
+            <div className="cart-head">
+              <span className="small">
+                {store.cart.length} ders{cartEcts > 0 && ` · ${cartEcts} AKTS`}
+                {cartEcts > 0 && <span className="muted"> (standart dönem yükü 30 AKTS)</span>}
+              </span>
+              <button type="button" className="link" onClick={clearCart}>
+                Sepeti temizle
+              </button>
+            </div>
+          )}
           <Cart
             items={store.cart}
             courses={courses}
             chosen={shown?.options ?? []}
-            onRemove={store.removeCourse}
+            onRemove={removeCourse}
             onToggleRequired={store.toggleRequired}
             onCrossLab={store.setAllowCrossLab}
             onPin={store.pinSection}
@@ -249,10 +331,28 @@ export default function App() {
               {copied ? 'Link kopyalandı' : 'Paylaşım linkini kopyala'}
             </button>
           )}
+          {store.cart.length > 0 && (
+            <p className="sr-only" role="status">
+              {copied ? 'Paylaşım linki kopyalandı' : ''}
+            </p>
+          )}
         </aside>
 
         <main className="main">
           {(termsError || termError) && <p className="note note-conflict">{termsError ?? termError}</p>}
+          {updateReady && (
+            <p className="note" role="status">
+              Clashless'ın yeni sürümü hazır.{' '}
+              <button type="button" className="link" onClick={() => window.location.reload()}>
+                Yenile
+              </button>
+            </p>
+          )}
+          {solver.error && (
+            <p className="note note-conflict" role="alert">
+              {solver.error}
+            </p>
+          )}
           {(fromCache || termsFromCache) && term && (
             <p className="note" role="status">
               İnternet yok ya da çok yavaş: bu cihazda kaydedilen ders verisi gösteriliyor (güncelleme:{' '}
@@ -291,7 +391,9 @@ export default function App() {
               index={index}
               onIndex={setIndex}
               termDates={
-                term?.startDate && term.endDate ? { start: term.startDate, end: term.endDate } : undefined
+                term?.startDate && term.endDate
+                  ? { start: term.startDate, end: term.endDate, holidays: term.holidays }
+                  : undefined
               }
               onExclude={store.excludeSection}
               termLabel={term?.label}
@@ -299,6 +401,9 @@ export default function App() {
                 (c.excludedSectionIds ?? []).map((sectionId) => ({ courseCode: c.courseCode, sectionId })),
               )}
               onUnexclude={store.excludeSection}
+              onLock={store.lockSchedule}
+              onUnlock={store.unlockAll}
+              locked={locked}
             />
           )}
           {solver.result?.timedOut && solver.result.schedules.length === 0 && (

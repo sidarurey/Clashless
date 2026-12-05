@@ -5,6 +5,8 @@ export interface TermMeta {
   id: string;
   label: string;
   updatedAt: string;
+  /** Örnek dönem (uydurma veri) */
+  demo?: boolean;
 }
 
 export function useTerms(): { terms: TermMeta[]; error?: string; fromCache?: boolean } {

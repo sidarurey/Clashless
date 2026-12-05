@@ -29,7 +29,7 @@ describe('kolay seçmeli ve hızlı kurulum', () => {
     const slot = screen.getByText('CMPE Bölüm Listesi (5 kr)').closest('li')!;
     const labels = within(slot)
       .getAllByRole('button')
-      .map((b) => b.getAttribute('aria-label'));
+      .map((b) => b.getAttribute('aria-label')?.split(',')[0]);
     expect(labels).toEqual(['CMPE 343 ekle', 'CMPE 305 ekle', 'CMPE 353 ekle']);
     expect(within(slot).getByText('en kolay')).toBeInTheDocument();
   });

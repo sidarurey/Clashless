@@ -54,6 +54,12 @@ npm run merge -- --term 2026-2 --label "2026-2027 Bahar" --start 2027-01-25 --en
 ```
 
 `--start` / `--end`: dönemin ilk ve son ders günü (akademik takvimden); "Takvime aktar" düğmesi bunlarla çalışır.
+`--holidays 2027-03-10,2027-03-11`: ders yapılmayan günler (resmi tatil, bayram); takvim dosyasında bu günlerdeki
+dersler atlanır. Tarihleri akademik takvimden kontrol et.
+
+İlk gerçek dönem birleştirildiğinde **örnek dönem** (`demo`) dönem listesinden kendiliğinden çıkar; dosyası
+(`public/data/demo.json`) paylaşılmış örnek linkleri bozulmasın diye kalır. Örnek dönemi değiştirmek için
+`tools/demo/build-demo.ts` düzenlenip `npm run demo` çalıştırılır (test, dosyanın güncel olduğunu kontrol eder).
 
 Çıktı: `public/data/2026-2.json` ve `public/data/terms.json`. Hata olursa mesajda ders kodu yazar.
 Başka döneme ait bir dosya (`termId` ≠ `--term`) ya da başka akademik yıla ait detay dosyası birleştirmeyi

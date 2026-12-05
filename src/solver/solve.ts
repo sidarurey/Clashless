@@ -186,9 +186,10 @@ export function solve(req: SolveRequest): SolveResult {
     if (best.length > limit) best.pop();
   };
 
-  const search = (subset: typeof items, dropped: string[], deadline: number) => {
+  /** true = bu arama kendi süresi dolduğu için yarıda kaldı */
+  const search = (subset: typeof items, dropped: string[], deadline: number): boolean => {
     const n = subset.length;
-    if (subset.some((x) => x.options.length === 0)) return;
+    if (subset.some((x) => x.options.length === 0)) return false;
     const used = new Array<boolean>(n).fill(false);
     const chosen: CourseOption[] = [];
     let nodes = 0;
@@ -248,7 +249,8 @@ export function solve(req: SolveRequest): SolveResult {
           pickOpts = compat;
         }
       }
-      if ((conflicts + lbConflicts) * CONFLICT_PENALTY + days * dw >= worst()) {
+      // İkinci geçişte yaprakların en az minConflicts çakışması olmalı: alt sınır buna göre sıkılaşır (M2).
+      if (Math.max(conflicts + lbConflicts, minConflicts) * CONFLICT_PENALTY + days * dw >= worst()) {
         prunedWhileFull = true;
         return;
       }
@@ -268,12 +270,15 @@ export function solve(req: SolveRequest): SolveResult {
       minConflicts = 1;
       rec(0, emptyMask(), 0);
     }
+    return stop;
   };
 
   const optional = items.filter((x) => !x.item.required);
   let timedOut = false;
   for (let k = 0; k <= optional.length && best.length === 0 && !timedOut; k++) {
     const combos = [...combinations(optional, k)];
+    /** Bu seviyede süresi dolan bir arama oldu: sonuç çıkmadıysa daha çok ders bırakmaya geçme (M3). */
+    let levelTimedOut = false;
     for (let ci = 0; ci < combos.length; ci++) {
       const now = performance.now();
       if (now >= globalDeadline) {
@@ -287,17 +292,22 @@ export function solve(req: SolveRequest): SolveResult {
       const drop = combos[ci]!;
       const dropSet = new Set(drop);
       const dropped = drop.map((x) => x.item.courseCode).sort((a, b) => a.localeCompare(b, 'tr'));
-      search(
-        items.filter((x) => !dropSet.has(x)),
-        dropped,
-        now + share,
-      );
+      if (
+        search(
+          items.filter((x) => !dropSet.has(x)),
+          dropped,
+          now + share,
+        )
+      )
+        levelTimedOut = true;
       // Tam sepet süre dolduğu için bitmediyse ders bırakmaya geçme: "sığmadı" sonucu yanlış olur.
       if (k === 0 && hitDeadline && best.length === 0) {
         timedOut = true;
         break;
       }
     }
+    // Ör. "X'i bırak" araması süre yetmediği için bitmediyse "X ve Y'yi bırak" sonucu yanlış olabilir.
+    if (best.length === 0 && levelTimedOut) timedOut = true;
   }
   // Herhangi bir aşamada süre dolup hiç program bulunamadıysa "sığmadı" deme (M3).
   if (best.length === 0 && hitDeadline) timedOut = true;

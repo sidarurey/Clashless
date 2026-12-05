@@ -8,6 +8,11 @@ dengeler, çakışmaları seçmeden önce gösterir ve haftanı senin tercihleri
 
 > ⚠️ Resmi değildir. Ders saatlerini kayıttan önce SIS'ten doğrulayın.
 
+![Clashless: örnek öğrenciyle kurulmuş bir program](docs/img/ekran-acik.png)
+
+<sub>Ekran görüntüsü **örnek dönemden**: ders saatleri, hocalar ve puanlar uydurmadır. Gerçek dönem verisi
+gelene kadar site bu örnekle denenebilir; "Örnek öğrenciyle dene" tüm akışı tek tıkla gösterir.</sub>
+
 ## Problem
 
 Bilgi'de bir dönemin programını kurmak birkaç ayrı derdin üst üste binmesi:
@@ -30,16 +35,19 @@ tercihlerini seçersin, en iyi programlar saniyeler içinde sıralanır; danış
   aramada gizlenir, C-/D+/D "tekrar alınabilir" etiketi alır, kalınan dersler otomatik "zorunlu" eklenir. Metin
   yalnızca tarayıcıda işlenir; sunucuya gitmez, paylaşım linkine girmez, "Bu cihazda hatırla" seçilmezse diske yazılmaz.
 - **Müfredat ve seçmeli paket önerileri:** sırası gelen dersler ve bu dönem açılan seçmeliler listelenir;
-  "Hepsini ekle" ile tek tıkla sepete girer.
+  "Hepsini ekle" ile tek tıkla sepete girer (ön koşulu eksik görünenler atlanır ve söylenir).
 - **Ön koşul uyarıları:** eksik ön koşul ve "SIS: uygun değil" durumu aramada, sepette ve önerilerde adıyla yazar.
-- **Ders ara, sepete ekle:** kod ya da adla, Türkçe karakter ve boşluk duyarsız (`cmpe351`, `veritabanı`).
+- **Ders ara, sepete ekle:** kod, ad ya da hoca adıyla; Türkçe karakter ve boşluk duyarsız (`cmpe351`,
+  `veritabanı`). Enter ilk sonucu ekler; sepet toplam AKTS'yi gösterir, çıkarılan ders geri alınabilir.
 
 ### Kolay ve zor dengesi
 
 - **Ders zorluk puanları:** ara sınav, final ve proje/ödev için ayrı 1–10 puan ve gerekçe; genel puan not
-  ağırlıkları ve ders yüküyle hesaplanır ([ölçek](docs/zorluk-olcegi.md)). Hoca değerlendirmesi değildir.
-- **Kolay seçmeliler üstte:** seçmeli önerileri kolaydan zora sıralı, en kolayı işaretli; aramada "Kolaydan zora sırala".
-- **Program başına ders yükü** ve ortalama zorluk.
+  ağırlıkları ve ders yüküyle hesaplanır ([ölçek](docs/zorluk-olcegi.md)). Her puanın altında tıklamadan
+  görünen not: "Ders müfredatından tahmin; hocayı ya da section'ı değerlendirmez, öğrenci görüşü değildir."
+- **Kolay ve programına sığan seçmeliler üstte:** öneriler önce gösterilen programa sığanlar (✓), sonra kolaydan
+  zora sıralı; en kolay sığan işaretli. Aramada "Kolaydan zora sırala" ve "Yalnızca programıma sığanlar".
+- **Program özeti:** kampüs günü, boş saat, ilk/son ders saati, toplam AKTS, ders yükü ve ortalama zorluk.
 
 ### Sığan section'lar
 
@@ -62,13 +70,17 @@ tercihlerini seçersin, en iyi programlar saniyeler içinde sıralanır; danış
 
 ### Kayıt günü hızlı
 
-- **3 adımda program:** ders durumunu yapıştır → önerilenleri ekle → tercihlerini seç.
+- **3 adımda program:** ders durumunu yapıştır → önerilenleri ekle → tercihlerini seç. Programlar arasında ← / →.
+- **Kayıt listesi:** SIS'e girilecek ders ve section kodlarını tek tıkla kopyala.
+- **Bu programı kilitle:** beğendiğin programın section'larını sabitle; ders ekleyip çıkarırken korunur.
 - **"Bu section dolarsa" B planı:** kayıt günü bir section dolunca tek tıkla onu çıkar, alternatif programlar anında gelir.
 - **Planlarım:** birden çok planı (A planı, B planı…) adlandırıp kaydet, tek tıkla aralarında geç.
-- **Danışman için metin ve PNG**, **takvime aktar (.ics)** (dönem boyunca haftalık, İstanbul saati).
+- **Danışman için metin ve PNG**, **takvime aktar (.ics)** (dönem boyunca haftalık, İstanbul saati, resmi
+  tatiller atlanır), **yazdır** (yalnızca haftalık tablo).
 - **Paylaşım linki:** sepet ve tercihler URL'de; öğrenci notları asla linke girmez.
 - **İnternetsiz çalışma:** site bir kez açıldıktan sonra ağ yavaşlasa ya da kesilse de son görülen veriyle
-  çalışır ve bunu açıkça söyler (PWA); telefona uygulama gibi eklenebilir.
+  çalışır ve bunu açıkça söyler (PWA); telefona uygulama gibi eklenebilir. Yeni sürüm çıkınca "Yenile" önerir;
+  beklenmeyen bir hatada beyaz ekran yerine kayıtlı verileri sıfırlama seçeneği çıkar.
 
 Yolda (Ocak 2027 sürümü): gerçek Bahar 2027 verisi, tüm fakülteler, yayın.
 
@@ -101,7 +113,7 @@ Ders saatleri üniversitenin herkese açık ECTS kataloğundan alınır. Sitenin
 otomatik bot yoktur; veri, sayfayı tarayıcıda açan bir kişinin tıkladığı bir yer imi (bookmarklet) ile
 ders ders kaydedilir. Yer imi yanlış dönemde ya da tek section filtresiyle açılmış sayfayı reddeder.
 Bölümünün verisini eklemek isteyen gönüllüler sitedeki **/yer-imi.html** sayfasından yer imini kurabilir.
-Kişisel veri toplanmaz. Kullanım yalnızca çerezsiz Vercel Web Analytics ile sayılır (sayfa ziyareti ve
+Kişisel veri toplanmaz. Yayında sıkı güvenlik başlıkları (CSP vb., `vercel.json`) kullanılır. Kullanım yalnızca çerezsiz Vercel Web Analytics ile sayılır (sayfa ziyareti ve
 "program oluşturuldu" olayı; ders kodu, not ya da kimlik bilgisi gönderilmez). Ayrıntı: [docs/veri-guncelleme.md](docs/veri-guncelleme.md).
 
 ## Yerelde çalıştırma
@@ -120,6 +132,7 @@ npm run dev
 | `npm run build`                                            | Tip kontrolü + üretim derlemesi                              |
 | `npm run bookmarklet`                                      | Veri toplama yer imini üretir (`dist-tools/bookmarklet.txt`) |
 | `npm run merge -- --term 2026-2 --label "2026-2027 Bahar"` | Ders dosyalarını dönem verisinde birleştirir                 |
+| `npm run demo`                                             | Örnek dönemi (uydurma veri) yeniden üretir                   |
 
 ## Teknoloji
 

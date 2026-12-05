@@ -6,6 +6,10 @@ export interface TermDates {
   start: string;
   /** "2027-04-22" — derslerin son günü */
   end: string;
+  /** Ders yapılmayan günler ("2027-03-10"); bu günlerdeki tekrarlar atlanır (EXDATE). */
+  holidays?: string[];
+  /** Takvim uygulamasında görünen ad */
+  calName?: string;
 }
 
 /** İstanbul 2016'dan beri sürekli UTC+3 (yaz saati yok). */
@@ -39,6 +43,14 @@ export function scheduleToIcs(
   const [ey, em, ed] = dates.end.split('-').map(Number) as [number, number, number];
   const until = utcStamp(ey, em, ed, 23, 59).replace(/00Z$/, '59Z');
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Clashless//TR', 'CALSCALE:GREGORIAN'];
+  if (dates.calName) lines.push(`X-WR-CALNAME:${esc(dates.calName)}`);
+  // Tatiller: dönem içinde kalanlar, haftanın günüyle (0 = Pazartesi)
+  const holidays = (dates.holidays ?? [])
+    .filter((h) => h >= dates.start && h <= dates.end)
+    .map((h) => {
+      const [y, m, d] = h.split('-').map(Number) as [number, number, number];
+      return { y, m, d, day: (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7 };
+    });
   for (const o of options)
     for (const id of o.sectionIds) {
       const hit = sectionById.get(id);
@@ -56,11 +68,15 @@ export function scheduleToIcs(
         for (const [from, to] of blocks) {
           lines.push(
             'BEGIN:VEVENT',
-            `UID:${id.replace(/[^A-Za-z0-9]/g, '')}-${n++}-${dates.start}@clashless`,
+            // encodeURIComponent: "TÜRK 101" ile "TRK 101" aynı kimliği almasın
+            `UID:${encodeURIComponent(id)}-${n++}-${dates.start}@clashless`,
             `DTSTAMP:${stamp}`,
             `DTSTART:${utcStamp(y, m, d, from, 0)}`,
             `DTEND:${utcStamp(y, m, d, to, 50)}`,
             `RRULE:FREQ=WEEKLY;UNTIL=${until}`,
+            ...holidays
+              .filter((h) => h.day === session.day)
+              .map((h) => `EXDATE:${utcStamp(h.y, h.m, h.d, from, 0)}`),
             `SUMMARY:${esc(id)}`,
             `DESCRIPTION:${esc(hit.c.name)}`,
             ...(session.room ? [`LOCATION:${esc(session.room)}`] : []),

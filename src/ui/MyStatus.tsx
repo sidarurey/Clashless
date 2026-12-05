@@ -15,9 +15,24 @@ interface Props {
   onAdd(code: string, required: boolean): void;
   /** Ders için ön koşul uyarısı (yoksa null) */
   warnFor?(code: string): string | null;
+  /** Örnek dönemde: uydurma öğrencinin müfredat metni ("Örnek öğrenciyle dene") */
+  sample?: string;
+  /** Ders gösterilen programa sığar mı? (program yoksa verilmez) */
+  fits?(code: string): boolean;
 }
 
-export function MyStatus({ term, text, remember, inCart, onLoad, onClear, onAdd, warnFor }: Props) {
+export function MyStatus({
+  term,
+  text,
+  remember,
+  inCart,
+  onLoad,
+  onClear,
+  onAdd,
+  warnFor,
+  sample,
+  fits,
+}: Props) {
   const id = useId();
   const [draft, setDraft] = useState('');
   const [keep, setKeep] = useState(remember);
@@ -25,17 +40,22 @@ export function MyStatus({ term, text, remember, inCart, onLoad, onClear, onAdd,
   const [open, setOpen] = useState(false);
 
   const status = useMemo(() => (text ? buildStatus(parseCurriculum(text)) : null), [text]);
-  /** Seçmeli seçenekleri kolaydan zora; puanı olmayanlar sonda (en iyi programa en kolay ulaşma). */
+  /** Seçmeli seçenekleri: programa sığanlar önce, sonra kolaydan zora; puanı olmayanlar sonda. */
+  const fitRank = (code: string) => (fits && !fits(code) ? 1 : 0);
   const byEase = (codes: string[]) =>
-    [...codes].sort((a, b) => (diffOf.get(a) ?? 99) - (diffOf.get(b) ?? 99) || a.localeCompare(b, 'tr'));
+    [...codes].sort(
+      (a, b) =>
+        fitRank(a) - fitRank(b) || (diffOf.get(a) ?? 99) - (diffOf.get(b) ?? 99) || a.localeCompare(b, 'tr'),
+    );
+  const [skipped, setSkipped] = useState<string[]>([]);
   const diffOf = useMemo(
     () => new Map(term.courses.filter((c) => c.difficulty).map((c) => [c.code, c.difficulty!.overall])),
     [term],
   );
   const sugg = useMemo(() => (status ? buildSuggestions(status, term) : null), [status, term]);
 
-  const load = () => {
-    const rows = parseCurriculum(draft);
+  const load = (input: string, rememberIt: boolean) => {
+    const rows = parseCurriculum(input);
     if (rows.length === 0) {
       setError(
         "Müfredat satırı bulunamadı. SIS'te Mevcut Müfredat sekmesini açıp tümünü seç (Ctrl+A) ve kopyala.",
@@ -43,27 +63,42 @@ export function MyStatus({ term, text, remember, inCart, onLoad, onClear, onAdd,
       return;
     }
     setError(null);
-    onLoad(draft, keep);
+    onLoad(input, rememberIt);
     const s = buildSuggestions(buildStatus(rows), term);
     s.autoRequired.forEach((code) => onAdd(code, true));
     setDraft('');
   };
 
-  const AddButton = ({ code, required }: { code: string; required: boolean }) =>
-    inCart.has(code) ? (
-      <span className="muted">{code} sepette</span>
-    ) : (
+  const AddButton = ({ code, required }: { code: string; required: boolean }) => {
+    if (inCart.has(code)) return <span className="chip chip-done">✓ {code} sepette</span>;
+    const warn = warnFor?.(code) ?? null;
+    const d = diffOf.get(code);
+    const fit = fits ? fits(code) : null;
+    const label = [
+      `${code} ekle`,
+      d !== undefined ? `zorluk ${d}/10` : null,
+      fit === null ? null : fit ? 'programına sığar' : 'programınla çakışır',
+      warn,
+    ]
+      .filter(Boolean)
+      .join(', ');
+    return (
       <button
         type="button"
-        className="chip"
-        aria-label={`${code} ekle${warnFor?.(code) ? ` (${warnFor(code)})` : ''}`}
-        title={warnFor?.(code) ?? undefined}
+        className={`chip${fit === false ? ' chip-clash' : ''}`}
+        aria-label={label}
+        title={
+          [warn, fit === false ? 'Gösterilen programla çakışır' : null].filter(Boolean).join(' · ') ||
+          undefined
+        }
         onClick={() => onAdd(code, required)}
       >
-        {warnFor?.(code) && <span aria-hidden="true">⚠ </span>}+ {code}
-        {diffOf.get(code) !== undefined && <span className="chip-diff"> · {diffOf.get(code)}</span>}
+        {warn && <span aria-hidden="true">⚠ </span>}+ {code}
+        {d !== undefined && <span className="chip-diff"> · {d}</span>}
+        {fit !== null && <span className="chip-fit">{fit ? ' ✓' : ' ✕'}</span>}
       </button>
     );
+  };
 
   if (!status || !sugg) {
     return (
@@ -95,9 +130,19 @@ export function MyStatus({ term, text, remember, inCart, onLoad, onClear, onAdd,
             {error}
           </p>
         )}
-        <button type="button" className="secondary" onClick={load} disabled={!draft.trim()}>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => load(draft, keep)}
+          disabled={!draft.trim()}
+        >
           Ders durumumu yükle
         </button>
+        {sample && (
+          <button type="button" className="link" onClick={() => load(sample, false)}>
+            Örnek öğrenciyle dene (uydurma veri)
+          </button>
+        )}
       </details>
     );
   }
@@ -121,15 +166,32 @@ export function MyStatus({ term, text, remember, inCart, onLoad, onClear, onAdd,
               <AddButton key={code} code={code} required />
             ))}
           </div>
-          {sugg.curriculum.filter((c) => !inCart.has(c)).length > 1 && (
-            <button
-              type="button"
-              className="link"
-              onClick={() => sugg.curriculum.filter((c) => !inCart.has(c)).forEach((c) => onAdd(c, true))}
-            >
-              {`Hepsini ekle (${sugg.curriculum.filter((c) => !inCart.has(c)).length} ders)`}
-            </button>
-          )}
+          {(() => {
+            const todo = sugg.curriculum.filter((c) => !inCart.has(c));
+            const ok = todo.filter((c) => !warnFor?.(c));
+            const blocked = todo.filter((c) => warnFor?.(c));
+            return (
+              <>
+                {ok.length > 1 || (ok.length === 1 && blocked.length > 0) ? (
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => {
+                      ok.forEach((c) => onAdd(c, true));
+                      setSkipped(blocked);
+                    }}
+                  >
+                    {`Hepsini ekle (${ok.length} ders)`}
+                  </button>
+                ) : null}
+                {skipped.length > 0 && (
+                  <p className="muted small" role="status">
+                    {`${skipped.join(', ')} ön koşulu eksik göründüğü için eklenmedi; istersen tek tek ekleyebilirsin.`}
+                  </p>
+                )}
+              </>
+            );
+          })()}
         </>
       )}
       {sugg.electiveSlots.length > 0 && (
@@ -150,7 +212,9 @@ export function MyStatus({ term, text, remember, inCart, onLoad, onClear, onAdd,
                       .map((code, i) => (
                         <span key={code} className="ease-wrap">
                           <AddButton code={code} required={false} />
-                          {i === 0 && diffOf.has(code) && <span className="badge">en kolay</span>}
+                          {i === 0 && diffOf.has(code) && (fits ? fits(code) : true) && (
+                            <span className="badge">en kolay</span>
+                          )}
                         </span>
                       ))}
                     {e.options.length > 12 && (

@@ -96,7 +96,7 @@ describe('M9/M12 — Ders durumum paneli', () => {
         onAdd={() => {}}
       />,
     );
-    expect(screen.getByRole('button', { name: 'CMPE 305 ekle' })).toHaveTextContent('6.1');
+    expect(screen.getByRole('button', { name: /^CMPE 305 ekle, zorluk 6\.1\/10$/ })).toHaveTextContent('6.1');
   });
 
   it('"Verilerimi sil" sonrası "hatırla" kutusu sıfırlanır', async () => {
@@ -156,7 +156,7 @@ describe('faz 3 I2 — öneri düğmelerinde ön koşul uyarısı', () => {
       />,
     );
     const btn = screen.getByRole('button', {
-      name: 'CMPE 305 ekle (Ön koşul CMPE 101 ders durumunda görünmüyor)',
+      name: /^CMPE 305 ekle, .*Ön koşul CMPE 101 ders durumunda görünmüyor$/,
     });
     expect(btn).toHaveTextContent('⚠');
   });

@@ -17,6 +17,10 @@ export interface TermMeta {
   updatedAt: string;
   startDate?: string;
   endDate?: string;
+  /** Ders yapılmayan günler (takvimde atlanır) */
+  holidays?: string[];
+  /** Dönem kimliği yıl içermiyorsa (örnek dönem) detay ve seçmeli dosyalarının akademik yılı */
+  academicYear?: number;
 }
 
 /** Ders JSON'larını tek dönem dosyasında birleştirir; geçersiz veride Error fırlatır. */
@@ -62,7 +66,7 @@ export function mergeCourses(
     }
   }
   if (details) {
-    const year = Number(meta.id.split('-')[0]);
+    const year = meta.academicYear ?? Number(meta.id.split('-')[0]);
     const detailByCode = new Map<string, CourseDetail>();
     for (const d of details) {
       if (d.academicYear !== year)
@@ -122,7 +126,7 @@ export function mergeCourses(
       : undefined;
   let electiveLists: Term['electiveLists'];
   if (electivePages?.length) {
-    const year = Number(meta.id.split('-')[0]);
+    const year = meta.academicYear ?? Number(meta.id.split('-')[0]);
     const byName = new Map<string, ElectiveListPage[]>();
     for (const p of electivePages) {
       if (p.academicYear !== year)
@@ -163,7 +167,7 @@ function main() {
   const label = arg('label');
   if (!id || !label) {
     console.error(
-      'Kullanım: npm run merge -- --term 2026-2 --label "2026-2027 Bahar" [--start 2027-01-25 --end 2027-04-22]',
+      'Kullanım: npm run merge -- --term 2026-2 --label "2026-2027 Bahar" [--start 2027-01-25 --end 2027-04-22] [--holidays 2027-03-10,2027-03-11]',
     );
     process.exit(1);
   }
@@ -187,6 +191,13 @@ function main() {
     updatedAt: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`, // yerel tarih
     ...(start ? { startDate: start } : {}),
     ...(end ? { endDate: end } : {}),
+    ...(arg('holidays')
+      ? {
+          holidays: arg('holidays')!
+            .split(',')
+            .map((h) => h.trim()),
+        }
+      : {}),
   };
   const ratingsPath = join(rawDir, 'difficulty.json');
   const ratings = existsSync(ratingsPath)
@@ -207,7 +218,10 @@ function main() {
   writeFileSync(join(outDir, `${id}.json`), JSON.stringify(term));
   const indexPath = join(outDir, 'terms.json');
   const index: TermMeta[] = existsSync(indexPath) ? JSON.parse(readFileSync(indexPath, 'utf8')) : [];
-  const next = [...index.filter((t) => t.id !== id), meta].sort((a, b) => b.id.localeCompare(a.id));
+  // Gerçek dönem gelince örnek dönem listeden çıkar (dosyası kalır; paylaşılmış örnek linkleri bozulmasın).
+  const next = [...index.filter((t) => t.id !== id && t.id !== 'demo'), meta].sort((a, b) =>
+    b.id.localeCompare(a.id),
+  );
   writeFileSync(indexPath, JSON.stringify(next, null, 2) + '\n');
   console.log(`✓ ${term.courses.length} ders → public/data/${id}.json`);
 }

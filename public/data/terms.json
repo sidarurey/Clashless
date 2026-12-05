@@ -1,0 +1,8 @@
+[
+  {
+    "id": "demo",
+    "label": "Örnek dönem (gerçek veri değil)",
+    "updatedAt": "2026-12-05",
+    "demo": true
+  }
+]
