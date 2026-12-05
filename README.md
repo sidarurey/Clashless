@@ -163,7 +163,9 @@ Bölümünün verisini eklemek isteyen gönüllüler sitedeki **/yer-imi.html** 
 Öğrenci ders durumu yalnızca tarayıcıda işlenir; "Bu cihazda hatırla" seçilmezse diske de yazılmaz. Hesap, çerez
 ya da kimlik bilgisi yoktur. Kullanım çerezsiz Vercel Web Analytics ve Speed Insights ile ölçülür: "program
 oluşturuldu" olayı yalnızca ders sayısını taşır, paylaşım linkinin `#` kısmı ölçümden çıkarılır. Yayında sıkı
-güvenlik başlıkları (CSP vb., `vercel.json`) kullanılır. Ne nerede işlenir ve nasıl silinir:
+güvenlik başlıkları (CSP vb., `vercel.json`) kullanılır. Sayfanın altındaki "Cihazdaki verilerim" bölümü bu tarayıcıda saklananları (planlar,
+favoriler, kayıt günü işaretleri, hatırlanan ders durumu) gösterir ve tek tek siler. Ne nerede işlenir ve nasıl
+silinir:
 [gizlilik sayfası](public/gizlilik.html). Veri güncelleme yöntemi: [docs/veri-guncelleme.md](docs/veri-guncelleme.md).
 
 ## Yerelde çalıştırma
