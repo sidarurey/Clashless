@@ -263,9 +263,15 @@ export function Results({
           <summary>Yanındaki programla farkı</summary>
           <p className="small muted">Bu program → Program {comparisonIndex + 1}</p>
           <ul>
-            <li>Kampüs günleri: {stats.days} → {comparisonStats.days}</li>
-            <li>Ders arası boşluk: {stats.gapHours} → {comparisonStats.gapHours} saat</li>
-            <li>Haftalık ders: {stats.weeklyHours} → {comparisonStats.weeklyHours} saat</li>
+            <li>
+              Kampüs günleri: {stats.days} → {comparisonStats.days}
+            </li>
+            <li>
+              Ders arası boşluk: {stats.gapHours} → {comparisonStats.gapHours} saat
+            </li>
+            <li>
+              Haftalık ders: {stats.weeklyHours} → {comparisonStats.weeklyHours} saat
+            </li>
           </ul>
           {sectionChanges.length > 0 ? (
             <p>
