@@ -59,11 +59,48 @@ export function fitsSchedule(course: Course, options: CourseOption[]): boolean {
   return buildOptions(course).some((o) => overlapCount(o.mask, mask) === 0);
 }
 
-/** Kayıt günü SIS'e girilecek liste: ders başına bir satır, section kodları sırayla. */
-export function registrationList(options: CourseOption[]): string {
-  return options
-    .map((o) => `${o.courseCode} — ${o.sectionIds.map((id) => id.slice(o.courseCode.length + 1)).join(', ')}`)
-    .join('\n');
+/** SIS sırası için ders kümeleri: alttan (zorunlu tekrar) ve seçmeli. Geri kalanlar dönem paketidir. */
+export interface RegistrationSets {
+  retakes?: ReadonlySet<string>;
+  electives?: ReadonlySet<string>;
+}
+
+export type RegistrationStep = 'alttan' | 'paket' | 'secmeli';
+
+/**
+ * SIS önce alttan dersleri aldırır, sonra dönemin paketini seçtirir; seçmeliler en son (dolabilir).
+ * Alttan olan bir ders seçmeli kümesinde de olsa alttan sayılır. Boş adımlar atlanır.
+ */
+export function registrationGroups(
+  options: CourseOption[],
+  sets: RegistrationSets,
+): { step: RegistrationStep; options: CourseOption[] }[] {
+  const isRetake = (code: string) => sets.retakes?.has(code) ?? false;
+  const isElective = (code: string) => !isRetake(code) && (sets.electives?.has(code) ?? false);
+  const groups: { step: RegistrationStep; options: CourseOption[] }[] = [
+    { step: 'alttan', options: options.filter((o) => isRetake(o.courseCode)) },
+    { step: 'paket', options: options.filter((o) => !isRetake(o.courseCode) && !isElective(o.courseCode)) },
+    { step: 'secmeli', options: options.filter((o) => isElective(o.courseCode)) },
+  ];
+  return groups.filter((g) => g.options.length > 0);
+}
+
+const LIST_TITLES: Record<RegistrationStep, string> = {
+  alttan: '1. Alttan',
+  paket: '2. Paket',
+  secmeli: '3. Seçmeli',
+};
+
+/**
+ * Kayıt günü SIS'e girilecek liste: ders başına bir satır, section kodları sırayla. Kümeler verilir ve birden çok
+ * adım varsa liste SIS sırasıyla başlıklara ayrılır (1. Alttan / 2. Paket / 3. Seçmeli).
+ */
+export function registrationList(options: CourseOption[], sets?: RegistrationSets): string {
+  const line = (o: CourseOption) =>
+    `${o.courseCode} — ${o.sectionIds.map((id) => id.slice(o.courseCode.length + 1)).join(', ')}`;
+  const groups = sets ? registrationGroups(options, sets) : [];
+  if (groups.length < 2) return (groups[0]?.options ?? options).map(line).join('\n');
+  return groups.map((g) => `${LIST_TITLES[g.step]}\n${g.options.map(line).join('\n')}`).join('\n\n');
 }
 
 export type SortKey = 'puan' | 'gun' | 'bosluk' | 'gec';

@@ -8,6 +8,7 @@ import type { Schedule, SolveResult } from '../solver/solve.ts';
 import {
   campusChanges,
   registrationList,
+  type RegistrationSets,
   scheduleKey,
   scheduleStats,
   SORT_LABELS,
@@ -46,6 +47,8 @@ interface Props {
   favoritesOnly?: boolean;
   onFavoritesOnly?(value: boolean): void;
   onCompare?(): void;
+  /** Kayıt listesini SIS sırasıyla (alttan / paket / seçmeli) gruplamak için */
+  registrationSets?: RegistrationSets;
   /** Kayıt günü modunu aç */
   onRegistrationMode?(): void;
 }
@@ -127,6 +130,7 @@ export function Results({
   onFavoritesOnly,
   onCompare,
   onRegistrationMode,
+  registrationSets,
 }: Props) {
   const [copied, setCopied] = useState(false);
   // Telefonda gün gün liste varsayılan: dar ekranda tablo hücreleri kesilir.
@@ -341,7 +345,9 @@ export function Results({
         <button
           type="button"
           className="secondary"
-          onClick={() => copy(registrationList(current.options), 'Kayıt listesi kopyalandı')}
+          onClick={() =>
+            copy(registrationList(current.options, registrationSets), 'Kayıt listesi kopyalandı')
+          }
           title="Kayıt günü SIS'e girilecek ders ve section kodları"
         >
           Kayıt listesini kopyala

@@ -232,6 +232,11 @@ export default function App() {
     () => (store.curriculumText ? buildStatus(parseCurriculum(store.curriculumText)) : null),
     [store.curriculumText],
   );
+  // SIS sırası: alttan (ders durumundan), seçmeli (sepette isteğe bağlı), geri kalanı dönem paketi.
+  const registrationSets = {
+    retakes: status ? requiredRetakes(status) : undefined,
+    electives: new Set(store.cart.filter((i) => !i.required).map((i) => i.courseCode)),
+  };
   // Kalınan (F) zorunlu ve bu dönem açılan dersler: dönem ya da ders durumu değişince sepette zorunlu olsun.
   // Seçmeliden kalınan ders zorunlu değil (başka seçmeli alınabilir): yalnızca boşluğu yeniden açılır.
   useEffect(() => {
@@ -521,6 +526,7 @@ export default function App() {
               onFavoritesOnly={setFavoritesOnly}
               onCompare={() => setCompareOpen(true)}
               onRegistrationMode={() => setRegMode(true)}
+              registrationSets={registrationSets}
               courses={courses}
               index={index}
               onIndex={setIndex}
@@ -571,8 +577,8 @@ export default function App() {
           schedule={shown}
           schedules={allSchedules}
           termId={term?.id ?? ''}
-          retakes={status ? requiredRetakes(status) : undefined}
-          electives={new Set(store.cart.filter((i) => !i.required).map((i) => i.courseCode))}
+          retakes={registrationSets.retakes}
+          electives={registrationSets.electives}
           courses={courses}
           termLabel={term?.label ?? ''}
           shareUrl={`${window.location.origin}${window.location.pathname}${HASH_PREFIX}${encodeState(lockedShareState(store, shown.options))}`}

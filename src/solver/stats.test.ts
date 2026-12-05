@@ -79,6 +79,27 @@ describe('registrationList', () => {
   it("SIS'e girilecek ders ve section kodları, sırayla", () => {
     expect(registrationList(schedule.options)).toBe('AA 101 — 01, 01/0101\nBB 101 — 01');
   });
+
+  it('alttan, paket ve seçmelileri SIS sırasına dizer; seçmeli işareti alttan dersini değiştirmez', () => {
+    expect(
+      registrationList([buildOptions(CC)[0]!, buildOptions(AA)[0]!, buildOptions(BB)[0]!], {
+        retakes: new Set(['BB 101']),
+        electives: new Set(['AA 101', 'BB 101']),
+      }),
+    ).toBe('1. Alttan\nBB 101 — 01\n\n2. Paket\nCC 101 — 01\n\n3. Seçmeli\nAA 101 — 01, 01/0101');
+  });
+
+  it('tek adım varsa başlık eklemez (ders durumu yokken liste eskisi gibi)', () => {
+    expect(registrationList([buildOptions(AA)[0]!], { retakes: new Set(), electives: new Set() })).toBe(
+      'AA 101 — 01, 01/0101',
+    );
+  });
+
+  it('boş adımı atlar, kalan iki adımı başlıkla verir', () => {
+    expect(
+      registrationList([buildOptions(AA)[0]!, buildOptions(BB)[0]!], { electives: new Set(['BB 101']) }),
+    ).toBe('2. Paket\nAA 101 — 01, 01/0101\n\n3. Seçmeli\nBB 101 — 01');
+  });
 });
 
 describe('sortSchedules', () => {
