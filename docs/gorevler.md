@@ -10,26 +10,40 @@ Genel kabul (her görevde geçerli, ayrıca yazılmaz): AGENTS.md'ye uyar; `lint
 (320 px) çalışır; metin doğru Türkçe; README ve ilgili belge güncellenir; eski testler değiştirilmeden geçer (değişmesi
 gerekiyorsa PR'da nedeni yazılır).
 
+**✅ (#PR)** işaretli görev bitmiştir (birleştirildi): tekrar yapılmaz.
+
 ## İlk sıra (önce bunlar, bu sırayla)
 
-G-180, G-111, G-001, G-002, G-005, G-014, G-149, G-152, G-168, G-028, G-027, G-053, G-062, G-083, G-097, K-002,
-K-007, K-041, K-077, K-093.
+G-062, G-097, K-007, K-041, K-094, G-006, G-003, G-116, G-151, G-181, G-182.
+
+Bitenler: G-180, G-111, G-001, G-002, G-005, G-014, G-149, G-152, G-168, G-027, G-053, G-083, G-028, K-002,
+K-077, K-093.
+
+## İncelemeden dersler (ajanlar için; aynı hatayı tekrarlama)
+
+- Görevin adını verdiği yeri değiştir: "Kayıt listesini kopyala" ana sayfadaki düğmedir, yalnız kayıt modu değil (#21).
+- Aynı kuralı iki yerde yazma; tek yardımcıya çıkar ve iki yer de onu kullansın (`registrationGroups`, #21).
+- Kullanıcıya iç kimlik gösterme (`AA 101.01` değil, `AA 101 için 01`) (#20).
+- README'de ilgisiz bilgiyi silme; yeni bilgiyi özelliğin bulunduğu maddeye yaz (#18, #22).
+- Arayüz metni gerçek yeri söylemeli ("Ders durumum bölümündeki Verilerimi sil") (#22).
+- `npm run build` tip denetimi yapar, Vitest yapmaz: test yeşil diye build'i atlama.
+- Commit'e yalnız amaçlanan dosyalar girsin (`git status` ile bak; `node_modules` bağlantısı vb. girmesin).
 
 ---
 
 ## A. Kayıt günü
 
-- **G-001** (P1·S) Kopyalandı geri bildirimi — kayıt modunda ders kodu düğmesine basınca düğme 2 sn "✓ Kopyalandı"
+- ✅ (#18) **G-001** (P1·S) Kopyalandı geri bildirimi — kayıt modunda ders kodu düğmesine basınca düğme 2 sn "✓ Kopyalandı"
   göstersin (şimdi yalnız ekran okuyucuya duyuruluyor). **Kabul:** görünür ✓, düğme genişliği zıplamaz, ekran okuyucu
   duyurusu kalır. **Test:** bileşen testi; sahte saatle 2 sn sonra eski haline döner.
-- **G-002** (P1·S) Section kodunu da kopyala — kayıt modunda section metni ("01 + 01/0101") ayrı bir kopyala düğmesi
+- ✅ (#19) **G-002** (P1·S) Section kodunu da kopyala — kayıt modunda section metni ("01 + 01/0101") ayrı bir kopyala düğmesi
   olsun. **Kabul:** erişilebilir ad "CMPE 351 section'larını kopyala", kopyalanan metin "01, 01/0101". **Test:** pano
   çağrısı doğrulanır.
 - **G-003** (P2·S) Ekran kararmasın — kayıt modu açıkken Screen Wake Lock API (destekleniyorsa) ekranı açık tutsun,
   kapanınca bıraksın; desteklenmiyorsa sessizce geçsin. **Test:** `navigator.wakeLock` sahte nesneyle istek/bırakma.
 - **G-004** (P2·S) Yazı boyutu — kayıt modunda A−/A+ (3 kademe), cihazda hatırlansın (try/catch). **Test:** kademe
   değişince sınıf değişir, yeniden açınca hatırlanır.
-- **G-005** (P1·M) "Doldu" düğmesi — kayıt modunda her derste "Section doldu" düğmesi: o section'ı hariç tutar
+- ✅ (#20) **G-005** (P1·M) "Doldu" düğmesi — kayıt modunda her derste "Section doldu" düğmesi: o section'ı hariç tutar
   (`excludeSection`), program yeniden hesaplanır, kayıt modu yeni programla açık kalır, SIS'te işaretli diğer dersler
   korunur. **Kabul:** geri al mümkün; işaretli derslerin section'ları değişmez (sabitlenir). **Test:** App testi: doldu →
   yeni section, işaretli ders aynı kalır; geri al.
@@ -46,7 +60,7 @@ K-007, K-041, K-077, K-093.
 - **G-012** (P1·S) Onay gerektiren program — kayıt modunda çakışmalı programda üstte kırmızı bant ve onay isteyen
   dersler. **Test:** conflictSlots varken bant görünür.
 - **G-013** (P2·S) Çapraz lab etiketi — kayıt modunda çapraz lab satırında "hoca onayı gerekir".
-- **G-014** (P1·S) Kayıt listesinde SIS sırası — "Kayıt listesini kopyala" metni 1. Alttan / 2. Paket / 3. Seçmeli
+- ✅ (#21) **G-014** (P1·S) Kayıt listesinde SIS sırası — "Kayıt listesini kopyala" metni 1. Alttan / 2. Paket / 3. Seçmeli
   başlıklarıyla gelsin (veri varsa). **Test:** registrationList grup parametresiyle.
 - **G-015** (P3·S) Klavye — kayıt modunda 1–9 o sıradaki dersin kodunu kopyalar; yardımda yazar. **Test:** keyDown.
 - **G-016** (P2·M) Ekle-bırak haftası — `term.addDrop {start,end}`; geri sayım kayıttan sonra ekle-bırakı söyler.
@@ -69,8 +83,8 @@ K-007, K-041, K-077, K-093.
 - **G-025** (P2·S) Deterministik sıra — eşit puanlı programlar section kimliğine göre sabit sırada. **Test:** iki
   çalıştırmada aynı sıra, girdi sırası karışık.
 - **G-026** (P2·S) Online section ve kampüs günü — online section kampüs gününe ve boşluğa sayılmasın. **Test:** stats.
-- **G-027** (P1·S) Cumartesi — dönemde hafta sonu dersi varsa "Boş kalsın"da Cmt görünsün.
-- **G-028** (P1·S) En geç ders saati — "18:00'den sonra ders olmasın" tercihi (çözücü + özet + paylaşım linki v1 ile
+- ✅ (#25) **G-027** (P1·S) Cumartesi — dönemde hafta sonu dersi varsa "Boş kalsın"da Cmt görünsün.
+- ✅ (#28) **G-028** (P1·S) En geç ders saati — "18:00'den sonra ders olmasın" tercihi (çözücü + özet + paylaşım linki v1 ile
   uyumlu yeni alan). **Test:** solver, urlState geri uyumluluk.
 - **G-029** (P2·S) Günde en fazla N saat ders — tercih + çözücü budaması. **Test:** solver.
 - **G-030** (P2·S) Herhangi bir boş gün — "Haftada en az bir boş gün olsun" (hangisi olursa). **Test:** solver.
@@ -101,7 +115,7 @@ K-007, K-041, K-077, K-093.
 
 ## C. Ders seçimi, öneriler, müfredat
 
-- **G-053** (P1·S) Aramada saat özeti — sonuçlarda "Pzt 9–11, Per 13" kısa özeti.
+- ✅ (#26) **G-053** (P1·S) Aramada saat özeti — sonuçlarda "Pzt 9–11, Per 13" kısa özeti.
 - **G-054** (P2·M) Ders dili — yer imi ECTS "Dil" alanını okusun, şema `language`, aramada etiket.
 - **G-055** (P2·S) Dil süzgeci — İngilizce/Türkçe (G-054 sonrası).
 - **G-056** (P3·S) Online section süzgeci.
@@ -138,7 +152,7 @@ K-007, K-041, K-077, K-093.
 
 ## D. Telefon ve arayüz
 
-- **G-083** (P1·S) Alt çubukta etkin bölüm — görünen bölüm vurgulu (IntersectionObserver), `aria-current`.
+- ✅ (#27) **G-083** (P1·S) Alt çubukta etkin bölüm — görünen bölüm vurgulu (IntersectionObserver), `aria-current`.
 - **G-084** (P2·S) Program sekmesi boşken neden — "Ders ekle" kısa yönlendirmesi.
 - **G-085** (P3·S) Bugün vurgusu — gün gün listede bugün (dönem içindeyse).
 - **G-086** (P2·S) Boşluk satırı — gün gün listede "2 saat boşluk".
@@ -169,7 +183,7 @@ K-007, K-041, K-077, K-093.
 
 ## E. Erişilebilirlik
 
-- **G-111** (P1·S) axe kapsamı — kayıt modu, karşılaştırma, ders ayrıntısı, tercihler açıkken tarama.
+- ✅ (#17) **G-111** (P1·S) axe kapsamı — kayıt modu, karşılaştırma, ders ayrıntısı, tercihler açıkken tarama.
 - **G-112** (P2·S) Tablo başlık ilişkisi — caption ve scope doğrulaması.
 - **G-113** (P2·M) Tab sırası e2e — klavyeyle baştan sona akış.
 - **G-114** (P2·S) Tek canlı bölge — sonuç değişince tek duyuru.
@@ -214,10 +228,10 @@ K-007, K-041, K-077, K-093.
 
 ## G. Gizlilik, güvenlik, dayanıklılık
 
-- **G-149** (P1·S) Gizlilik sayfası — gizlilik.html: ne nerede işlenir, analitik ne toplar, nasıl silinir; footer bağlantısı.
+- ✅ (#22) **G-149** (P1·S) Gizlilik sayfası — gizlilik.html: ne nerede işlenir, analitik ne toplar, nasıl silinir; footer bağlantısı.
 - **G-150** (P2·S) Uzun link uyarısı — 1000+ karakterde QR okunabilirliği notu.
 - **G-151** (P1·S) Link sürüm uyumu — v1 linkleri her yeni alanla açılmaya devam eder (test).
-- **G-152** (P1·M) Bozuk kayıt onarımı — store alanları zod ile doğrulanır; bozuk alan varsayılana döner, diğerleri kalır.
+- ✅ (#23) **G-152** (P1·M) Bozuk kayıt onarımı — store alanları zod ile doğrulanır; bozuk alan varsayılana döner, diğerleri kalır.
 - **G-153** (P3·S) Önbellek sınırı — service worker en fazla 3 dönem verisi.
 - **G-154** (P2·S) Güncellemeyi ertele — kayıt modu açıkken "yenile" önerisi bekler.
 - **G-155** (P2·S) Hata ayrıntısını kopyala — yalnız teknik mesaj ve sürüm.
@@ -238,7 +252,7 @@ K-007, K-041, K-077, K-093.
 ## H. Performans
 
 - **G-167** (P2·M) Lighthouse CI — mobil: performans ≥ 90, erişilebilirlik 100 (preview korumasını aşmadan yerel build).
-- **G-168** (P1·S) Dışa aktarmaları tembel yükle — png/ics/advisor dinamik import; ana paket küçülür (ölç).
+- ✅ (#24) **G-168** (P1·S) Dışa aktarmaları tembel yükle — png/ics/advisor dinamik import; ana paket küçülür (ölç).
 - **G-169** (P2·S) Pencereleri tembel yükle — kayıt modu, karşılaştırma.
 - **G-170** (P2·S) Font alt kümeleri — latin + latin-ext, kullanılan ağırlıklar.
 - **G-171** (P2·S) Arama gecikmesi — büyük veride 100 ms debounce (küçük veride anında).
@@ -253,7 +267,7 @@ K-007, K-041, K-077, K-093.
 - **G-177** (P2·S) Kapsam raporu — CI'da, eşik %85 satır.
 - **G-178** (P3·M) Mutasyon testi — solver ve student için ayda bir.
 - **G-179** (P2·M) Görsel regresyon — ana ekran, telefon, koyu tema ekran görüntüsü testleri.
-- **G-180** (P1·M) Örnek öğrenci e2e — yapıştır → hepsini ekle → program → kayıt modu → işaretle (telefon + masaüstü).
+- ✅ (#16) **G-180** (P1·M) Örnek öğrenci e2e — yapıştır → hepsini ekle → program → kayıt modu → işaretle (telefon + masaüstü).
 - **G-181** (P1·S) Bölümünü seç e2e.
 - **G-182** (P1·S) QR/paylaşım linki e2e — açılınca aynı (sabitli) program.
 - **G-183** (P2·S) ICS indirme e2e — tatil EXDATE içerikte.
@@ -292,7 +306,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 092), ya ilke cümlesi (040, 060, 064, 069), ya da sunucu/dış servis gerektiriyor (062, 076, 099) ya da süreç işi (056, 070,
 107). Alınanlar kabul ölçütüyle yeniden yazıldı.
 
-- **K-002** (P1·S) Sıradaki ders kartı — kayıt modunda işaretlenmemiş ilk ders büyük kartta, kopyala düğmeleriyle.
+- ✅ (#29) **K-002** (P1·S) Sıradaki ders kartı — kayıt modunda işaretlenmemiş ilk ders büyük kartta, kopyala düğmeleriyle.
 - **K-003** (P2·S) SIS hata türüne göre yol — "Section dolu / kota / ön koşul / zaman çakışması" seçilince ne yapılacağı
   kısa yönerge (alternatif, danışman, başka section).
 - **K-004** (P2·M) Yedek zinciri — her ders için 1., 2., 3. yedek, programın geri kalanını en az bozana göre sıralı.
@@ -338,7 +352,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-071** (P2·S) Salt okunur paylaşım — alıcı önce görür, "Kendi sepetime kopyala" ile alır (G-165 ile).
 - **K-072** (P2·S) Paylaşım önizlemesi — linkte ne var, oluşturmadan önce.
 - **K-074** (P3·L) Ortak boş saat bulucu — birden çok paylaşım linkinden kesişen boş saatler (dersler gösterilmez).
-- **K-077** (P1·S) Plan dosyası — planları JSON olarak dışa/içe aktar (öğrenci notu girmez).
+- ✅ (#30) **K-077** (P1·S) Plan dosyası — planları JSON olarak dışa/içe aktar (öğrenci notu girmez).
 - **K-079** (P2·S) QR içerik özeti — QR'ın yanında linkte ne olduğu.
 - **K-080** (P2·S) Planı kopyala — "A planı (kopya)".
 - **K-081** (P2·M) İlk kullanım sihirbazı — yapıştır / bölüm seç / sadece ara yolları.
@@ -350,7 +364,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-087** (P2·S) Renksiz çakışma — çakışmada desen ve ikon.
 - **K-089** (P2·S) Yakınlaştırma — G-120 ile birlikte.
 - **K-091** (P2·S) Paylaşım alanları — linke tercihleri ekle/ekleme seçimi.
-- **K-093** (P1·S) Cihazdaki verilerim — plan, favori, kayıt işareti, ders durumu: liste ve tek tek silme.
+- ✅ (#31) **K-093** (P1·S) Cihazdaki verilerim — plan, favori, kayıt işareti, ders durumu: liste ve tek tek silme.
 - **K-094** (P1·S) Tümünü temizle — tek düğme, onaylı (paylaşılan cihaz için).
 - **K-095** (P2·S) Yapıştırma önizlemesi — tanınan satır sayısı, tanınmayanlar (yerelde).
 - **K-098** (P2·S) SIS sınırı notu — "Clashless parola istemez, kayıt yapmaz" kısa metin.

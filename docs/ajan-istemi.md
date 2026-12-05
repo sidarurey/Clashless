@@ -13,7 +13,7 @@ inceleyip birleştirecek. Hedef: her PR'ın düzeltme gerektirmeden birleştiril
 ## Çalışma döngüsü (kendi başına, sırayla, durmadan)
 
 1. `docs/gorevler.md` içindeki **"İlk sıra"** listesinden başla, sonra P1, P2, P3 sırasıyla devam et. "Engelli" ya da
-   "Proje sahibine bağlı" yazan görevleri atla. Açık PR'ı olan görevi tekrar yapma.
+   "Proje sahibine bağlı" yazan ve ✅ işaretli (bitmiş) görevleri atla; "İncelemeden dersler" bölümünü oku. Açık PR'ı olan görevi tekrar yapma.
 2. Her görev için `main`'den yeni dal aç: `gorev/G-014-kisa-ad`.
 3. Önce kodu ve ilgili testleri oku; var olanı genişlet, yeniden yazma.
 4. **Önce testi yaz ve kırmızı olduğunu gör**, sonra kodu yaz ve yeşile getir. Görevin "Kabul" ve "Test" maddelerinin
