@@ -4,6 +4,7 @@ import { parseCurriculum } from '../student/parseCurriculum.ts';
 import { programStatus } from '../student/program.ts';
 import { curriculumProgress } from '../student/progress.ts';
 import { buildStatus } from '../student/status.ts';
+import { statusTableRows } from '../student/table.ts';
 import {
   assignSlots,
   buildSuggestions,
@@ -396,6 +397,35 @@ export function MyStatus({
             )}
           </ul>
         </section>
+      )}
+      {!fromProgram && status.rows.length > 0 && (
+        <details className="status-table">
+          <summary>{`Ders durumu tablosu (${status.rows.length} satır)`}</summary>
+          <div className="table-scroll">
+            <table>
+              <caption className="sr-only">Ders durumu tablosu</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Dönem</th>
+                  <th scope="col">Ders</th>
+                  <th scope="col">Not</th>
+                  <th scope="col">Durum</th>
+                </tr>
+              </thead>
+              <tbody>
+                {statusTableRows(status.rows).map((r, i) => (
+                  <tr key={i}>
+                    <td>{r.term}</td>
+                    <td>{r.course}</td>
+                    <td>{r.grade || '—'}</td>
+                    <td>{r.state}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="muted small">Yalnız bu tarayıcıda gösterilir; hiçbir yere gönderilmez.</p>
+        </details>
       )}
       <p className="muted small">Öneri ve uyarılardır; son karar SIS ve danışmanındır.</p>
       {!fromProgram && (

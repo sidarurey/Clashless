@@ -59,4 +59,20 @@ describe('MyStatus', () => {
     expect(p.onLoad).not.toHaveBeenCalled();
     expect(screen.getByRole('alert')).toHaveTextContent('Müfredat satırı bulunamadı');
   });
+
+  it('ders durumu tablosu: satırlar dönem, ders, not ve durumla açılır', async () => {
+    setup(sample);
+    await userEvent.click(screen.getByText(/^Ders durumu tablosu \(/));
+    const table = screen.getByRole('table', { name: 'Ders durumu tablosu' });
+    const math = Array.from(table.querySelectorAll('tbody tr')).find((tr) =>
+      tr.textContent?.includes('MATH 102'),
+    );
+    expect(math?.textContent).toMatch(/Alttan/);
+    expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual([
+      'Dönem',
+      'Ders',
+      'Not',
+      'Durum',
+    ]);
+  });
 });
