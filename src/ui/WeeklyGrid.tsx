@@ -45,23 +45,30 @@ export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
   const lastUsed = Math.max(17, ...[...cells.keys()].map((k) => Number(k.split('-')[1])));
   const hours = HOURS.filter((h) => h <= lastUsed);
   // Aynı section ardışık saatlerde (ve tek başına) varsa bloklar görsel olarak birleşir: ders tek parça okunur.
+  // Çakışma işaretli saat birleşik kartın içinde kaybolmasın: o saatte birleştirme kesilir.
   const alone = (d: number, h: number, id: string) => {
     const list = cells.get(`${d}-${h}`);
-    return list?.length === 1 && list[0]!.section.id === id;
+    return list?.length === 1 && list[0]!.section.id === id && !conflict.has(`${d}-${h}`);
   };
-  // Birden çok saat süren dersin ilk bloğu: boş kalan yeri saat aralığı, ders adı ve türle doldur.
-  const detailOf = (d: number, h: number, e: Entry): BlockDetail | undefined => {
-    if (alone(d, h - 1, e.section.id) || !alone(d, h + 1, e.section.id)) return undefined;
-    let end = h + 1;
-    while (alone(d, end + 1, e.section.id)) end++;
-    return {
-      time: `${hourLabel(h)}–${String(end).padStart(2, '0')}:50`,
-      name: courses.find((c) => c.code === e.courseCode)?.name ?? '',
-      kind: KIND[sectionKind(e.section)] ?? '',
-    };
+  // Aynı section ardışık saatlerde tek başınaysa tek hücrede birleşir (rowSpan): ders tek kart okunur.
+  const spanOf = (d: number, h: number): number => {
+    const list = cells.get(`${d}-${h}`);
+    if (list?.length !== 1 || !alone(d, h, list[0]!.section.id) || alone(d, h - 1, list[0]!.section.id))
+      return 1;
+    let n = 1;
+    while (alone(d, h + n, list[0]!.section.id) && h + n <= lastUsed) n++;
+    return n;
   };
-  const joinOf = (d: number, h: number, id: string) =>
-    `${alone(d, h - 1, id) ? ' join-top' : ''}${alone(d, h + 1, id) ? ' join-bottom' : ''}`;
+  const covered = (d: number, h: number) => {
+    const list = cells.get(`${d}-${h}`);
+    return list?.length === 1 && alone(d, h, list[0]!.section.id) && alone(d, h - 1, list[0]!.section.id);
+  };
+  const detailOf = (h: number, span: number, e: Entry): BlockDetail => ({
+    time: `${hourLabel(h)}–${String(h + span - 1).padStart(2, '0')}:50`,
+    hours: `${span} saat`,
+    name: courses.find((c) => c.code === e.courseCode)?.name ?? '',
+    kind: KIND[sectionKind(e.section)] ?? '',
+  });
 
   return (
     <div className="grid-wrap">
@@ -91,12 +98,15 @@ export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
                 const key = `${d}-${h}`;
                 const entries = cells.get(key) ?? [];
                 const isConflict = conflict.has(key);
+                if (covered(d, h)) return null;
+                const span = spanOf(d, h);
                 return (
                   <td
                     key={d}
                     data-testid={`cell-${key}`}
                     data-conflict={String(isConflict)}
-                    className="week-cell"
+                    className={`week-cell${span > 1 ? ' week-span' : ''}`}
+                    rowSpan={span > 1 ? span : undefined}
                   >
                     {isConflict && <span className="sr-only">çakışma</span>}
                     {entries.map((e) => (
@@ -104,8 +114,7 @@ export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
                         key={e.section.id}
                         entry={e}
                         onSelect={setSelected}
-                        join={entries.length === 1 ? joinOf(d, h, e.section.id) : ''}
-                        detail={entries.length === 1 ? detailOf(d, h, e) : undefined}
+                        detail={span > 1 ? detailOf(h, span, e) : undefined}
                       />
                     ))}
                   </td>
@@ -173,6 +182,7 @@ function Detail({ entry, course, onClose }: { entry: Entry; course?: Course; onC
 
 interface BlockDetail {
   time: string;
+  hours: string;
   name: string;
   kind: string;
 }
@@ -180,23 +190,17 @@ interface BlockDetail {
 function Block({
   entry,
   onSelect,
-  join = '',
   detail,
 }: {
   entry: Entry;
   onSelect(e: Entry): void;
-  join?: string;
   detail?: BlockDetail;
 }) {
-  // Devam saati: üstteki blokla aynı ders; ekran okuyucu ve klavye için ilk saatin bloğu yeter.
-  const continued = join.includes('join-top');
   return (
     <button
       type="button"
-      className={`block c${colorIndex(entry.courseCode)}${join}`}
+      className={`block c${colorIndex(entry.courseCode)}${detail ? ' block-long' : ''}`}
       onClick={() => onSelect(entry)}
-      aria-hidden={continued || undefined}
-      tabIndex={continued ? -1 : undefined}
     >
       <b>
         <span className="sr-only">{entry.section.id}</span>
@@ -215,11 +219,16 @@ function Block({
             ))}
         </span>
       </b>
-      {detail && <span className="block-time">{detail.time}</span>}
       {entry.room && <span className="block-room">{entry.room}</span>}
       {entry.instructors.length > 0 && <span className="block-who">{entry.instructors.join(', ')}</span>}
       {detail && (detail.name || detail.kind) && (
         <span className="block-name">{[detail.name, detail.kind].filter(Boolean).join(' · ')}</span>
+      )}
+      {detail && (
+        <span className="block-foot">
+          <span>{detail.time}</span>
+          <span>{detail.hours}</span>
+        </span>
       )}
       <span className="sr-only"> ayrıntı</span>
     </button>
