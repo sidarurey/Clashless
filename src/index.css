@@ -2327,3 +2327,54 @@ body {
     transition: none !important;
   }
 }
+
+.blocked-import {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.5rem;
+}
+.blocked-import label.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.blocked-import:focus-within label.link {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.blocked-import p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Dışarıda bırakılan section'lar: her zaman görünen, geri alınabilir şerit */
+.excluded-bar {
+  background: var(--accent-soft);
+  border-radius: 14px;
+  padding: 0.75rem 0.95rem;
+  margin: 0 0 1rem;
+}
+.excluded-text {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+.excluded-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+.app .excluded-chip {
+  background: var(--panel);
+}
+.plan-b-text {
+  flex-basis: 100%;
+  margin: 0 0 0.25rem;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+.plan-b-text b {
+  color: var(--ink);
+}
