@@ -2263,3 +2263,67 @@ body {
     display: none;
   }
 }
+
+/* ───────── İpuçları: yalnız fareli cihazlarda, fare ya da klavyeyle gelince ───────── */
+@media (hover: hover) and (pointer: fine) {
+  [data-tip]:not([data-tip='']) {
+    position: relative;
+  }
+  [data-tip]:not([data-tip=''])::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translate(-50%, 4px);
+    width: max-content;
+    max-width: 260px;
+    padding: 0.4rem 0.6rem;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    white-space: normal;
+    letter-spacing: 0;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 60;
+    transition:
+      opacity 0.12s ease,
+      transform 0.12s ease;
+  }
+  [data-tip]:not([data-tip='']):hover::after,
+  [data-tip]:not([data-tip='']):focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 0.45s;
+  }
+  /* Üst bantta ve sayfanın üst kenarındaki düğmelerde kutu aşağıda açılır */
+  .top [data-tip]::after,
+  .regmode-head [data-tip]::after,
+  .pager [data-tip]::after {
+    bottom: auto;
+    top: calc(100% + 8px);
+    transform: translate(-50%, -4px);
+  }
+  /* Sağ kenardaki düğmelerde kutu sağa yaslanır, ekran dışına taşmaz */
+  .top .theme-toggle::after,
+  .pager button:last-child::after {
+    left: auto;
+    right: 0;
+    transform: translate(0, -4px);
+  }
+  .top .theme-toggle:hover::after,
+  .top .theme-toggle:focus-visible::after,
+  .pager button:last-child:hover::after,
+  .pager button:last-child:focus-visible::after {
+    transform: translate(0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-tip]::after {
+    transition: none !important;
+  }
+}

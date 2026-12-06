@@ -17,6 +17,7 @@ import {
 import { DAY_NAMES, hourLabel, slotsSentence, withDative } from './format.ts';
 import { DayList } from './DayList.tsx';
 import { download } from './files.ts';
+import { tip } from './tip.ts';
 import { WeeklyGrid } from './WeeklyGrid.tsx';
 
 interface Props {
@@ -183,7 +184,13 @@ export function Results({
           {result.truncated && <span className="muted">En iyi {n} program gösteriliyor</span>}
         </p>
         <div className="pager">
-          <button type="button" aria-label="Önceki program" disabled={i === 0} onClick={() => onIndex(i - 1)}>
+          <button
+            type="button"
+            aria-label="Önceki program"
+            {...tip('Önceki program (← tuşu)')}
+            disabled={i === 0}
+            onClick={() => onIndex(i - 1)}
+          >
             ‹
           </button>
           <span className="pager-pos">
@@ -192,6 +199,7 @@ export function Results({
           <button
             type="button"
             aria-label="Sonraki program"
+            {...tip('Sonraki program (→ tuşu)')}
             disabled={i >= n - 1}
             onClick={() => onIndex(i + 1)}
           >
@@ -206,7 +214,11 @@ export function Results({
               type="button"
               className={`chip ${isFav ? 'chip-on' : ''}`}
               aria-pressed={isFav}
-              title={isFav ? 'Favorilerden çıkar' : 'Favorilere ekle'}
+              {...tip(
+                isFav
+                  ? 'Favorilerden çıkarır'
+                  : 'Beğendiğin programı favorilere ekler, sonra karşılaştırırsın',
+              )}
               onClick={() => onToggleFavorite(key)}
             >
               {isFav ? '★ Favori' : '☆ Favori'}
@@ -337,7 +349,7 @@ export function Results({
             <button
               type="button"
               className="secondary"
-              title="Bu programın section'larını sabitler; ders ekleyip çıkarınca bu program korunur"
+              {...tip("Bu programın section'larını sabitler; ders ekleyip çıkarınca program bozulmaz")}
               onClick={() =>
                 onLock?.(current.options.map((o) => ({ courseCode: o.courseCode, sectionIds: o.sectionIds })))
               }
@@ -390,7 +402,7 @@ export function Results({
             onClick={() =>
               copy(registrationList(current.options, registrationSets), 'Kayıt listesi kopyalandı')
             }
-            title="Kayıt günü SIS'e girilecek ders ve section kodları"
+            {...tip("SIS'e girilecek ders ve section kodlarını sırayla kopyalar")}
           >
             Kayıt listesini kopyala
           </button>
