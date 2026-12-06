@@ -49,6 +49,17 @@ export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
     const list = cells.get(`${d}-${h}`);
     return list?.length === 1 && list[0]!.section.id === id;
   };
+  // Birden çok saat süren dersin ilk bloğu: boş kalan yeri saat aralığı, ders adı ve türle doldur.
+  const detailOf = (d: number, h: number, e: Entry): BlockDetail | undefined => {
+    if (alone(d, h - 1, e.section.id) || !alone(d, h + 1, e.section.id)) return undefined;
+    let end = h + 1;
+    while (alone(d, end + 1, e.section.id)) end++;
+    return {
+      time: `${hourLabel(h)}–${String(end).padStart(2, '0')}:50`,
+      name: courses.find((c) => c.code === e.courseCode)?.name ?? '',
+      kind: KIND[sectionKind(e.section)] ?? '',
+    };
+  };
   const joinOf = (d: number, h: number, id: string) =>
     `${alone(d, h - 1, id) ? ' join-top' : ''}${alone(d, h + 1, id) ? ' join-bottom' : ''}`;
 
@@ -94,6 +105,7 @@ export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
                         entry={e}
                         onSelect={setSelected}
                         join={entries.length === 1 ? joinOf(d, h, e.section.id) : ''}
+                        detail={entries.length === 1 ? detailOf(d, h, e) : undefined}
                       />
                     ))}
                   </td>
@@ -159,7 +171,23 @@ function Detail({ entry, course, onClose }: { entry: Entry; course?: Course; onC
   );
 }
 
-function Block({ entry, onSelect, join = '' }: { entry: Entry; onSelect(e: Entry): void; join?: string }) {
+interface BlockDetail {
+  time: string;
+  name: string;
+  kind: string;
+}
+
+function Block({
+  entry,
+  onSelect,
+  join = '',
+  detail,
+}: {
+  entry: Entry;
+  onSelect(e: Entry): void;
+  join?: string;
+  detail?: BlockDetail;
+}) {
   // Devam saati: üstteki blokla aynı ders; ekran okuyucu ve klavye için ilk saatin bloğu yeter.
   const continued = join.includes('join-top');
   return (
@@ -170,9 +198,29 @@ function Block({ entry, onSelect, join = '' }: { entry: Entry; onSelect(e: Entry
       aria-hidden={continued || undefined}
       tabIndex={continued ? -1 : undefined}
     >
-      <b>{entry.section.id}</b>
+      <b>
+        <span className="sr-only">{entry.section.id}</span>
+        {/* Görünen kod dar sütunda yalnız ders kodundan sonra ve "/" önünden kırılır */}
+        <span aria-hidden="true">
+          {entry.courseCode}
+          <wbr />
+          {entry.section.id
+            .slice(entry.courseCode.length)
+            .split('/')
+            .map((part, k) => (
+              <span key={k}>
+                {k > 0 && <wbr />}
+                {k > 0 ? `/${part}` : part}
+              </span>
+            ))}
+        </span>
+      </b>
+      {detail && <span className="block-time">{detail.time}</span>}
       {entry.room && <span className="block-room">{entry.room}</span>}
       {entry.instructors.length > 0 && <span className="block-who">{entry.instructors.join(', ')}</span>}
+      {detail && (detail.name || detail.kind) && (
+        <span className="block-name">{[detail.name, detail.kind].filter(Boolean).join(' · ')}</span>
+      )}
       <span className="sr-only"> ayrıntı</span>
     </button>
   );
