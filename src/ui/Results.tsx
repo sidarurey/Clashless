@@ -31,9 +31,6 @@ interface Props {
   onExclude?(courseCode: string, sectionId: string): void;
   /** "2026-2027 Bahar" — danışman metni ve resim başlığı */
   termLabel?: string;
-  /** Hariç tutulan section'lar ve geri alma (M15) */
-  excluded?: { courseCode: string; sectionId: string }[];
-  onUnexclude?(courseCode: string, sectionId: string): void;
   /** "Bu programı kilitle": gösterilen programın section'larını sabitle */
   onLock?(options: { courseCode: string; sectionIds: string[] }[]): void;
   onUnlock?(): void;
@@ -108,8 +105,6 @@ export function Results({
   termDates,
   onExclude,
   termLabel = '',
-  excluded = [],
-  onUnexclude,
   onLock,
   onUnlock,
   locked = false,
@@ -477,35 +472,22 @@ export function Results({
             {pngError}
           </p>
         )}
-        {excluded.length > 0 && onUnexclude && (
-          <div className="plan-b">
-            <span className="muted small">Hariç tutulanlar:</span>
-            {excluded.map((x) => (
-              <button
-                key={x.sectionId}
-                type="button"
-                className="chip"
-                aria-label={`${x.sectionId} hariç tutmayı geri al`}
-                onClick={() => onUnexclude(x.courseCode, x.sectionId)}
-              >
-                {x.sectionId} ↺
-              </button>
-            ))}
-          </div>
-        )}
         {onExclude && (
           <div className="plan-b">
-            <span className="muted small">Kayıtta bir section dolarsa:</span>
+            <p className="plan-b-text">
+              <b>Kayıt günü bir section dolu çıkarsa</b> ona dokun: o section dışarıda bırakılır, sana hemen
+              yeni program kurulur. İstediğin zaman geri alabilirsin.
+            </p>
             {current.options.flatMap((o) =>
               o.sectionIds.map((id) => (
                 <button
                   key={id}
                   type="button"
                   className="chip"
-                  aria-label={`${id} dolarsa alternatif bul`}
+                  aria-label={`${id} dolu`}
                   onClick={() => onExclude(o.courseCode, id)}
                 >
-                  {id} ✕
+                  {id} dolu
                 </button>
               )),
             )}
