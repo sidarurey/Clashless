@@ -19,6 +19,7 @@ import { CourseDetailCard } from './ui/CourseDetailCard.tsx';
 import { DifficultyBadge } from './ui/DifficultyBadge.tsx';
 import { CourseSearch } from './ui/CourseSearch.tsx';
 import { DiagnosisPanel } from './ui/Diagnosis.tsx';
+import { ExcludedBar } from './ui/ExcludedBar.tsx';
 import { MyStatus } from './ui/MyStatus.tsx';
 import { InstallHint } from './ui/InstallHint.tsx';
 import { DeviceData } from './ui/DeviceData.tsx';
@@ -202,6 +203,9 @@ export default function App() {
   // Not 10 sn görünür; sonradan yapılan eklemeleri yanlışlıkla geri almasın diye kısa tutulur.
   const [undo, setUndo] = useState<{ label: string; restore(): void } | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout>>();
+  const excludedItems = store.cart.flatMap((c) =>
+    (c.excludedSectionIds ?? []).map((sectionId) => ({ courseCode: c.courseCode, sectionId })),
+  );
   const offerUndo = (label: string, restore?: () => void) => {
     const cart: CartItem[] = store.cart;
     setUndo({ label, restore: restore ?? (() => store.setCart(cart)) });
@@ -570,6 +574,11 @@ export default function App() {
               }}
             />
           )}
+          <ExcludedBar
+            items={excludedItems}
+            onRestore={(code, id) => store.excludeSection(code, id)}
+            onRestoreAll={() => store.setCart(store.cart.map((i) => ({ ...i, excludedSectionIds: [] })))}
+          />
           {view && view.schedules.length > 0 && (
             <Results
               result={view}
@@ -590,12 +599,11 @@ export default function App() {
                   ? { start: term.startDate, end: term.endDate, holidays: term.holidays }
                   : undefined
               }
-              onExclude={store.excludeSection}
+              onExclude={(code, id) => {
+                offerUndo(`${id} dışarıda bırakıldı.`);
+                store.excludeSection(code, id);
+              }}
               termLabel={term?.label}
-              excluded={store.cart.flatMap((c) =>
-                (c.excludedSectionIds ?? []).map((sectionId) => ({ courseCode: c.courseCode, sectionId })),
-              )}
-              onUnexclude={store.excludeSection}
               onLock={store.lockSchedule}
               onUnlock={() => shown && store.unlockCourses(shown.options.map((o) => o.courseCode))}
               locked={locked}

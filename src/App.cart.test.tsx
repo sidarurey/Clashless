@@ -179,4 +179,18 @@ describe('App: sepet toplamı, temizle/geri al, kilit', () => {
     expect(s.favorites).toEqual([]);
     expect(s.termId).toBe('2026-2');
   });
+
+  it("bütün section'lar dışarıda bırakılıp program kalmasa da geri dönülür", async () => {
+    render(<App />);
+    await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
+    act(() => useStore.getState().addCourse('AA 101'));
+    await screen.findByText(/program bulundu/);
+    await userEvent.click(await screen.findByRole('button', { name: 'AA 101.01 dolu' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'AA 101.02 dolu' }));
+    await waitFor(() => expect(screen.queryByText(/program bulundu/)).toBeNull());
+    const bar = screen.getByRole('region', { name: 'Dışarıda bıraktığın section’lar' });
+    await userEvent.click(within(bar).getByRole('button', { name: 'Hepsini geri al' }));
+    expect(await screen.findByText(/program bulundu/)).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Dışarıda bıraktığın section’lar' })).toBeNull();
+  });
 });
