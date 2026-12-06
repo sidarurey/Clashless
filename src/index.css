@@ -2177,3 +2177,44 @@ body {
     padding: 0.4rem 0.6rem;
   }
 }
+
+/* Uzun blokta ek satırlar: saat aralığı kalın, ders adı ve tür en altta */
+.block-time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.block-name {
+  margin-top: auto;
+  padding-top: 0.35rem;
+  opacity: 0.9;
+  white-space: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.week-cell .block.join-bottom {
+  overflow: visible;
+}
+/* İlk blok, alttaki devam bloklarının üstünde çizilir: taşan ek satırlar örtülmesin */
+.week-cell .block.join-bottom:not(.join-top) {
+  position: relative;
+  z-index: 2;
+}
+.week-cell .block.join-top {
+  position: relative;
+  z-index: 1;
+}
+.block-name {
+  margin-top: 0;
+}
+/* Telefonda tablo sütunları dar: ek satırlar gizli (ayrıntı "Gün gün" listesinde ve bloğa dokununca) */
+@media (max-width: 640px) {
+  .block-time,
+  .block-name {
+    display: none;
+  }
+}
+.block b {
+  overflow-wrap: normal;
+}

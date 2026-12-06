@@ -37,4 +37,24 @@ describe('WeeklyGrid', () => {
     render(<WeeklyGrid options={[]} courses={[]} />);
     expect(screen.getByRole('table')).toBeInTheDocument();
   });
+
+  it('birden çok saat süren dersin bloğunda saat aralığı, ders adı ve tür yazar; tek saatlik blok kısa kalır', () => {
+    const named = { ...CMPE351, name: 'Veritabanı Sistemleri' };
+    render(<WeeklyGrid options={[opt('CMPE 351.02')]} courses={[named]} />);
+    const long = within(screen.getByTestId('cell-4-9')).getByRole('button', { name: /CMPE 351\.02/ });
+    expect(long).toHaveTextContent('09:00–11:50');
+    expect(long).toHaveTextContent('Veritabanı Sistemleri');
+    expect(long).toHaveTextContent('teori');
+    // Lab (Çarşamba 11–12) iki saat: o da ayrıntılı
+    const lab = within(screen.getByTestId('cell-2-11')).getByRole('button', { name: /CMPE 351\.02\/0201/ });
+    expect(lab).toHaveTextContent('11:00–12:50');
+    expect(lab).toHaveTextContent('lab');
+  });
+
+  it('tek saatlik blokta ek ayrıntı yok', () => {
+    const one = course('AA 101', [sec('AA 101', '01', [[0, [9]]])]);
+    render(<WeeklyGrid options={buildOptions(one)} courses={[{ ...one, name: 'Deneme' }]} />);
+    const block = within(screen.getByTestId('cell-0-9')).getByRole('button', { name: /AA 101\.01/ });
+    expect(block).not.toHaveTextContent('Deneme');
+  });
 });
