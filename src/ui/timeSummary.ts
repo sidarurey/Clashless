@@ -24,16 +24,14 @@ function sectionTimes(s: Section): string {
     .join(', ');
 }
 
-/** Kayıt modunda seçilen section takımının saatleri: "Pzt 09:00–11:50, Per 13:00–14:50". */
+/** Kayıt modunda seçilen section takımının saatleri: "Pzt 09:00–12:00, Per 13:00–15:00". */
 export function sectionsTimeLabel(course: Course, sectionIds: string[]): string {
   return sectionIds
     .flatMap((id) => {
       const s = course.sections.find((x) => x.id === id);
       if (!s) return [];
       if (s.sessions.length === 0) return ['online'];
-      return dayRanges(s).map(
-        (r) => `${DAY_SHORT[r.day]} ${hourLabel(r.from)}–${String(r.to).padStart(2, '0')}:50`,
-      );
+      return dayRanges(s).map((r) => `${DAY_SHORT[r.day]} ${hourLabel(r.from)}–${hourLabel(r.to + 1)}`);
     })
     .join(', ');
 }

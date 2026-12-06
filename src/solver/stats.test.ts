@@ -49,7 +49,7 @@ describe('scheduleStats', () => {
       gapHours: 2, // Pazartesi 11 ve 12 boş
       weeklyHours: 5, // Pzt 9, 10, 13 + Çar 15, 16
       earliest: 9,
-      latestEnd: 17, // Çarşamba 16:00–16:50 → 17:00'de biter
+      latestEnd: 17, // Çarşamba 16:00–17:00 → 17:00'de biter
       ects: 11,
       ectsUnknown: 0,
     });

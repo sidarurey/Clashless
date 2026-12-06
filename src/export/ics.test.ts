@@ -18,10 +18,10 @@ describe('scheduleToIcs', () => {
   });
 
   it('ilk ders günü dönem başından sonraki doğru gün; İstanbul saati UTC+3', () => {
-    // Teori: Cuma 09:00–11:50 → dönem 25 Ocak 2027 Pazartesi; ilk Cuma 29 Ocak. 09:00 İstanbul = 06:00Z
+    // Teori: Cuma 09:00–12:00 → dönem 25 Ocak 2027 Pazartesi; ilk Cuma 29 Ocak. 09:00 İstanbul = 06:00Z
     expect(ics).toContain('DTSTART:20270129T060000Z');
-    expect(ics).toContain('DTEND:20270129T085000Z');
-    // Lab: Çarşamba 11:00–12:50 → 27 Ocak; 08:00Z–09:50Z
+    expect(ics).toContain('DTEND:20270129T090000Z');
+    // Lab: Çarşamba 11:00–13:00 → 27 Ocak; 08:00Z–10:00Z
     expect(ics).toContain('DTSTART:20270127T080000Z');
   });
 
@@ -60,7 +60,7 @@ describe('scheduleToIcs — ardışık olmayan saatler', () => {
     };
     const out = scheduleToIcs([o], [c], { start: '2027-01-25', end: '2027-04-22' }, '20261204T120000Z');
     expect(out.match(/BEGIN:VEVENT/g)).toHaveLength(2);
-    expect(out).toContain('DTEND:20270125T065000Z');
+    expect(out).toContain('DTEND:20270125T070000Z');
     expect(out).toContain('DTSTART:20270125T100000Z');
   });
 });

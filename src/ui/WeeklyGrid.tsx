@@ -64,7 +64,7 @@ export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
     return list?.length === 1 && alone(d, h, list[0]!.section.id) && alone(d, h - 1, list[0]!.section.id);
   };
   const detailOf = (h: number, span: number, e: Entry): BlockDetail => ({
-    time: `${hourLabel(h)}–${String(h + span - 1).padStart(2, '0')}:50`,
+    time: `${hourLabel(h)}–${hourLabel(h + span)}`,
     hours: `${span} saat`,
     name: courses.find((c) => c.code === e.courseCode)?.name ?? '',
     kind: KIND[sectionKind(e.section)] ?? '',

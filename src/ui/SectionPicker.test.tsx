@@ -20,8 +20,8 @@ describe('SectionPicker', () => {
 
   it('şubenin gün ve saatini okunur yazar', () => {
     render(<SectionPicker course={find('CMPE 321')} chosen={[]} onPin={() => {}} onExclude={() => {}} />);
-    expect(screen.getByText('Salı 14:00–16:50')).toBeInTheDocument();
-    expect(screen.getByText('Cuma 15:00–15:50')).toBeInTheDocument();
+    expect(screen.getByText('Salı 14:00–17:00')).toBeInTheDocument();
+    expect(screen.getByText('Cuma 15:00–16:00')).toBeInTheDocument();
   });
 });
 

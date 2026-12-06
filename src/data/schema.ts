@@ -7,7 +7,7 @@ export const LAST_HOUR = 22;
 
 export interface Session {
   day: Day;
-  /** Blok başlangıç saatleri; 9 = 09:00–09:50 */
+  /** Blok başlangıç saatleri; 9 = 09:00–10:00 */
   hours: number[];
   room: string;
   instructors: string[];

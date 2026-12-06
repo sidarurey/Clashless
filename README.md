@@ -92,7 +92,7 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
   yıldızla ve yan yana karşılaştır.
 - **Kampüs uyarısı:** aynı gün arada mola olmadan farklı kampüse geçiş varsa söyler.
 - **Meşgul saatler, öğle arası, kampüse daha az gün:** "Salı 13–15 işteyim" gibi saatlere ders konmaz; her gün
-  12:00–13:50 arasında bir saat boş kalabilir; az günlü programlar öne çıkar.
+  12:00–14:00 arasında bir saat boş kalabilir; az günlü programlar öne çıkar.
 - **Koyu pano tasarımı (isteyene açık tema):** üst banttaki düğmeyle açık temaya geçilir, seçim bu cihazda
   hatırlanır. Üstte programın özeti (haftalık saat, kampüs günü, boşluk, AKTS), hemen altında
   "Kayıt günü modu"; haftalık tabloda aynı dersin ardışık saatleri tek blok. Telefonda alt çubuk, düğmeler tam genişlik.
@@ -117,7 +117,7 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
 - **Kayıt günü modu:** büyük yazıyla tek ekran (A−/A+ ile 3 kademe, cihazda hatırlanır); açıkken telefon ekranı
   kararmaz (destekleyen tarayıcıda); en üstte "Sıradaki ders" kartı (SIS sırasıyla işaretlenmemiş ilk
   ders, kod ve section kopyalama düğmeleriyle); her dersin altında seçilen section'ların gün ve saati
-  ("Pzt 09:00–11:50") yazar, SIS'te doğru section'ı seçtiğini doğrularsın; ders koduna dokununca kopyalanır (düğmede 2 saniye `✓ Kopyalandı` görünür), section kodları ayrı
+  ("Pzt 09:00–12:00") yazar, SIS'te doğru section'ı seçtiğini doğrularsın; ders koduna dokununca kopyalanır (düğmede 2 saniye `✓ Kopyalandı` görünür), section kodları ayrı
   düğmeyle kopyalanır; section dolarsa programın geri
   kalanını bozmayan alternatif yazar; QR kodla programı telefona aktar (link çok uzunsa QR'ın okunmayabileceğini söyler). SIS'te eklediğin dersleri işaretleyip
   ilerlemeyi takip edersin; işaretler yalnızca bu cihazda, dönem başına saklanır, yedek section'a geçince

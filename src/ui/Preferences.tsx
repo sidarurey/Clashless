@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import type { Day } from '../data/schema.ts';
 import type { Preferences } from '../solver/solve.ts';
 import { DAY_NAMES, DAY_SHORT, sessionLabel } from './format.ts';
+import { isCovered, normalizeBlocked } from '../prefs/blocked.ts';
 import { ABLATIVE, prefsSummary } from './prefsSummary.ts';
 
 interface Props {
@@ -116,7 +117,7 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendD
             checked={prefs.lunchBreak}
             onChange={(e) => onChange({ lunchBreak: e.target.checked })}
           />
-          Öğle arası (12:00–13:50 arasında en az bir saat boş)
+          Öğle arası (12:00–14:00 arasında en az bir saat boş)
         </label>
         <label className="check">
           <input
@@ -151,6 +152,9 @@ function BlockedTimes({ prefs, onChange }: Props) {
   const [from, setFrom] = useState(13);
   const [to, setTo] = useState(14);
   const ids = { d: useId(), f: useId(), t: useId() };
+  // Eski kayıtlardaki tekrarlar da tek görünsün; ekleme ve silme bu temiz liste üzerinden.
+  const blocked = normalizeBlocked(prefs.blocked);
+  const duplicate = isCovered(blocked, { day, from, to });
   const label = (b: { day: Day; from: number; to: number }) =>
     sessionLabel({
       day: b.day,
@@ -161,16 +165,16 @@ function BlockedTimes({ prefs, onChange }: Props) {
   return (
     <div className="blocked">
       <span className="prefs-label">Meşgul saatlerim (iş, kulüp…)</span>
-      {prefs.blocked.length > 0 && (
+      {blocked.length > 0 && (
         <ul className="blocked-list">
-          {prefs.blocked.map((b, i) => (
+          {blocked.map((b, i) => (
             <li key={`${b.day}-${b.from}-${b.to}-${i}`}>
               <span>{label(b)}</span>
               <button
                 type="button"
                 className="icon"
                 aria-label={`${label(b)} meşgul saatini kaldır`}
-                onClick={() => onChange({ blocked: prefs.blocked.filter((_, j) => j !== i) })}
+                onClick={() => onChange({ blocked: blocked.filter((_, j) => j !== i) })}
               >
                 ×
               </button>
@@ -214,7 +218,7 @@ function BlockedTimes({ prefs, onChange }: Props) {
         <select id={ids.t} value={to} onChange={(e) => setTo(Number(e.target.value))}>
           {HOURS.filter((h) => h >= from).map((h) => (
             <option key={h} value={h}>
-              {h}:50
+              {h + 1}:00
             </option>
           ))}
         </select>
@@ -222,10 +226,12 @@ function BlockedTimes({ prefs, onChange }: Props) {
           type="button"
           className="chip"
           aria-label="Meşgul saat ekle"
-          onClick={() => onChange({ blocked: [...prefs.blocked, { day, from, to }] })}
+          disabled={duplicate}
+          onClick={() => onChange({ blocked: normalizeBlocked([...blocked, { day, from, to }]) })}
         >
           + Ekle
         </button>
+        {duplicate && <span className="muted small">Bu saat zaten ekli.</span>}
       </div>
     </div>
   );
