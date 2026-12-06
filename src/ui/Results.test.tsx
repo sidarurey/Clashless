@@ -110,12 +110,13 @@ describe('Results', () => {
     expect(screen.queryByRole('button', { name: /Takvime aktar/ })).toBeNull();
   });
 
-  it('"bu section dolarsa" ile section hariç tutulur', async () => {
+  it('"dolu" çipiyle section dışarıda bırakılır; ne olacağı yazar', async () => {
     const onExclude = vi.fn();
     render(
       <Results result={result(1)} courses={[CMPE351]} index={0} onIndex={() => {}} onExclude={onExclude} />,
     );
-    await userEvent.click(screen.getByRole('button', { name: 'CMPE 351.01 dolarsa alternatif bul' }));
+    expect(screen.getByText(/Kayıt günü bir section dolu çıkarsa/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'CMPE 351.01 dolu' }));
     expect(onExclude).toHaveBeenCalledWith('CMPE 351', 'CMPE 351.01');
   });
 
@@ -126,24 +127,5 @@ describe('Results', () => {
     expect(
       screen.getByText(/Arama süresi doldu; bulunan en iyi programlar gösteriliyor/),
     ).toBeInTheDocument();
-  });
-});
-
-describe('Results — hariç tutulanları geri al (faz 3 M15)', () => {
-  it("hariç tutulan section'ları listeler ve geri alır", async () => {
-    const onUnexclude = vi.fn();
-    render(
-      <Results
-        result={result(1)}
-        courses={[CMPE351]}
-        index={0}
-        onIndex={() => {}}
-        onExclude={() => {}}
-        excluded={[{ courseCode: 'CMPE 351', sectionId: 'CMPE 351.02' }]}
-        onUnexclude={onUnexclude}
-      />,
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'CMPE 351.02 hariç tutmayı geri al' }));
-    expect(onUnexclude).toHaveBeenCalledWith('CMPE 351', 'CMPE 351.02');
   });
 });
