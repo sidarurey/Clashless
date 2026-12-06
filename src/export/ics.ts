@@ -72,7 +72,7 @@ export function scheduleToIcs(
             `UID:${encodeURIComponent(id)}-${n++}-${dates.start}@clashless`,
             `DTSTAMP:${stamp}`,
             `DTSTART:${utcStamp(y, m, d, from, 0)}`,
-            `DTEND:${utcStamp(y, m, d, to, 50)}`,
+            `DTEND:${utcStamp(y, m, d, to + 1, 0)}`,
             `RRULE:FREQ=WEEKLY;UNTIL=${until}`,
             ...holidays
               .filter((h) => h.day === session.day)

@@ -30,7 +30,7 @@ describe('DayList', () => {
     const days = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
     expect(days.length).toBeGreaterThan(0);
     const first = screen.getAllByRole('listitem')[0]!;
-    expect(first).toHaveTextContent(/\d\d:00–\d\d:50/);
+    expect(first).toHaveTextContent(/\d\d:00–\d\d:00/);
     expect(first).toHaveTextContent('S-E1 305');
     expect(first).toHaveTextContent('Dr. Örnek');
   });

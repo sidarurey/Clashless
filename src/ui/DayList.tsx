@@ -5,7 +5,6 @@ import { hoursPerDay } from '../solver/stats.ts';
 import { colorIndex, DAY_NAMES, hourLabel } from './format.ts';
 
 const KIND: Record<string, string> = { teori: 'teori', lab: 'lab', ps: 'PS', uygulama: 'lab/PS' };
-const pad = (n: number) => String(n).padStart(2, '0');
 
 interface Item {
   courseCode: string;
@@ -41,7 +40,7 @@ export function DayList({
       if (hit.s.sessions.length === 0)
         online.push({ ...base, from: 0, to: 0, room: '', instructors: [], conflict: false });
       for (const x of hit.s.sessions) {
-        // ardışık saatleri tek satırda topla: 9,10,11 → 09:00–11:50
+        // ardışık saatleri tek satırda topla: 9,10,11 → 09:00–12:00
         const hours = [...x.hours].sort((a, b) => a - b);
         let start = hours[0]!;
         for (let i = 1; i <= hours.length; i++) {
@@ -99,7 +98,7 @@ function Row({ it }: { it: Item }) {
     <li className={`day-item c${colorIndex(it.courseCode)}${it.conflict ? ' is-conflict' : ''}`}>
       {it.to > 0 && (
         <span className="day-time">
-          {hourLabel(it.from)}–{pad(it.to)}:50
+          {hourLabel(it.from)}–{hourLabel(it.to + 1)}
         </span>
       )}
       <span className="day-main">

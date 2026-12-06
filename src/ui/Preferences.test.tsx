@@ -56,8 +56,8 @@ describe('PreferencesPanel — yeni tercihler', () => {
         onChange={onChange}
       />,
     );
-    expect(screen.getByText('Salı 13:00–15:50')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Salı 13:00–15:50 meşgul saatini kaldır' }));
+    expect(screen.getByText('Salı 13:00–16:00')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Salı 13:00–16:00 meşgul saatini kaldır' }));
     expect(onChange).toHaveBeenLastCalledWith({ blocked: [] });
   });
 });
@@ -87,6 +87,44 @@ describe('PreferencesPanel — en geç ders', () => {
     await userEvent.selectOptions(screen.getByLabelText('En geç ders'), "18:00'den sonra olmasın");
     expect(onChange).toHaveBeenCalledWith({ latestHour: 18 });
     expect(prefsSummary({ ...DEFAULT_PREFS, latestHour: 16 })).toBe("boşlukları azalt · 16:00'dan sonra yok");
+  });
+});
+
+describe('PreferencesPanel — meşgul saat tekrarı', () => {
+  it('zaten ekli ya da kapsanan saat yeniden eklenmez; düğme kapanır ve nedeni yazar', async () => {
+    const onChange = vi.fn();
+    render(
+      <PreferencesPanel
+        prefs={{ ...DEFAULT_PREFS, blocked: [{ day: 0, from: 13, to: 14 }] }}
+        onChange={onChange}
+      />,
+    );
+    // Varsayılan seçim Pazartesi 13:00–15:00 ile aynı
+    const add = screen.getByRole('button', { name: 'Meşgul saat ekle' });
+    expect(add).toBeDisabled();
+    expect(screen.getByText('Bu saat zaten ekli.')).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText('Meşgul bitiş'), '15');
+    expect(add).toBeEnabled();
+    await userEvent.click(add);
+    // Kapsanan eski blok yerine genişleyen yeni blok: liste tekrar içermez
+    expect(onChange).toHaveBeenCalledWith({ blocked: [{ day: 0, from: 13, to: 15 }] });
+  });
+
+  it('daha önce yinelenmiş kayıtlar tek gösterilir', () => {
+    render(
+      <PreferencesPanel
+        prefs={{
+          ...DEFAULT_PREFS,
+          blocked: [
+            { day: 0, from: 13, to: 14 },
+            { day: 0, from: 13, to: 14 },
+            { day: 0, from: 13, to: 14 },
+          ],
+        }}
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.getAllByText('Pazartesi 13:00–15:00')).toHaveLength(1);
   });
 });
 

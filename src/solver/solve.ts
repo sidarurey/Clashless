@@ -15,7 +15,7 @@ export interface BlockedTime {
   day: Day;
   /** İlk dolu saat bloğu (13 = 13:00) */
   from: number;
-  /** Son dolu saat bloğu (15 = 15:00–15:50) */
+  /** Son dolu saat bloğu (15 = 15:00–16:00) */
   to: number;
 }
 

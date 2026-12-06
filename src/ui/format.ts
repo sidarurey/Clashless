@@ -35,7 +35,7 @@ export function withDative(n: number): string {
 
 export const hourWithSuffix = (h: number) => `${hourLabel(h)}'${LOCATIVE[h] ?? 'de'}`;
 
-/** "Salı 14:00–16:50"; ardışık olmayan saatler ayrı aralık olur. */
+/** "Salı 14:00–17:00" (dersler tam saatte biter); ardışık olmayan saatler ayrı aralık olur. */
 export function sessionLabel(s: Session): string {
   const ranges: [number, number][] = [];
   for (const h of [...s.hours].sort((a, b) => a - b)) {
@@ -43,7 +43,7 @@ export function sessionLabel(s: Session): string {
     if (last && last[1] === h - 1) last[1] = h;
     else ranges.push([h, h]);
   }
-  return ranges.map(([a, b]) => `${DAY_NAMES[s.day]} ${hourLabel(a)}–${pad(b)}:50`).join(', ');
+  return ranges.map(([a, b]) => `${DAY_NAMES[s.day]} ${hourLabel(a)}–${hourLabel(b + 1)}`).join(', ');
 }
 
 export function slotsSentence(slots: { day: Day; hour: number }[]): string {
