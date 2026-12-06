@@ -57,4 +57,16 @@ describe('WeeklyGrid', () => {
     const block = within(screen.getByTestId('cell-0-9')).getByRole('button', { name: /AA 101\.01/ });
     expect(block).not.toHaveTextContent('Deneme');
   });
+
+  it('ardışık saatlerdeki ders tek hücrede, süresi kadar satır kaplar; altında süre yazar', () => {
+    render(
+      <WeeklyGrid options={[opt('CMPE 351.02')]} courses={[{ ...CMPE351, name: 'Veritabanı Sistemleri' }]} />,
+    );
+    const cell = screen.getByTestId('cell-4-9');
+    expect(cell).toHaveAttribute('rowspan', '3');
+    expect(screen.queryByTestId('cell-4-10')).toBeNull();
+    expect(screen.queryByTestId('cell-4-11')).toBeNull();
+    expect(within(cell).getAllByRole('button')).toHaveLength(1);
+    expect(within(cell).getByRole('button')).toHaveTextContent('3 saat');
+  });
 });
