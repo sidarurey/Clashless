@@ -5,6 +5,7 @@ import { programStatus } from '../student/program.ts';
 import { curriculumProgress } from '../student/progress.ts';
 import { buildStatus } from '../student/status.ts';
 import { statusTableRows } from '../student/table.ts';
+import { tip } from './tip.ts';
 import {
   assignSlots,
   buildSuggestions,
@@ -121,10 +122,7 @@ export function MyStatus({
         type="button"
         className={`chip${fit === false ? ' chip-clash' : ''}`}
         aria-label={label}
-        title={
-          [warn, fit === false ? 'Gösterilen programla çakışır' : null].filter(Boolean).join(' · ') ||
-          undefined
-        }
+        {...tip([warn, fit === false ? 'Gösterilen programla çakışır' : null].filter(Boolean).join(' · '))}
         onClick={() => onAdd(code, required)}
       >
         {warn && <span aria-hidden="true">⚠ </span>}+ {code}

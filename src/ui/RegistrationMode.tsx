@@ -12,6 +12,7 @@ import { sectionsTimeLabel } from './timeSummary.ts';
 import { LONG_LINK } from './registration.ts';
 import { useWakeLock } from './wakeLock.ts';
 import type { Check } from '../student/checks.ts';
+import { tip } from './tip.ts';
 import { QrCode } from './QrCode.tsx';
 
 interface Props {
@@ -127,6 +128,7 @@ export function RegistrationMode({
               type="button"
               className="secondary"
               aria-label="A− yazıyı küçült"
+              {...tip('Yazıyı küçültür')}
               disabled={textSize === 0}
               onClick={() => setTextSize(textSize - 1)}
             >
@@ -136,6 +138,7 @@ export function RegistrationMode({
               type="button"
               className="secondary"
               aria-label="A+ yazıyı büyüt"
+              {...tip('Yazıyı büyütür (bu cihazda hatırlanır)')}
               disabled={textSize === TEXT_SIZES - 1}
               onClick={() => setTextSize(textSize + 1)}
             >
@@ -240,6 +243,7 @@ export function RegistrationMode({
                             ? `${o.courseCode}, ✓ Kopyalandı`
                             : `${o.courseCode} kodunu kopyala`
                         }
+                        {...tip('Ders kodunu panoya kopyalar; SIS arama kutusuna yapıştır')}
                         onClick={() => copy(o.courseCode, o.courseCode)}
                       >
                         <span className="regmode-code-label" aria-hidden="true">
@@ -273,6 +277,9 @@ export function RegistrationMode({
                           type="button"
                           className="secondary regmode-full"
                           aria-label={`${o.courseCode} Section doldu`}
+                          {...tip(
+                            "SIS'te bu section doluysa: çıkarıp yeni program kurar; işaretli dersler sabit kalır",
+                          )}
                           onClick={() => onSectionFull(o.courseCode, o.sectionIds[0]!, registered)}
                         >
                           Section doldu

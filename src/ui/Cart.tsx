@@ -3,6 +3,7 @@ import type { Course } from '../data/schema.ts';
 import type { CourseOption } from '../solver/options.ts';
 import type { CartItem } from '../solver/solve.ts';
 import { colorIndex } from './format.ts';
+import { tip } from './tip.ts';
 import { SectionPicker } from './SectionPicker.tsx';
 
 interface Props {
@@ -51,7 +52,11 @@ export function Cart({
                 className={`chip ${item.required ? 'chip-on' : ''}`}
                 aria-pressed={item.required}
                 onClick={() => onToggleRequired(item.courseCode)}
-                title={item.required ? 'Program bu ders olmadan kurulmaz' : 'Sığmazsa bırakılabilir'}
+                {...tip(
+                  item.required
+                    ? 'Program bu ders olmadan kurulmaz'
+                    : 'Programa sığmazsa bu ders bırakılabilir',
+                )}
               >
                 {item.required ? 'Zorunlu' : 'İsteğe bağlı'}
               </button>
@@ -59,6 +64,7 @@ export function Cart({
                 type="button"
                 className="icon"
                 aria-label={`${item.courseCode} dersini çıkar`}
+                {...tip('Dersi sepetten çıkarır')}
                 onClick={() => onRemove(item.courseCode)}
               >
                 ×
