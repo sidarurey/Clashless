@@ -2282,3 +2282,24 @@ body {
     transition: none !important;
   }
 }
+
+.blocked-import {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.5rem;
+}
+.blocked-import label.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.blocked-import:focus-within label.link {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.blocked-import p {
+  flex-basis: 100%;
+  margin: 0;
+}

@@ -91,7 +91,8 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
 - **Sırala, favorile, karşılaştır:** programları en az gün / en az boşluk / en geç başlayana göre sırala, beğendiklerini
   yıldızla ve yan yana karşılaştır.
 - **Kampüs uyarısı:** aynı gün arada mola olmadan farklı kampüse geçiş varsa söyler.
-- **Meşgul saatler, öğle arası, kampüse daha az gün:** "Salı 13–15 işteyim" gibi saatlere ders konmaz; her gün
+- **Meşgul saatler, öğle arası, kampüse daha az gün:** "Salı 13–15 işteyim" gibi saatlere ders konmaz (takvim
+  uygulamasından .ics dosyası seçilirse haftalık etkinlikler kendiliğinden eklenir; dosya cihazdan çıkmaz); her gün
   12:00–13:50 arasında bir saat boş kalabilir; az günlü programlar öne çıkar.
 - **Koyu pano tasarımı (isteyene açık tema):** üst banttaki düğmeyle açık temaya geçilir, seçim bu cihazda
   hatırlanır. Üstte programın özeti (haftalık saat, kampüs günü, boşluk, AKTS), hemen altında

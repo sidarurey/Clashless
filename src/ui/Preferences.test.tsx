@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DEFAULT_PREFS } from '../solver/solve.ts';
 import { PreferencesPanel } from './Preferences.tsx';
@@ -87,5 +87,33 @@ describe('PreferencesPanel — en geç ders', () => {
     await userEvent.selectOptions(screen.getByLabelText('En geç ders'), "18:00'den sonra olmasın");
     expect(onChange).toHaveBeenCalledWith({ latestHour: 18 });
     expect(prefsSummary({ ...DEFAULT_PREFS, latestHour: 16 })).toBe("boşlukları azalt · 16:00'dan sonra yok");
+  });
+});
+
+describe('PreferencesPanel — takvimden meşgul saat', () => {
+  it('.ics dosyasındaki haftalık etkinlikleri meşgul saatlere ekler ve ne eklendiğini söyler', async () => {
+    const onChange = vi.fn();
+    render(<PreferencesPanel prefs={DEFAULT_PREFS} onChange={onChange} />);
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'BEGIN:VEVENT',
+      'DTSTART:20270126T130000',
+      'DTEND:20270126T150000',
+      'RRULE:FREQ=WEEKLY',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'DTSTART:20270127T100000',
+      'DTEND:20270127T110000',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+    await userEvent.upload(
+      screen.getByLabelText('Takvimden içe aktar (.ics)'),
+      new File([ics], 'takvim.ics'),
+    );
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith({ blocked: [{ day: 1, from: 13, to: 14 }] }));
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      '1 haftalık meşgul saat eklendi; 1 tekrarlanmayan etkinlik atlandı.',
+    );
   });
 });

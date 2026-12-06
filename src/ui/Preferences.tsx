@@ -2,6 +2,8 @@ import { useId, useState } from 'react';
 import type { Day } from '../data/schema.ts';
 import type { Preferences } from '../solver/solve.ts';
 import { DAY_NAMES, DAY_SHORT, sessionLabel } from './format.ts';
+import { busyFromIcs } from '../prefs/icsBusy.ts';
+import { readText } from './files.ts';
 import { ABLATIVE, prefsSummary } from './prefsSummary.ts';
 
 interface Props {
@@ -150,7 +152,8 @@ function BlockedTimes({ prefs, onChange }: Props) {
   const [day, setDay] = useState<Day>(0);
   const [from, setFrom] = useState(13);
   const [to, setTo] = useState(14);
-  const ids = { d: useId(), f: useId(), t: useId() };
+  const ids = { d: useId(), f: useId(), t: useId(), i: useId() };
+  const [imported, setImported] = useState('');
   const label = (b: { day: Day; from: number; to: number }) =>
     sessionLabel({
       day: b.day,
@@ -226,6 +229,39 @@ function BlockedTimes({ prefs, onChange }: Props) {
         >
           + Ekle
         </button>
+      </div>
+      <div className="blocked-import">
+        <label htmlFor={ids.i} className="link">
+          Takvimden içe aktar (.ics)
+        </label>
+        <input
+          id={ids.i}
+          type="file"
+          accept=".ics,text/calendar"
+          className="sr-only"
+          onChange={async (e) => {
+            const input = e.currentTarget;
+            const file = input.files?.[0];
+            input.value = '';
+            if (!file) return;
+            const { blocks, skipped } = busyFromIcs(await readText(file).catch(() => ''));
+            const fresh = blocks.filter(
+              (b) => !prefs.blocked.some((x) => x.day === b.day && x.from === b.from && x.to === b.to),
+            );
+            if (fresh.length) onChange({ blocked: [...prefs.blocked, ...fresh] });
+            setImported(
+              fresh.length || skipped
+                ? `${fresh.length} haftalık meşgul saat eklendi${skipped ? `; ${skipped} tekrarlanmayan etkinlik atlandı` : ''}.`
+                : 'Dosyada haftalık tekrarlanan etkinlik bulunamadı.',
+            );
+          }}
+        />
+        <span className="muted small">Dosya bu cihazda okunur, hiçbir yere gönderilmez.</span>
+        {imported && (
+          <p className="small" role="status">
+            {imported}
+          </p>
+        )}
       </div>
     </div>
   );
