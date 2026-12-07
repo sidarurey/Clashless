@@ -325,3 +325,20 @@ describe('QR yanında linki kopyala (G-018)', () => {
     expect(await screen.findByRole('button', { name: '✓ Link kopyalandı' })).toBeInTheDocument();
   });
 });
+
+describe('çevrim dışı notu (G-019)', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('offline olayında not çıkar, online olayında kalkar', () => {
+    render(mode(sched(0)));
+    expect(screen.queryByText(/İnternet yok/)).toBeNull();
+    act(() => {
+      window.dispatchEvent(new Event('offline'));
+    });
+    expect(screen.getByText('İnternet yok; liste yine de kullanılabilir.')).toBeInTheDocument();
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    expect(screen.queryByText(/İnternet yok/)).toBeNull();
+  });
+});

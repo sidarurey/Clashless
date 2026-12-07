@@ -69,6 +69,20 @@ export function RegistrationMode({
   const [textSize, setTextSize] = useTextSize();
   // Kayıt günü telefon elde: ekran kararmasın.
   useWakeLock();
+  // G-019: internet giderse liste yine kullanılabilir; bunu söyle.
+  const [offline, setOffline] = useState(
+    () => typeof navigator !== 'undefined' && navigator.onLine === false,
+  );
+  useEffect(() => {
+    const on = () => setOffline(false);
+    const off = () => setOffline(true);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
   const shortIds = (code: string, ids: string[]) => ids.map((id) => id.slice(code.length + 1)).join(' + ');
   const doneCount = schedule.options.filter((o) => registered[o.courseCode]).length;
   const byCode = new Map(courses.map((c) => [c.code, c]));
@@ -151,6 +165,11 @@ export function RegistrationMode({
           </button>
         </div>
         <p className="muted small">{termLabel}</p>
+        {offline && (
+          <p className="note" role="status">
+            İnternet yok; liste yine de kullanılabilir.
+          </p>
+        )}
         {schedule.conflictSlots.length > 0 && (
           <div className="note note-conflict regmode-approval" role="alert">
             <strong>Bu program danışman onayı gerektirir.</strong>{' '}
