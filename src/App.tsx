@@ -741,6 +741,12 @@ export default function App() {
                 offerUndo(`${id} dışarıda bırakıldı.`);
                 store.excludeSection(code, id);
               }}
+              onPin={(code, id) => {
+                if (!store.cart.find((i) => i.courseCode === code)?.pinnedSectionIds?.includes(id)) {
+                  offerUndo(`${id} sabitlendi.`);
+                  store.pinSection(code, id);
+                }
+              }}
               termLabel={term?.label}
               onLock={store.lockSchedule}
               onUnlock={() => shown && store.unlockCourses(shown.options.map((o) => o.courseCode))}
