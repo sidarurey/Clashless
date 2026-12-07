@@ -56,6 +56,10 @@ npm run merge -- --term 2026-2 --label "2026-2027 Bahar" --start 2027-01-25 --en
 `--start` / `--end`: dönemin ilk ve son ders günü (akademik takvimden); "Takvime aktar" düğmesi bunlarla çalışır.
 `--holidays 2027-03-10,2027-03-11`: ders yapılmayan günler (resmi tatil, bayram); takvim dosyasında bu günlerdeki
 dersler atlanır. Tarihleri akademik takvimden kontrol et.
+`--dry-run`: hiçbir şeyi `public/data`'ya yazmadan kontrol eder. Her çalıştırma `data-raw/<dönem>/merge-ozet.md`
+(ders, section, uyarı, tanınmayan ön koşul özeti) ve puanı olmayan dersler için `difficulty.todo.json` şablonu yazar; ikisi
+de git dışıdır.
+
 `--kayit 2027-01-18,2027-01-22`: ders kaydı tarihleri; sitenin üstünde "kayda N gün kaldı" yazar. `--kayit-saat 10:00` (isteğe
 bağlı): ilk gün açılış saati; geri sayım saati de söyler.
 

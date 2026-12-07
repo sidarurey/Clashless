@@ -1,4 +1,5 @@
 import { diffTerms } from '../src/data/termDiff.ts';
+import { difficultyTemplate, mergeSummaryMarkdown, unparsedPrereqs } from './merge-report.ts';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { ElectiveListPage } from '../src/ingest/parseEctsElectiveList.ts';
@@ -260,7 +261,7 @@ function main() {
   const label = arg('label');
   if (!id || !label) {
     console.error(
-      'Kullanım: npm run merge -- --term 2026-2 --label "2026-2027 Bahar" [--start 2027-01-25 --end 2027-04-22] [--holidays 2027-03-10,2027-03-11] [--kayit 2027-01-18,2027-01-22 --kayit-saat 10:00]',
+      'Kullanım: npm run merge -- --term 2026-2 --label "2026-2027 Bahar" [--start 2027-01-25 --end 2027-04-22] [--holidays 2027-03-10,2027-03-11] [--kayit 2027-01-18,2027-01-22 --kayit-saat 10:00] [--dry-run]',
     );
     process.exit(1);
   }
@@ -313,6 +314,26 @@ function main() {
       ['~ saati değişen', d.changed],
     ] as const)
       if (ids.length) console.log(`  ${label}: ${ids.slice(0, 40).join(', ')}${ids.length > 40 ? ' …' : ''}`);
+  }
+  // G-132: tanınmayan ön koşullar
+  const bad = unparsedPrereqs(term);
+  if (bad.length)
+    console.warn(
+      `⚠ tanınmayan ön koşul: ${bad.length} ders (${bad
+        .slice(0, 10)
+        .map((b) => b.code)
+        .join(', ')})`,
+    );
+  // G-131: Markdown özet; G-141: puansız derslerin zorluk şablonu (data-raw içinde, repo dışı)
+  writeFileSync(join(rawDir, 'merge-ozet.md'), mergeSummaryMarkdown(term, [...warnings, ...checks]));
+  const todo = difficultyTemplate(term);
+  if (todo.length) writeFileSync(join(rawDir, 'difficulty.todo.json'), JSON.stringify(todo, null, 2) + '\n');
+  // G-143: --dry-run public/data'ya yazmaz
+  if (process.argv.includes('--dry-run')) {
+    console.log(
+      `(deneme) ${term.courses.length} ders hazır; public/data değişmedi. Özet: data-raw/${id}/merge-ozet.md`,
+    );
+    return;
   }
   writeFileSync(join(outDir, `${id}.json`), JSON.stringify(term));
   const indexPath = join(outDir, 'terms.json');

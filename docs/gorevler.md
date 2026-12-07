@@ -208,8 +208,8 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-128** (P3·S) Dosya adı çakışması — aynı ders iki kez kaydedilirse.
 - **G-129** (P2·S) Yer imi rehberi — yer-imi.html adım adım ve sık hatalar.
 - **G-130** (P2·S) Lab+PS aday raporu — section-kinds.json doldurmak için liste.
-- **G-131** (P2·S) Merge özet raporu — Markdown (ders, section, uyarı).
-- **G-132** (P2·S) Tanınmayan ön koşul raporu.
+- ✅ (#105) **G-131** (P2·S) Merge özet raporu — Markdown (ders, section, uyarı).
+- ✅ (#105) **G-132** (P2·S) Tanınmayan ön koşul raporu.
 - **G-133** (P3·S) Aynı kod iki ad — uyarı.
 - **G-134** (P3·S) Saat aralığı dışı oturum — uyarı.
 - **G-135** (P3·S) Oturumsuz ama online değil section — uyarı.
@@ -218,9 +218,9 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-138** (P3·S) Kapsanan bölümler — terms.json'da liste, sitede gösterim.
 - ✅ (#63) **G-139** (P1·S) Veri şeması testi — public/data/*.json her PR'da parseTerm'den geçer.
 - **G-140** (P3·S) Büyük örnek dönem üreticisi — perf testleri için araç.
-- **G-141** (P2·S) difficulty.json şablonu — puanı olmayan derslerin listesi.
+- ✅ (#105) **G-141** (P2·S) difficulty.json şablonu — puanı olmayan derslerin listesi.
 - **G-142** (P3·S) Zorluk tutarlılığı — benzer dağılımda aşırı farklı puan uyarısı.
-- **G-143** (P2·S) Merge `--dry-run`.
+- ✅ (#105) **G-143** (P2·S) Merge `--dry-run`.
 - ✅ (#104) **G-144** (P2·S) "Veri x gün önce güncellendi" biçimi.
 - **G-145** (P2·S) Dönem kimliği yardımcısı — "2026-2" → "2026-2027 Bahar" tek yerde.
 - **G-146** (P3·M) Çapraz listelenen dersler — `crossListed` ve birlikte gösterim.
