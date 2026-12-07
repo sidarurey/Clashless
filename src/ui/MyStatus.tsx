@@ -83,6 +83,7 @@ export function MyStatus({
         fitRank(a) - fitRank(b) || (diffOf.get(a) ?? 99) - (diffOf.get(b) ?? 99) || a.localeCompare(b, 'tr'),
     );
   const [skipped, setSkipped] = useState<string[]>([]);
+  const nameOf = useMemo(() => new Map(term.courses.map((c) => [c.code, c.name])), [term]);
   const diffOf = useMemo(
     () => new Map(term.courses.filter((c) => c.difficulty).map((c) => [c.code, c.difficulty!.overall])),
     [term],
@@ -104,7 +105,15 @@ export function MyStatus({
     setDraft('');
   };
 
-  const AddButton = ({ code, required }: { code: string; required: boolean }) => {
+  const AddButton = ({
+    code,
+    required,
+    withName = false,
+  }: {
+    code: string;
+    required: boolean;
+    withName?: boolean;
+  }) => {
     if (inCart.has(code)) return <span className="chip chip-done">✓ {code} sepette</span>;
     const warn = warnFor?.(code) ?? null;
     const d = diffOf.get(code);
@@ -128,6 +137,11 @@ export function MyStatus({
         {warn && <span aria-hidden="true">⚠ </span>}+ {code}
         {d !== undefined && <span className="chip-diff"> · {d}</span>}
         {fit !== null && <span className="chip-fit">{fit ? ' ✓' : ' ✕'}</span>}
+        {withName && nameOf.get(code) && (
+          <span className="chip-name" title={nameOf.get(code)}>
+            {nameOf.get(code)}
+          </span>
+        )}
       </button>
     );
   };
@@ -276,7 +290,7 @@ export function MyStatus({
           <div className="chips">
             {sorted.slice(0, 12).map((code, j) => (
               <span key={code} className="ease-wrap">
-                <AddButton code={code} required={false} />
+                <AddButton code={code} required={false} withName />
                 {j === 0 && diffOf.has(code) && (fits ? fits(code) : true) && (
                   <span className="badge">en kolay</span>
                 )}

@@ -46,6 +46,14 @@ describe('MyStatus', () => {
     expect(screen.getAllByRole('button', { name: 'CMPE 305 ekle' }).length).toBeGreaterThan(0);
   });
 
+  it('seçmeli çipinde kodun altında ders adı görünür (G-068)', () => {
+    setup(sample);
+    const chip = screen.getAllByRole('button', { name: 'CMPE 305 ekle' })[0]!;
+    const name = chip.querySelector('.chip-name');
+    expect(name).toHaveTextContent(term.courses[1]!.name);
+    expect(name).toHaveAttribute('title', term.courses[1]!.name);
+  });
+
   it('verilerimi sil', async () => {
     const p = setup(sample);
     await userEvent.click(screen.getByRole('button', { name: 'Verilerimi sil' }));
