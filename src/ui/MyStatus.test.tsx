@@ -46,6 +46,25 @@ describe('MyStatus', () => {
     expect(screen.getAllByRole('button', { name: 'CMPE 305 ekle' }).length).toBeGreaterThan(0);
   });
 
+  it('boşluğu dolduran dersin kredisi azsa uyarır (G-070)', () => {
+    const t: Term = {
+      ...term,
+      courses: term.courses.map((x) => (x.code === 'CMPE 305' ? { ...x, ects: 3 } : { ...x, ects: 5 })),
+    };
+    render(
+      <MyStatus
+        term={t}
+        text={sample}
+        remember={false}
+        inCart={new Set(['CMPE 305'])}
+        onLoad={vi.fn()}
+        onClear={vi.fn()}
+        onAdd={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('credit-mismatch')).toHaveTextContent('Boşluk 5 kr, CMPE 305 3 kr');
+  });
+
   it('seçmeli çipinde kodun altında ders adı görünür (G-068)', () => {
     setup(sample);
     const chip = screen.getAllByRole('button', { name: 'CMPE 305 ekle' })[0]!;
