@@ -171,9 +171,9 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#90) **G-098** (P2·S) İskelet yükleme — veri gelirken.
 - **G-099** (P3·S) Geçiş animasyonu — reduced-motion'a uygun.
 - ✅ (#87) **G-100** (P2·S) Uzun ad taşması — 320 px'te ellipsis + title.
-- **G-101** (P2·S) Tercih rozeti — varsayılandan farklı tercih sayısı.
+- ✅ (#104) **G-101** (P2·S) Tercih rozeti — varsayılandan farklı tercih sayısı.
 - **G-102** (P3·S) Otomatik odak — masaüstünde sepet boşken arama kutusu.
-- **G-103** (P2·S) Sürüm bilgisi — footer'da kısa commit ve tarih (build zamanı).
+- ✅ (#104) **G-103** (P2·S) Sürüm bilgisi — footer'da kısa commit ve tarih (build zamanı).
 - **G-104** (P3·S) "Ne yeni?" — güncelleme bildiriminde kısa notlar.
 - **G-105** (P3·S) Kısayol yardımı — "?" penceresi.
 - **G-106** (P2·S) Yazdırma başlığı — dönem, tarih, özet satırı.
@@ -195,7 +195,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-119** (P2·S) Kaydırmanın düğme karşılığı — parmakla yapılan her işlemin (program değiştirme, sepetten silme)
   düğmeyle yapılabildiğini doğrulayan test.
 - **G-120** (P2·S) %200 yazı — taşma testi.
-- **G-121** (P2·S) Yumuşak kaydırma — reduced-motion'da kapalı.
+- ✅ (#104) **G-121** (P2·S) Yumuşak kaydırma — reduced-motion'da kapalı.
 - **G-122** (P3·S) lang="en" — İngilizce ders adları.
 - **G-123** (P3·S) Simge düğmelerinde görünür odak ve ipucu.
 - **G-124** (P2·S) Odak döngüsü — kayıt modunda Tab sonda başa döner.
@@ -221,7 +221,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-141** (P2·S) difficulty.json şablonu — puanı olmayan derslerin listesi.
 - **G-142** (P3·S) Zorluk tutarlılığı — benzer dağılımda aşırı farklı puan uyarısı.
 - **G-143** (P2·S) Merge `--dry-run`.
-- **G-144** (P2·S) "Veri x gün önce güncellendi" biçimi.
+- ✅ (#104) **G-144** (P2·S) "Veri x gün önce güncellendi" biçimi.
 - **G-145** (P2·S) Dönem kimliği yardımcısı — "2026-2" → "2026-2027 Bahar" tek yerde.
 - **G-146** (P3·M) Çapraz listelenen dersler — `crossListed` ve birlikte gösterim.
 - **G-147** (P3·S) Hoca adı normalizasyonu.

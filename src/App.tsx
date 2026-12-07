@@ -12,6 +12,8 @@ import type { SolveRequest } from './solver/solve.ts';
 import { fitsSchedule, scheduleKey, sortSchedules, weekendDays, type SortKey } from './solver/stats.ts';
 import { loadSortKey, saveSortKey } from './ui/sortPref.ts';
 import { Compare } from './ui/Compare.tsx';
+import { BUILD_DATE, BUILD_ID } from './ui/errorDetail.ts';
+import { daysAgo, daysAgoText, scrollBehavior } from './ui/format.ts';
 import { useSolver } from './solver/useSolver.ts';
 import { useStore } from './state/store.ts';
 import type { CartItem } from './solver/solve.ts';
@@ -58,7 +60,7 @@ function goTo(section: Section) {
   const el = document.getElementById(section);
   if (!el) return;
   if (el instanceof HTMLDetailsElement) el.open = true;
-  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
 }
 
 /** G-036: "Daha uzun ara" süre bütçesi */
@@ -708,7 +710,7 @@ export default function App() {
                   className="link"
                   onClick={() => {
                     const box = document.querySelector<HTMLInputElement>('input[type="search"]');
-                    box?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    box?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
                     box?.focus({ preventScroll: true });
                   }}
                 >
@@ -854,6 +856,12 @@ export default function App() {
       <footer className="foot">
         <p>Resmi değildir. Ders saatlerini kayıttan önce SIS&apos;ten doğrulayın.</p>
         {term && <p>Veri güncellemesi: {formatDate(term.updatedAt)}</p>}
+        {term && daysAgo(term.updatedAt) !== null && (
+          <p className="muted small" data-testid="data-age">
+            {daysAgoText(daysAgo(term.updatedAt)!)}
+          </p>
+        )}
+        <p className="muted small" data-testid="build-info">{`Sürüm ${BUILD_ID} · ${BUILD_DATE}`}</p>
         <p>
           <a href="/yer-imi.html">Bölümünün dersleri eksik mi? Ekle</a>
         </p>

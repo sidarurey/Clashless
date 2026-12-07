@@ -5,7 +5,7 @@ import { DAY_NAMES, DAY_SHORT, sessionLabel } from './format.ts';
 import { isCovered, normalizeBlocked } from '../prefs/blocked.ts';
 import { busyFromIcs } from '../prefs/icsBusy.ts';
 import { readText } from './files.ts';
-import { ABLATIVE, prefsSummary } from './prefsSummary.ts';
+import { ABLATIVE, changedPrefCount, prefsSummary } from './prefsSummary.ts';
 
 interface Props {
   prefs: Preferences;
@@ -49,6 +49,11 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendD
     >
       <summary>
         <span className="prefs-title">Tercihler</span>
+        {changedPrefCount(prefs) > 0 && (
+          <span className="badge" aria-label={`${changedPrefCount(prefs)} tercih değişti`}>
+            {changedPrefCount(prefs)}
+          </span>
+        )}
         {!open && <span className="prefs-summary">{prefsSummary(prefs)}</span>}
       </summary>
       <fieldset className="prefs">

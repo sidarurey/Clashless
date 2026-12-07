@@ -1,3 +1,4 @@
+import { DEFAULT_PREFS } from '../solver/solve.ts';
 import type { Preferences } from '../solver/solve.ts';
 import { DAY_NAMES } from './format.ts';
 
@@ -31,3 +32,11 @@ export function prefsSummary(p: Preferences): string {
   if (p.maxConflictHours > 0) parts.push(`en çok ${p.maxConflictHours} saat çakışma`);
   return parts.join(' · ') || 'seçili tercih yok';
 }
+
+/** G-101: varsayılandan farklı tercih sayısı */
+export const changedPrefCount = (p: Preferences) =>
+  Number(Boolean(p.anyFreeDay)) +
+  Number(Boolean(p.maxDailyHours)) +
+  (Object.keys(DEFAULT_PREFS) as (keyof typeof DEFAULT_PREFS)[]).filter(
+    (k) => JSON.stringify(p[k]) !== JSON.stringify(DEFAULT_PREFS[k]),
+  ).length;

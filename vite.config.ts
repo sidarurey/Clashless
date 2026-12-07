@@ -68,6 +68,8 @@ export default defineConfig({
   // Hata ayrıntısında hangi yapımın çalıştığı görünsün (Vercel commit kimliği; yerelde "yerel").
   define: {
     __BUILD__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'yerel').slice(0, 7)),
+    // G-103: yapım tarihi (footer'daki sürüm satırı)
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
   },
   test: {
     environment: 'jsdom',
