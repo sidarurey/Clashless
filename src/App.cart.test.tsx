@@ -134,6 +134,16 @@ describe('App: sepet toplamı, temizle/geri al, kilit', () => {
     expect(document.querySelector('.results-count')).not.toHaveAttribute('aria-live');
   });
 
+  it('sepetteki dersin saati yeni veriyle değişince not gösterir (K-053)', async () => {
+    localStorage.setItem('clashless:izler:2026-2', JSON.stringify({ 'AA 101': 'eski-iz' }));
+    render(<App />);
+    await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
+    await screen.findByText(/Ders durumunu yapıştır/, undefined, { timeout: 5000 });
+    act(() => useStore.getState().addCourse('AA 101'));
+    expect(await screen.findByText(/Saati değişen dersler: AA 101\./)).toBeInTheDocument();
+    localStorage.removeItem('clashless:izler:2026-2');
+  });
+
   it('kayıt modu açıkken yenileme önerisi bekler, kapanınca görünür', async () => {
     render(<App />);
     await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));

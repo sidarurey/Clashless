@@ -1,3 +1,4 @@
+import { changedCourses, courseFingerprints } from './data/termDiff.ts';
 import { retakeFirst } from './solver/retakeFirst.ts';
 import { Toast } from './ui/Toast';
 import { track } from '@vercel/analytics';
@@ -162,6 +163,34 @@ export default function App() {
   }
 
   const courses = useMemo(() => term?.courses ?? [], [term]);
+
+  // K-053: sepetteki ya da kayıtlı plandaki derslerin saati yeni veriyle değiştiyse söyle.
+  useEffect(() => {
+    if (!term) return;
+    const key = `clashless:izler:${term.id}`;
+    const codes = new Set([
+      ...store.cart.map((i) => i.courseCode),
+      ...store.savedPlans.filter((p) => p.termId === term.id).flatMap((p) => p.cart.map((i) => i.courseCode)),
+    ]);
+    const now = courseFingerprints(term.courses, codes);
+    let before: Record<string, string> = {};
+    try {
+      before = JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, string>;
+    } catch {
+      /* bozuk kayıt: yeniden yazılır */
+    }
+    const changed = changedCourses(before, now);
+    if (changed.length)
+      setNotice(
+        `Saati değişen dersler: ${changed.join(', ')}. Ders verisi güncellendi; programını ve kayıtlı planlarını kontrol et.`,
+      );
+    try {
+      localStorage.setItem(key, JSON.stringify({ ...before, ...now }));
+    } catch {
+      /* depolama dolu ya da kapalı */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [term, store.cart, store.savedPlans]);
   const termWeekendDays = useMemo(() => weekendDays(courses), [courses]);
   const req: SolveRequest | null = useMemo(
     () => (term && store.cart.length ? { courses, cart: store.cart, prefs: store.prefs } : null),
@@ -752,6 +781,9 @@ export default function App() {
             // Dönem kişisel veri değil: sayfa dönemsiz kalmasın.
             const termId = store.termId;
             store.reset();
+            Object.keys(localStorage)
+              .filter((k) => k.startsWith('clashless:izler:'))
+              .forEach((k) => localStorage.removeItem(k));
             if (termId) store.setTerm(termId);
             setUndo(null);
           }}
