@@ -1,3 +1,4 @@
+import { Toast } from './ui/Toast';
 import { track } from '@vercel/analytics';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTerm } from './data/useTerm.ts';
@@ -85,6 +86,14 @@ export default function App() {
     return () => window.removeEventListener('clashless:update', on);
   }, []);
   const [copied, setCopied] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
+  const flashTimer = useRef<ReturnType<typeof setTimeout>>();
+  const notify = (text: string) => {
+    setFlash(text);
+    clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => setFlash(null), 2500);
+  };
+  useEffect(() => () => clearTimeout(flashTimer.current), []);
 
   useEffect(() => {
     if (initialLink === 'invalid') clearHash();
@@ -321,6 +330,7 @@ export default function App() {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
+      notify('Paylaşım linki kopyalandı');
       setTimeout(() => setCopied(false), 2000);
     } catch {
       window.prompt('Bu linki kopyala:', url);
@@ -409,14 +419,6 @@ export default function App() {
             badges={badges}
             fits={fits}
           />
-          {undo && (
-            <p className="note undo" role="status">
-              {undo.label}{' '}
-              <button type="button" className="link" onClick={restoreUndo}>
-                Geri al
-              </button>
-            </p>
-          )}
           {store.cart.length > 0 && (
             <div className="cart-head">
               <span className="small">
@@ -509,11 +511,6 @@ export default function App() {
               {copied ? 'Link kopyalandı' : canNativeShare ? 'Programı paylaş' : 'Paylaşım linkini kopyala'}
             </button>
           )}
-          {store.cart.length > 0 && (
-            <p className="sr-only" role="status">
-              {copied ? 'Paylaşım linki kopyalandı' : ''}
-            </p>
-          )}
         </aside>
 
         <main className="main" id="program">
@@ -581,6 +578,7 @@ export default function App() {
           />
           {view && view.schedules.length > 0 && (
             <Results
+              onNotify={notify}
               result={view}
               sortKey={sortKey}
               onSort={setSortKey}
@@ -686,10 +684,19 @@ export default function App() {
             if (termId) store.setTerm(termId);
             setUndo(null);
           }}
-          undoLabel={undo?.label}
-          onUndo={undo ? restoreUndo : undefined}
         />
       </footer>
+      {!regMode && (
+        <Toast
+          message={
+            undo
+              ? { text: undo.label, action: { label: 'Geri al', run: restoreUndo } }
+              : flash
+                ? { text: flash }
+                : null
+          }
+        />
+      )}
     </div>
   );
 }
