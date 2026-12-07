@@ -56,6 +56,21 @@ describe('countdownText', () => {
   it('sonra: yok', () => {
     expect(countdownText(reg, new Date('2027-01-23T10:00:00'))).toBeNull();
   });
+  it('açılış saatli (G-009): önce, yarın, ilk gün saatten önce ve sonra', () => {
+    const timed = { ...reg, startTime: '10:00' };
+    expect(countdownText(timed, new Date('2027-01-08T09:00:00'))).toBe(
+      'Ders kaydına 10 gün kaldı (18–22 Ocak, açılış 10:00).',
+    );
+    expect(countdownText(timed, new Date('2027-01-17T09:00:00'))).toBe(
+      'Ders kaydı yarın başlıyor (18–22 Ocak, açılış 10:00).',
+    );
+    expect(countdownText(timed, new Date('2027-01-18T09:59:00'))).toBe(
+      'Ders kaydı bugün başlıyor (açılış 10:00).',
+    );
+    expect(countdownText(timed, new Date('2027-01-18T10:00:00'))).toBe(
+      "Ders kaydı bugün başladı (22 Ocak'a kadar).",
+    );
+  });
 });
 
 describe('RegistrationMode', () => {

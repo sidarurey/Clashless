@@ -39,7 +39,11 @@ export function lockedShareState(
 }
 
 /** Kayıt takvimine göre kısa not; kayıt bittiyse null. */
-export function countdownText(reg: { start: string; end: string }, now = new Date()): string | null {
+export function countdownText(
+  reg: { start: string; end: string; startTime?: string },
+  now = new Date(),
+): string | null {
+  const at = reg.startTime ? `, açılış ${reg.startTime}` : '';
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const start = parse(reg.start);
   const end = parse(reg.end);
@@ -50,12 +54,19 @@ export function countdownText(reg: { start: string; end: string }, now = new Dat
   if (today < start) {
     const days = Math.round((start.getTime() - today.getTime()) / DAY);
     return days === 1
-      ? `Ders kaydı yarın başlıyor (${range}).`
-      : `Ders kaydına ${days} gün kaldı (${range}).`;
+      ? `Ders kaydı yarın başlıyor (${range}${at}).`
+      : `Ders kaydına ${days} gün kaldı (${range}${at}).`;
   }
   if (today > end) return null;
   if (today.getTime() === end.getTime()) return 'Ders kaydında bugün son gün.';
-  if (today.getTime() === start.getTime()) return `Ders kaydı bugün başladı (${until(end)}).`;
+  if (today.getTime() === start.getTime()) {
+    if (reg.startTime) {
+      const [h, m] = reg.startTime.split(':').map(Number) as [number, number];
+      if (now.getHours() * 60 + now.getMinutes() < h * 60 + m)
+        return `Ders kaydı bugün başlıyor (açılış ${reg.startTime}).`;
+    }
+    return `Ders kaydı bugün başladı (${until(end)}).`;
+  }
   return `Ders kaydı sürüyor (${until(end)}).`;
 }
 

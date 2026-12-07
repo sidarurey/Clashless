@@ -47,6 +47,19 @@ describe('I1 --kayit birleştirmede dönem dosyasına girer', () => {
       /--kayit/,
     );
   });
+
+  it('--kayit-saat açılış saatini ekler; bozuk saat ya da --kayit olmadan hata (G-009)', () => {
+    const get = (o: Record<string, string>) => (k: string) => o[k];
+    const now = new Date(2026, 11, 5);
+    expect(
+      metaFromArgs('2026-2', 'Bahar', get({ kayit: '2027-01-18,2027-01-22', 'kayit-saat': '10:00' }), now)
+        .registration,
+    ).toEqual({ start: '2027-01-18', end: '2027-01-22', startTime: '10:00' });
+    expect(() =>
+      metaFromArgs('2026-2', 'Bahar', get({ kayit: '2027-01-18,2027-01-22', 'kayit-saat': '10' }), now),
+    ).toThrow(/--kayit-saat/);
+    expect(() => metaFromArgs('2026-2', 'Bahar', get({ 'kayit-saat': '10:00' }), now)).toThrow(/--kayit/);
+  });
 });
 
 describe('I2 kayıt günü penceresi açıkken ok tuşları programı değiştirmez', () => {

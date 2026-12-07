@@ -17,7 +17,7 @@ gerekiyorsa PR'da nedeni yazılır).
 İlk sıra bitti; sıradaki: aşağıdaki P1 görevleri.
 
 Bitenler: G-180, G-111, G-001, G-002, G-005, G-014, G-149, G-152, G-168, G-027, G-053, G-083, G-028, K-002,
-K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115, G-139, G-163, G-159, G-165, G-068, G-074, G-012, G-065, G-020, G-045, K-053, G-013, G-018, G-019.
+K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115, G-139, G-163, G-159, G-165, G-068, G-074, G-012, G-065, G-020, G-045, K-053, G-013, G-018, G-019, G-009.
 
 ## İncelemeden dersler (ajanlar için; aynı hatayı tekrarlama)
 
@@ -53,7 +53,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#57) **G-007** (P2·S) Kayıt listesini yazdır — kayıt modunda "Yazdır" düğmesi; yazdırma CSS'i tek sayfa, büyük yazı, QR
   dahil. **Test:** e2e `page.emulateMedia({ media: 'print' })` ile görünürlük.
 - **G-008** (P3·S) Çıkış özeti — kayıt modu kapanırken işaretli/toplam ders sayısını not olarak göster.
-- **G-009** (P2·S) Kayıt açılış saati — `term.registration.startTime` (isteğe bağlı, "10:00"); geri sayım saat de söylesin.
+- ✅ (#77) **G-009** (P2·S) Kayıt açılış saati — `term.registration.startTime` (isteğe bağlı, "10:00"); geri sayım saat de söylesin.
   Şema + merge seçeneği (`--kayit-saat`). **Test:** countdownText saatli durumlar.
 - **G-010** (P2·S) Kayıt hatırlatıcısı — "Kayıt gününü takvimime ekle": tek etkinlik .ics, 30 dk önce alarm (VALARM).
   **Test:** ics içeriği (DTSTART, VALARM).

@@ -56,7 +56,8 @@ npm run merge -- --term 2026-2 --label "2026-2027 Bahar" --start 2027-01-25 --en
 `--start` / `--end`: dönemin ilk ve son ders günü (akademik takvimden); "Takvime aktar" düğmesi bunlarla çalışır.
 `--holidays 2027-03-10,2027-03-11`: ders yapılmayan günler (resmi tatil, bayram); takvim dosyasında bu günlerdeki
 dersler atlanır. Tarihleri akademik takvimden kontrol et.
-`--kayit 2027-01-18,2027-01-22`: ders kaydı tarihleri; sitenin üstünde "kayda N gün kaldı" yazar.
+`--kayit 2027-01-18,2027-01-22`: ders kaydı tarihleri; sitenin üstünde "kayda N gün kaldı" yazar. `--kayit-saat 10:00` (isteğe
+bağlı): ilk gün açılış saati; geri sayım saati de söyler.
 
 Birleştirme sonunda **tutarlılık uyarıları** da yazılır: aynı saatte aynı derslikte iki ders ya da aynı hoca
 iki farklı derslikte. Çapraz listelenen dersler (bir ders iki kodla) bilinçli olabilir; diğerleri ECTS'te
