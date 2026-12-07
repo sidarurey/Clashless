@@ -1,3 +1,5 @@
+import { registrationReminderIcs } from './export/ics.ts';
+import { download } from './ui/files.ts';
 import { changedCourses, courseFingerprints } from './data/termDiff.ts';
 import { retakeFirst } from './solver/retakeFirst.ts';
 import { Toast } from './ui/Toast';
@@ -56,6 +58,10 @@ function goTo(section: Section) {
   if (el instanceof HTMLDetailsElement) el.open = true;
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+/** Bugünün yerel tarihi, "2027-01-18" */
+const localDate = (now = new Date()) =>
+  `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
 const clearHash = () => history.replaceState(null, '', window.location.pathname + window.location.search);
 
@@ -425,6 +431,25 @@ export default function App() {
       {countdown && (
         <p className="note countdown" role="status">
           {countdown}
+          {term?.registration && localDate() < term.registration.start && (
+            <>
+              {' '}
+              <button
+                type="button"
+                className="link"
+                onClick={() =>
+                  download(
+                    new Blob([registrationReminderIcs(term.registration!, term.label)], {
+                      type: 'text/calendar',
+                    }),
+                    'clashless-kayit-gunu.ics',
+                  )
+                }
+              >
+                Kayıt gününü takvimime ekle
+              </button>
+            </>
+          )}
         </p>
       )}
       {term?.demo && (

@@ -115,6 +115,7 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
   sırasıyla başlıklara ayrılır (1. Alttan, 2. Paket, 3. Seçmeli).
 - **Kayıt öncesi son kontrol:** kayıt modunun başında alttan dersler, sığmayan ders, seçmeli boşluklar, AKTS sınırı,
   ön koşul ve çakışma tek listede ✓/⚠ olarak.
+- **Kayıt geri sayımı:** dönem verisinde kayıt tarihleri (ve isteğe bağlı açılış saati) varsa üstte kaç gün kaldığı yazar; "Kayıt gününü takvimime ekle" 30 dk önce alarmlı tek etkinlik (.ics) indirir.
 - **Kayıt günü modu:** büyük yazıyla tek ekran (A−/A+ ile 3 kademe, cihazda hatırlanır); açıkken telefon ekranı
   kararmaz (destekleyen tarayıcıda); "Yazdır" listeyi ve QR kodunu tek sayfa, büyük yazıyla yazdırır; en üstte "Sıradaki ders" kartı (SIS sırasıyla işaretlenmemiş ilk
   ders, kod ve section kopyalama düğmeleriyle); her dersin altında seçilen section'ların gün ve saati
