@@ -265,7 +265,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 
 ## I. Test ve kalite
 
-- **G-177** (P2·S) Kapsam raporu — CI'da, eşik %85 satır.
+- ✅ (#108) **G-177** (P2·S) Kapsam raporu — CI'da, eşik %85 satır.
 - **G-178** (P3·M) Mutasyon testi — solver ve student için ayda bir.
 - **G-179** (P2·M) Görsel regresyon — ana ekran, telefon, koyu tema ekran görüntüsü testleri.
 - ✅ (#16) **G-180** (P1·M) Örnek öğrenci e2e — yapıştır → hepsini ekle → program → kayıt modu → işaretle (telefon + masaüstü).
