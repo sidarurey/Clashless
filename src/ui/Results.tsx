@@ -32,6 +32,8 @@ interface Props {
   /** "Bu section dolarsa": section'ı hariç tutup yeniden ara. */
   onExclude?(courseCode: string, sectionId: string): void;
   onPin?(courseCode: string, sectionId: string): void;
+  /** G-193: danışman metnine ön koşul uyarısı */
+  warnFor?(code: string): string | null;
   /** G-047: meşgul saatler tabloda gri */
   blocked?: { day: number; from: number; to: number; label?: string }[];
   /** "2026-2027 Bahar" — danışman metni ve resim başlığı */
@@ -112,6 +114,7 @@ export function Results({
   termDates,
   onExclude,
   onPin,
+  warnFor,
   blocked,
   termLabel = '',
   onLock,
@@ -442,7 +445,9 @@ export function Results({
             type="button"
             className="secondary"
             onClick={async () => {
-              if (await copy(advisorText(current, courses, termLabel), 'Danışman metni kopyalandı')) {
+              if (
+                await copy(advisorText(current, courses, termLabel, warnFor), 'Danışman metni kopyalandı')
+              ) {
                 setCopied(true);
                 setTimeout(() => setCopied(false), 2000);
               }

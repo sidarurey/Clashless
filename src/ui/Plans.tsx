@@ -9,12 +9,14 @@ interface Props {
   onSave(name: string): void;
   onLoad(name: string): void;
   onDelete(name: string): void;
+  /** K-080: planı kopyala ("A planı (kopya)") */
+  onCopy?(name: string): void;
   /** Dosyadan okunan planlar (aynı adlı plan yenisiyle değişir) */
   onImport?(plans: SavedPlan[]): void;
 }
 
 /** Adlandırılmış planlar: A planı, B planı… Kayıt günü aralarında tek tıkla geçiş. */
-export function Plans({ plans, canSave, onSave, onLoad, onDelete, onImport }: Props) {
+export function Plans({ plans, canSave, onSave, onLoad, onDelete, onImport, onCopy }: Props) {
   const id = useId();
   const fileId = useId();
   const hintId = useId();
@@ -30,6 +32,16 @@ export function Plans({ plans, canSave, onSave, onLoad, onDelete, onImport }: Pr
               <button type="button" className="chip plan-name" title={p.name} onClick={() => onLoad(p.name)}>
                 {p.name}
               </button>
+              {onCopy && (
+                <button
+                  type="button"
+                  className="icon"
+                  aria-label={`${p.name} planını kopyala`}
+                  onClick={() => onCopy(p.name)}
+                >
+                  ⧉
+                </button>
+              )}
               <button
                 type="button"
                 className="icon"

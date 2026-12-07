@@ -40,3 +40,18 @@ describe('advisorText', () => {
     expect(t).toContain('Sığmadığı için çıkarılan: CMPE 411');
   });
 });
+
+describe('danışman metni: AKTS ve ön koşul (G-193)', () => {
+  it('toplam AKTS ve uyarı satırları', async () => {
+    const { CMPE351 } = await import('../test-data/courses.ts');
+    const { buildOptions } = await import('../solver/options.ts');
+    const c = { ...CMPE351, ects: 6 };
+    const s = { options: [buildOptions(c)[0]!], droppedCourses: [], conflictSlots: [], score: 0 };
+    const text = advisorText(s, [c], 'Bahar', (code) =>
+      code === 'CMPE 351' ? 'Ön koşul CMPE 250 ders durumunda görünmüyor' : null,
+    );
+    expect(text).toContain('Toplam: 6 AKTS');
+    expect(text).toContain('CMPE 351: Ön koşul CMPE 250 ders durumunda görünmüyor');
+    expect(advisorText(s, [c], 'Bahar')).not.toContain('Ön koşul');
+  });
+});

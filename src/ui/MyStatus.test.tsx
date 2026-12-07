@@ -100,6 +100,14 @@ describe('MyStatus', () => {
     expect(screen.getByTestId('top-easy')).toHaveTextContent(/en kolay \d seçmeli: CMPE 305 \(4\/10\)/);
   });
 
+  it('200 KB üstü yapıştırmayı açıklamayla reddeder (G-162)', async () => {
+    const p = setup();
+    fireEvent.change(screen.getByLabelText(/Mevcut Müfredat/), { target: { value: 'x'.repeat(205 * 1024) } });
+    await userEvent.click(screen.getByRole('button', { name: 'Ders durumumu yükle' }));
+    expect(screen.getByText(/çok uzun .*sınır 200 KB/)).toBeInTheDocument();
+    expect(p.onLoad).not.toHaveBeenCalled();
+  });
+
   it('seçmeli çipinde kodun altında ders adı görünür (G-068)', () => {
     setup(sample);
     const chip = screen.getAllByRole('button', { name: 'CMPE 305 ekle' })[0]!;

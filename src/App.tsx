@@ -647,6 +647,7 @@ export default function App() {
             plans={store.savedPlans}
             canSave={store.cart.length > 0}
             onSave={store.savePlan}
+            onCopy={store.copyPlan}
             onLoad={(name) => {
               const before = { termId: store.termId, cart: store.cart, prefs: store.prefs };
               offerUndo(`"${name}" yüklendi.`, () => store.replace(before));
@@ -804,6 +805,10 @@ export default function App() {
                 store.excludeSection(code, id);
               }}
               blocked={store.prefs.blocked}
+              warnFor={(code) => {
+                const c = courses.find((x) => x.code === code);
+                return status && c ? prereqWarningFor(c, status) : null;
+              }}
               onPin={(code, id) => {
                 if (!store.cart.find((i) => i.courseCode === code)?.pinnedSectionIds?.includes(id)) {
                   offerUndo(`${id} sabitlendi.`);
@@ -866,6 +871,9 @@ export default function App() {
       )}
       <footer className="foot">
         <p>Resmi değildir. Ders saatlerini kayıttan önce SIS&apos;ten doğrulayın.</p>
+        <p className="muted small">
+          Clashless parola istemez, SIS&apos;e bağlanmaz ve senin yerine kayıt yapmaz.
+        </p>
         {term && <p>Veri güncellemesi: {formatDate(term.updatedAt)}</p>}
         {term && daysAgo(term.updatedAt) !== null && (
           <p className="muted small" data-testid="data-age">

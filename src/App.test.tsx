@@ -30,6 +30,7 @@ it('başlığı ve resmi-değil notunu gösterir', () => {
   render(<App />);
   expect(screen.getByRole('heading', { name: 'Clashless' })).toBeInTheDocument();
   expect(screen.getByText(/Resmi değildir/)).toBeInTheDocument();
+  expect(screen.getByText(/parola istemez, SIS'e bağlanmaz/)).toBeInTheDocument();
 });
 
 it('dönem yüklenince veri güncelleme tarihini gösterir', async () => {

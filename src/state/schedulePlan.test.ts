@@ -21,3 +21,16 @@ describe('saveSchedulePlan (G-052)', () => {
     expect(st.cart.find((i) => i.courseCode === 'CMPE 351')?.pinnedSectionIds ?? []).toEqual([]);
   });
 });
+
+describe('copyPlan (K-080)', () => {
+  beforeEach(() => useStore.getState().reset());
+  it('"(kopya)" ve sonra "(kopya 2)" adıyla kopyalar', () => {
+    useStore.getState().addCourse('CMPE 351', true);
+    useStore.getState().savePlan('A planı');
+    useStore.getState().copyPlan('A planı');
+    useStore.getState().copyPlan('A planı');
+    const names = useStore.getState().savedPlans.map((p) => p.name);
+    expect(names).toEqual(['A planı', 'A planı (kopya)', 'A planı (kopya 2)']);
+    expect(useStore.getState().savedPlans[1]!.cart).toEqual(useStore.getState().savedPlans[0]!.cart);
+  });
+});

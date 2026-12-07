@@ -3,7 +3,13 @@ import type { Schedule } from '../solver/solve.ts';
 import { DAY_NAMES, hourLabel, sessionLabel } from '../ui/format.ts';
 
 /** Danışmana gönderilecek düz metin: dersler, section saatleri, çakışmalar. */
-export function advisorText(s: Schedule, courses: Course[], termLabel: string): string {
+export function advisorText(
+  s: Schedule,
+  courses: Course[],
+  termLabel: string,
+  /** G-193: ders için ön koşul uyarısı (ders durumu yüklüyse) */
+  warnFor?: (code: string) => string | null,
+): string {
   const byCode = new Map(courses.map((c) => [c.code, c]));
   const lines = [`Ders programı planım (${termLabel})`, ''];
   for (const o of s.options) {
@@ -19,6 +25,13 @@ export function advisorText(s: Schedule, courses: Course[], termLabel: string): 
     }
   }
   lines.push('');
+  // G-193: toplam AKTS ve ön koşul uyarıları
+  const ects = s.options.reduce((n, o) => n + (byCode.get(o.courseCode)?.ects ?? 0), 0);
+  if (ects > 0) lines.push(`Toplam: ${ects} AKTS`);
+  for (const o of s.options) {
+    const w = warnFor?.(o.courseCode);
+    if (w) lines.push(`${o.courseCode}: ${w}`);
+  }
   if (s.droppedCourses.length) lines.push(`Sığmadığı için çıkarılan: ${s.droppedCourses.join(', ')}`);
   const cross = s.options.filter((o) => o.crossLab).map((o) => o.courseCode);
   if (cross.length) lines.push(`Başka section'ın labı (hoca onayı gerekir): ${cross.join(', ')}`);
