@@ -17,7 +17,7 @@ gerekiyorsa PR'da nedeni yazılır).
 İlk sıra bitti; sıradaki: aşağıdaki P1 görevleri.
 
 Bitenler: G-180, G-111, G-001, G-002, G-005, G-014, G-149, G-152, G-168, G-027, G-053, G-083, G-028, K-002,
-K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115, G-139, G-163, G-159, G-165.
+K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115, G-139, G-163, G-159, G-165, G-068.
 
 ## İncelemeden dersler (ajanlar için; aynı hatayı tekrarlama)
 
@@ -134,7 +134,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
   uyarısı. **Test:** diagnose/öneri.
 - **G-066** (P2·S) IP ile sağlanan ön koşul — "sürüyor (IP) ile sağlanıyor; dersten kalırsan geçersiz" notu.
 - **G-067** (P2·S) Açılmayan zorunlular — "bu dönem açılmayan zorunlu dersler" listesi.
-- **G-068** (P1·S) Seçmeli önerilerinde ders adı — çipte kod, altında kısa ad (telefonda kırpılmış).
+- ✅ (#67) **G-068** (P1·S) Seçmeli önerilerinde ders adı — çipte kod, altında kısa ad (telefonda kırpılmış).
 - **G-069** (P2·S) Seçmeli etiketleri — "devam zorunlu", "online", "İngilizce".
 - **G-070** (P2·S) Kredi uyuşmazlığı — boşluk 5 kr, ders 3 kr ise uyarı.
 - **G-071** (P2·S) Bölüm arama kutusu — bölüm seçiminde yazarak süzme.

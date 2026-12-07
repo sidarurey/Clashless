@@ -2451,3 +2451,15 @@ body {
     break-inside: avoid;
   }
 }
+
+/* G-068: seçmeli çipinde kodun altında kısa ders adı (dar ekranda kırpılır) */
+.chip-name {
+  display: block;
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  text-align: left;
+}
