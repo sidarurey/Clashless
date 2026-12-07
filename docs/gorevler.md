@@ -236,7 +236,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-153** (P3·S) Önbellek sınırı — service worker en fazla 3 dönem verisi.
 - ✅ (#58) **G-154** (P2·S) Güncellemeyi ertele — kayıt modu açıkken "yenile" önerisi bekler.
 - ✅ (#37) **G-155** (P2·S) Hata ayrıntısını kopyala — yalnız teknik mesaj ve sürüm.
-- **G-156** (P2·S) Genel hata yakalayıcı — unhandledrejection için nazik not.
+- ✅ (#104) **G-156** (P2·S) Genel hata yakalayıcı — unhandledrejection için nazik not.
 - **G-157** (P3·S) Lisans denetimi CI'da.
 - **G-158** (P2·S) npm audit CI'da (high).
 - ✅ (#65) **G-159** (P1·S) CSP testi — e2e'de konsolda CSP ihlali yok (vercel.json başlığını preview sunucusuna da uygula).

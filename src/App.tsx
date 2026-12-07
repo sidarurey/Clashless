@@ -114,6 +114,16 @@ export default function App() {
     flashTimer.current = setTimeout(() => setFlash(null), 2500);
   };
   useEffect(() => () => clearTimeout(flashTimer.current), []);
+  // G-156: yakalanmamış hata sessizce kaybolmasın; kişisel veri ya da ayrıntı göstermeden nazik not.
+  useEffect(() => {
+    const on = () => {
+      setFlash('Bir şey ters gitti. Sorun sürerse sayfayı yenile; sepetin bu cihazda duruyor.');
+      clearTimeout(flashTimer.current);
+      flashTimer.current = setTimeout(() => setFlash(null), 6000);
+    };
+    window.addEventListener('unhandledrejection', on);
+    return () => window.removeEventListener('unhandledrejection', on);
+  }, []);
 
   useEffect(() => {
     if (initialLink === 'invalid') clearHash();
