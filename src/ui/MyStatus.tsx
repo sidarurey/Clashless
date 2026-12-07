@@ -222,14 +222,30 @@ export function MyStatus({
               }}
             >
               <option value="">Seç…</option>
-              {[...term.programs!]
-                .filter((p) => p.id === pickProgram || searchKey(p.name).includes(searchKey(programQuery)))
-                .sort((a, b) => a.name.localeCompare(b.name, 'tr'))
-                .map((p) => (
+              {(() => {
+                const shown = [...term.programs!]
+                  .filter((p) => p.id === pickProgram || searchKey(p.name).includes(searchKey(programQuery)))
+                  .sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+                const opt = (p: (typeof shown)[number]) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
                   </option>
-                ))}
+                );
+                // G-072: fakülte bilgisi varsa optgroup ile grupla
+                if (!shown.some((p) => p.faculty)) return shown.map(opt);
+                const groups = new Map<string, typeof shown>();
+                for (const p of shown) {
+                  const f = p.faculty ?? 'Diğer';
+                  groups.set(f, [...(groups.get(f) ?? []), p]);
+                }
+                return [...groups.entries()]
+                  .sort((a, b) => a[0].localeCompare(b[0], 'tr'))
+                  .map(([f, list]) => (
+                    <optgroup key={f} label={f}>
+                      {list.map(opt)}
+                    </optgroup>
+                  ));
+              })()}
             </select>
             <label htmlFor={`${id}-s`}>Kaydolacağın dönem</label>
             <select

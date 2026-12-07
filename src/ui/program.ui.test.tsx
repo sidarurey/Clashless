@@ -64,6 +64,20 @@ describe('Bölümünü seç', () => {
     expect(names).toEqual(['Seç…', 'Bilgisayar Mühendisliği']);
   });
 
+  it('fakülte bilgisi varsa bölümler optgroup ile gruplanır (G-072)', async () => {
+    const t: Term = {
+      ...term,
+      programs: [
+        { ...term.programs![0]!, faculty: 'Mühendislik' },
+        { ...term.programs![0]!, id: 'econ', name: 'Ekonomi', faculty: 'İİBF' },
+      ],
+    };
+    render(<MyStatus {...base} term={t} onProgram={vi.fn()} />);
+    await userEvent.click(screen.getByText('Ders durumumu ekle (isteğe bağlı)'));
+    const groups = [...screen.getByLabelText('Bölümün').querySelectorAll('optgroup')].map((g) => g.label);
+    expect(groups).toEqual(['İİBF', 'Mühendislik']);
+  });
+
   it('seçim varken o dönemin zorunluları ve seçmelileri listelenir; ders durumu yapıştırma önerilir', async () => {
     const onProgram = vi.fn();
     render(
