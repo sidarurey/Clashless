@@ -14,6 +14,8 @@ export const TERM = {
   updatedAt: '2026-12-04',
   startDate: '2027-01-25',
   endDate: '2027-04-22',
+  // G-183: Cuma tatili; ICS'te EXDATE olarak görünmeli
+  holidays: ['2027-03-05'],
   courses: [
     {
       code: 'CMPE 351',

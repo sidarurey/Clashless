@@ -341,4 +341,8 @@ describe('çevrim dışı notu (G-019)', () => {
     });
     expect(screen.queryByText(/İnternet yok/)).toBeNull();
   });
+  it('QR yanında linkte ne olduğu yazar (K-079)', () => {
+    render(mode(sched(0)));
+    expect(screen.getByTestId('qr-summary')).toHaveTextContent('Ders durumun ve kişisel bilgin yok');
+  });
 });

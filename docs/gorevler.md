@@ -256,7 +256,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#24) **G-168** (P1·S) Dışa aktarmaları tembel yükle — png/ics/advisor dinamik import; ana paket küçülür (ölç).
 - ✅ (#106) **G-169** (P2·S) Pencereleri tembel yükle — kayıt modu, karşılaştırma.
 - **G-170** (P2·S) Font alt kümeleri — latin + latin-ext, kullanılan ağırlıklar.
-- **G-171** (P2·S) Arama gecikmesi — büyük veride 100 ms debounce (küçük veride anında).
+- ✅ (#107) **G-171** (P2·S) Arama gecikmesi — büyük veride 100 ms debounce (küçük veride anında).
 - **G-172** (P2·S) Çözücü kıyas betiği — `npm run bench`; sabit örneklerde süre ve düğüm sayısı, sonuç dosyası.
 - **G-173** (P3·M) Gereksiz render ölçümü ve memo.
 - ✅ (#106) **G-174** (P2·S) Paket boyutu bütçesi — CI'da ana paket gzip 110 KB'ı aşarsa başarısız.
@@ -271,7 +271,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#16) **G-180** (P1·M) Örnek öğrenci e2e — yapıştır → hepsini ekle → program → kayıt modu → işaretle (telefon + masaüstü).
 - ✅ (#46) **G-181** (P1·S) Bölümünü seç e2e.
 - ✅ (#47) **G-182** (P1·S) QR/paylaşım linki e2e — açılınca aynı (sabitli) program.
-- **G-183** (P2·S) ICS indirme e2e — tatil EXDATE içerikte.
+- ✅ (#107) **G-183** (P2·S) ICS indirme e2e — tatil EXDATE içerikte.
 - ✅ (#106) **G-184** (P2·S) Link çözücü fuzz — bozuk girdilerde çökme yok.
 - ✅ (#106) **G-185** (P2·S) Müfredat ayrıştırıcı varyasyonları — CRLF, boş satır, fazla sekme.
 - **G-186** (P2·S) Test yardımcılarını birleştir — tekrar eden `mk`/`course` yardımcıları tek dosyada.
@@ -289,7 +289,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 
 ## K. Belgeler ve görünürlük
 
-- **G-195** (P2·S) README İngilizce özet — CV için kısa bölüm.
+- ✅ (#107) **G-195** (P2·S) README İngilizce özet — CV için kısa bölüm.
 - **G-196** (P2·S) Çözücü diyagramı — mimari belgede SVG.
 - **G-197** (P3·S) İnsanlar için kısa CONTRIBUTING.md — katki-kurallari.md'ye bağlantı, yerelde çalıştırma.
 - **G-198** (P2·S) Demo videosu — Playwright videosu ile 30 sn akış, README'de GIF.
@@ -354,7 +354,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-072** (P2·S) Paylaşım önizlemesi — linkte ne var, oluşturmadan önce.
 - **K-074** (P3·L) Ortak boş saat bulucu — birden çok paylaşım linkinden kesişen boş saatler (dersler gösterilmez).
 - ✅ (#30) **K-077** (P1·S) Plan dosyası — planları JSON olarak dışa/içe aktar (öğrenci notu girmez).
-- **K-079** (P2·S) QR içerik özeti — QR'ın yanında linkte ne olduğu.
+- ✅ (#107) **K-079** (P2·S) QR içerik özeti — QR'ın yanında linkte ne olduğu.
 - ✅ (#106) **K-080** (P2·S) Planı kopyala — "A planı (kopya)".
 - **K-081** (P2·M) İlk kullanım sihirbazı — yapıştır / bölüm seç / sadece ara yolları.
 - **K-082** (P3·S) Örnek senaryolar — örnek dönemde 3 farklı örnek öğrenci (alttanlı, yeni başlayan, son sınıf).

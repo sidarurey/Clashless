@@ -412,6 +412,11 @@ export function RegistrationMode({
         <div className="regmode-qr">
           <QrCode text={shareUrl} label="Telefona aktar: bu kodu telefonun kamerasıyla okut" size={180} />
           <p className="small">Telefonun kamerasıyla okut: aynı program telefonunda açılır.</p>
+          {/* K-079: linkte ne var */}
+          <p className="small muted" data-testid="qr-summary">
+            Linkte: sepetindeki dersler, bu programın section'ları ve tercihlerin. Ders durumun ve kişisel
+            bilgin yok.
+          </p>
           <p>
             <button type="button" className="secondary" onClick={() => copy(shareUrl, 'Link')}>
               {copied === 'Link kopyalandı' ? '✓ Link kopyalandı' : 'Linki kopyala'}
