@@ -418,8 +418,12 @@ export default function App() {
   }, [courses, status]);
 
   const canNativeShare = typeof navigator.share === 'function';
+  // K-091: tercihler linke istenirse eklenir (eklenmezse alıcı kendi varsayılanlarını görür)
+  const [sharePrefs, setSharePrefs] = useState(true);
   const shareUrl = () =>
-    `${window.location.origin}${window.location.pathname}${HASH_PREFIX}${encodeState(store)}`;
+    `${window.location.origin}${window.location.pathname}${HASH_PREFIX}${encodeState(
+      sharePrefs ? store : { termId: store.termId, cart: store.cart, prefs: DEFAULT_PREFS },
+    )}`;
   const countdown = term?.registration ? countdownText(term.registration) : null;
   const share = async () => {
     const url = shareUrl();
@@ -635,7 +639,7 @@ export default function App() {
                   {warn && <p className="warn">{warn}</p>}
                   {ipNote && <p className="muted small">{ipNote}</p>}
                   {status?.ineligible.has(code) && <p className="warn">SIS bu dersi şu an uygun görmüyor.</p>}
-                  <DifficultyBadge difficulty={c?.difficulty} />
+                  <DifficultyBadge difficulty={c?.difficulty} date={term?.difficultyInfo?.date} />
                   {c && (
                     <details className="cart-more">
                       <summary className="small">Ders ayrıntısı</summary>
@@ -680,9 +684,23 @@ export default function App() {
             }}
           />
           {store.cart.length > 0 && (
-            <button type="button" className="secondary" onClick={share}>
-              {copied ? 'Link kopyalandı' : canNativeShare ? 'Programı paylaş' : 'Paylaşım linkini kopyala'}
-            </button>
+            <div className="share-box">
+              <button type="button" className="secondary" onClick={share}>
+                {copied ? 'Link kopyalandı' : canNativeShare ? 'Programı paylaş' : 'Paylaşım linkini kopyala'}
+              </button>
+              <label className="check small">
+                <input
+                  type="checkbox"
+                  checked={sharePrefs}
+                  onChange={(e) => setSharePrefs(e.target.checked)}
+                />
+                Tercihlerimi de ekle
+              </label>
+              {/* K-072: linkte ne var */}
+              <p className="muted small" data-testid="share-preview">
+                {`Linkte: ${store.cart.length} ders${sharePrefs ? ' ve tercihlerin' : ''}. Ders durumun ve planların gitmez.`}
+              </p>
+            </div>
           )}
         </aside>
 
@@ -913,6 +931,9 @@ export default function App() {
         <p>
           <a href="/gizlilik.html">Gizlilik</a>
         </p>
+        <p>
+          <a href="/sss.html">Sık sorulanlar</a>
+        </p>
         <DeviceData
           planCount={store.savedPlans.length}
           favoriteCount={store.favorites.length}
@@ -933,7 +954,7 @@ export default function App() {
             const termId = store.termId;
             store.reset();
             Object.keys(localStorage)
-              .filter((k) => k.startsWith('clashless:izler:'))
+              .filter((k) => k.startsWith('clashless:izler:') || k === 'clashless:mesgul-sablon')
               .forEach((k) => localStorage.removeItem(k));
             if (termId) store.setTerm(termId);
             setUndo(null);

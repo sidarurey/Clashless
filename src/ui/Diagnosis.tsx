@@ -22,6 +22,10 @@ export function DiagnosisPanel({ diagnosis, maxConflictHours, onAllowConflicts, 
             ? 'Bu derslerle çakışmasız program yok'
             : `${maxConflictHours} saate kadar çakışmayla da program yok`}
       </h2>
+      {/* K-083: takılınca kısa yardım */}
+      <p className="small">
+        <a href="/sss.html#program-cikmiyor">Program çıkmıyorsa ne yapabilirim?</a>
+      </p>
       <ul>
         {diagnosis.unplaceable.map((c) => (
           <li key={c}>

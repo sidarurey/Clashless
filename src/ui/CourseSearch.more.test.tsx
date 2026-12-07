@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Course } from '../data/schema.ts';
 import { course, sec } from '../test-data/courses.ts';
@@ -85,5 +85,21 @@ describe('CourseSearch: zorluk süzgeci (G-079)', () => {
     await userEvent.click(screen.getByLabelText('Yalnızca zorluk ≤ 5'));
     expect(screen.getByRole('button', { name: /CMPE 351/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /CMPE 361/ })).toBeNull();
+  });
+});
+
+describe('CourseSearch: büyük veride gecikme (G-171)', () => {
+  it('500+ derste sonuç 100 ms sonra gelir; küçük veride anında', async () => {
+    const many = Array.from({ length: 600 }, (_, i) =>
+      course(`ZZ ${String(i).padStart(3, '0')}`, [sec(`ZZ ${String(i).padStart(3, '0')}`, '01', [[0, [9]]])]),
+    );
+    const { unmount } = render(<CourseSearch courses={many} inCart={new Set()} onAdd={() => {}} />);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zz 599' } });
+    expect(screen.queryByRole('button', { name: /ZZ 599/ })).toBeNull();
+    expect(await screen.findByRole('button', { name: /ZZ 599/ })).toBeInTheDocument();
+    unmount();
+    render(<CourseSearch courses={courses} inCart={new Set()} onAdd={() => {}} />);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'cmpe 351' } });
+    expect(screen.getByRole('button', { name: /CMPE 351/ })).toBeInTheDocument();
   });
 });

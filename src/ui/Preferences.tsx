@@ -3,6 +3,7 @@ import type { Day } from '../data/schema.ts';
 import { DEFAULT_PREFS, type Preferences } from '../solver/solve.ts';
 import { DAY_NAMES, DAY_SHORT, sessionLabel } from './format.ts';
 import { isCovered, normalizeBlocked } from '../prefs/blocked.ts';
+import { readBusyTemplate, saveBusyTemplate } from '../prefs/busyTemplate.ts';
 import { busyFromIcs } from '../prefs/icsBusy.ts';
 import { readText } from './files.ts';
 import { ABLATIVE, changedPrefCount, prefsSummary } from './prefsSummary.ts';
@@ -200,6 +201,7 @@ function BlockedTimes({ prefs, onChange }: Props) {
   const [name, setName] = useState('');
   const ids = { d: useId(), f: useId(), t: useId(), i: useId(), n: useId() };
   const [imported, setImported] = useState('');
+  const [templateNote, setTemplateNote] = useState('');
   // Eski kayıtlardaki tekrarlar da tek görünsün; ekleme ve silme bu temiz liste üzerinden.
   const blocked = normalizeBlocked(prefs.blocked);
   const duplicate = isCovered(blocked, { day, from, to });
@@ -297,6 +299,41 @@ function BlockedTimes({ prefs, onChange }: Props) {
           + Ekle
         </button>
         {duplicate && <span className="muted small">Bu saat zaten ekli.</span>}
+      </div>
+      {/* K-042: şablon */}
+      <div className="chips">
+        {blocked.length > 0 && (
+          <button
+            type="button"
+            className="link small"
+            onClick={() => {
+              saveBusyTemplate(blocked);
+              setTemplateNote('Şablon bu cihaza kaydedildi.');
+            }}
+          >
+            Şablon olarak kaydet
+          </button>
+        )}
+        {readBusyTemplate().length > 0 && (
+          <button
+            type="button"
+            className="link small"
+            onClick={() => {
+              const t = readBusyTemplate().filter((b) => !isCovered(blocked, b));
+              if (t.length) onChange({ blocked: normalizeBlocked([...blocked, ...t]) });
+              setTemplateNote(
+                t.length ? `${t.length} meşgul saat şablondan eklendi.` : 'Şablondaki saatler zaten ekli.',
+              );
+            }}
+          >
+            Şablonu uygula
+          </button>
+        )}
+        {templateNote && (
+          <span className="muted small" role="status">
+            {templateNote}
+          </span>
+        )}
       </div>
       <div className="blocked-import">
         <label htmlFor={ids.i} className="link">

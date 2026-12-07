@@ -18,6 +18,9 @@ interface Props {
 
 const MAX_RESULTS = 30;
 
+/** G-171: bu sayıdan çok derste arama 100 ms gecikmeli */
+const DEBOUNCE_OVER = 500;
+
 export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits, slotCodes }: Props) {
   const [q, setQ] = useState('');
   const focusTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -37,7 +40,15 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits, slo
       }),
     [courses],
   );
-  const key = searchKey(q);
+  // G-171: büyük veride yazarken her tuşta süzme yapılmasın (100 ms); küçük veride anında.
+  const big = courses.length > DEBOUNCE_OVER;
+  const [slowQ, setSlowQ] = useState(q);
+  useEffect(() => {
+    if (!big) return;
+    const t = setTimeout(() => setSlowQ(q), 100);
+    return () => clearTimeout(t);
+  }, [q, big]);
+  const key = searchKey(big ? slowQ : q);
   const [easyFirst, setEasyFirst] = useState(false);
   const [onlyFits, setOnlyFits] = useState(false);
   const [onlySlots, setOnlySlots] = useState(false);

@@ -5,11 +5,25 @@ const LABEL: Record<string, string> = { 'Ara Sınav': 'Ara sınav', 'Dönem Sonu
 const label = (type: string) => LABEL[type] ?? type;
 
 /** Her zorluk puanının yanında, tıklamadan görünen kaynak notu. İzin e-postasında bu cümle birebir alıntılanır. */
+const formatIsoDate = (iso: string) => {
+  const d = new Date(`${iso}T12:00:00`);
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+};
+
 export const DIFFICULTY_NOTE =
   "Ders müfredatından tahmin; hocayı ya da section'ı değerlendirmez, öğrenci görüşü değildir.";
 export const SAMPLE_DIFFICULTY_NOTE = 'Örnek puan: bu dönem gerçek değil, puan uydurmadır.';
 
-export function DifficultyBadge({ difficulty }: { difficulty?: DifficultyEstimate }) {
+export function DifficultyBadge({
+  difficulty,
+  date,
+}: {
+  difficulty?: DifficultyEstimate;
+  /** K-035: puanların hazırlandığı tarih (YYYY-AA-GG) */
+  date?: string;
+}) {
   const [open, setOpen] = useState(false);
   if (!difficulty) return <span className="diff diff-none">Zorluk: veri yok</span>;
   const level = difficulty.overall >= 7 ? 'hard' : difficulty.overall >= 4 ? 'mid' : 'easy';
@@ -29,6 +43,7 @@ export function DifficultyBadge({ difficulty }: { difficulty?: DifficultyEstimat
       </button>
       <p className="diff-source muted small">
         {difficulty.source === 'ornek' ? SAMPLE_DIFFICULTY_NOTE : DIFFICULTY_NOTE}
+        {date && difficulty.source !== 'ornek' && ` Puan tarihi: ${formatIsoDate(date)}.`}
       </p>
       {open && (
         <div className="diff-detail">

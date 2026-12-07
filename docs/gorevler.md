@@ -256,7 +256,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#24) **G-168** (P1·S) Dışa aktarmaları tembel yükle — png/ics/advisor dinamik import; ana paket küçülür (ölç).
 - ✅ (#106) **G-169** (P2·S) Pencereleri tembel yükle — kayıt modu, karşılaştırma.
 - **G-170** (P2·S) Font alt kümeleri — latin + latin-ext, kullanılan ağırlıklar.
-- **G-171** (P2·S) Arama gecikmesi — büyük veride 100 ms debounce (küçük veride anında).
+- ✅ (#107) **G-171** (P2·S) Arama gecikmesi — büyük veride 100 ms debounce (küçük veride anında).
 - **G-172** (P2·S) Çözücü kıyas betiği — `npm run bench`; sabit örneklerde süre ve düğüm sayısı, sonuç dosyası.
 - **G-173** (P3·M) Gereksiz render ölçümü ve memo.
 - ✅ (#106) **G-174** (P2·S) Paket boyutu bütçesi — CI'da ana paket gzip 110 KB'ı aşarsa başarısız.
@@ -271,7 +271,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#16) **G-180** (P1·M) Örnek öğrenci e2e — yapıştır → hepsini ekle → program → kayıt modu → işaretle (telefon + masaüstü).
 - ✅ (#46) **G-181** (P1·S) Bölümünü seç e2e.
 - ✅ (#47) **G-182** (P1·S) QR/paylaşım linki e2e — açılınca aynı (sabitli) program.
-- **G-183** (P2·S) ICS indirme e2e — tatil EXDATE içerikte.
+- ✅ (#107) **G-183** (P2·S) ICS indirme e2e — tatil EXDATE içerikte.
 - ✅ (#106) **G-184** (P2·S) Link çözücü fuzz — bozuk girdilerde çökme yok.
 - ✅ (#106) **G-185** (P2·S) Müfredat ayrıştırıcı varyasyonları — CRLF, boş satır, fazla sekme.
 - **G-186** (P2·S) Test yardımcılarını birleştir — tekrar eden `mk`/`course` yardımcıları tek dosyada.
@@ -289,14 +289,14 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 
 ## K. Belgeler ve görünürlük
 
-- **G-195** (P2·S) README İngilizce özet — CV için kısa bölüm.
+- ✅ (#107) **G-195** (P2·S) README İngilizce özet — CV için kısa bölüm.
 - **G-196** (P2·S) Çözücü diyagramı — mimari belgede SVG.
 - **G-197** (P3·S) İnsanlar için kısa CONTRIBUTING.md — katki-kurallari.md'ye bağlantı, yerelde çalıştırma.
 - **G-198** (P2·S) Demo videosu — Playwright videosu ile 30 sn akış, README'de GIF.
 - **G-199** (P3·S) Karar kayıtları (ADR) — sunucusuz mimari, yer imi, zorluk puanı.
 - **G-200** (P3·S) CHANGELOG.md.
 - **G-201** (P3·S) Üçüncü taraf lisans listesi.
-- **G-202** (P2·S) SSS sayfası — SIS akışı, paket, section, ön koşul, seçmeli kuralları.
+- ✅ (#107) **G-202** (P2·S) SSS sayfası — SIS akışı, paket, section, ön koşul, seçmeli kuralları.
 
 ---
 
@@ -334,10 +334,10 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-031** (P3·S) Çalışma saati aralığı — ECTS iş yükünden haftalık tahmini aralık olarak.
 - **K-032** (P2·S) Değerlendirme karşılaştırması — sepetteki derslerin sınav/proje oranları yan yana.
 - **K-033** (P3·S) Dönem zorluk tavanı — tercih; aşınca uyarı.
-- **K-035** (P2·S) Zorluk güven düzeyi — veri tarihi ve "tahmin" etiketi.
+- ✅ (#107) **K-035** (P2·S) Zorluk güven düzeyi — veri tarihi ve "tahmin" etiketi.
 - **K-037** (P3·M) Konu etiketi süzgeci — haftalık konulardan etiket.
 - ✅ (#54) **K-041** (P1·M) Takvimden meşgul saat — .ics dosyasını yerelde okuyup meşgul saatlere çevir (dosya cihazdan çıkmaz).
-- **K-042** (P2·S) Meşgul saat şablonu — kaydet, sonraki dönemde kullan.
+- ✅ (#107) **K-042** (P2·S) Meşgul saat şablonu — kaydet, sonraki dönemde kullan.
 - **K-043** (P3·S) Yol süresi — ilk dersten önce/son dersten sonra tampon (cihazda).
 - **K-044** (P3·S) Haftalık iş yükü bütçesi — iş saatleri + tahmini çalışma.
 - **K-046** (P2·M) Sert/esnek tercih — her tercih "kesin" ya da "mümkünse".
@@ -351,20 +351,20 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-061** (P2·M · engelli: iletişim kanalı kararı) Bağlamlı hata bildirimi — ders/section bilgisi kullanıcı onayıyla.
 - **K-065** (P3·S) Kişisel zorluk notu — cihazda, genel puandan ayrı.
 - **K-071** (P2·S) Salt okunur paylaşım — alıcı önce görür, "Kendi sepetime kopyala" ile alır (G-165 ile).
-- **K-072** (P2·S) Paylaşım önizlemesi — linkte ne var, oluşturmadan önce.
+- ✅ (#107) **K-072** (P2·S) Paylaşım önizlemesi — linkte ne var, oluşturmadan önce.
 - **K-074** (P3·L) Ortak boş saat bulucu — birden çok paylaşım linkinden kesişen boş saatler (dersler gösterilmez).
 - ✅ (#30) **K-077** (P1·S) Plan dosyası — planları JSON olarak dışa/içe aktar (öğrenci notu girmez).
-- **K-079** (P2·S) QR içerik özeti — QR'ın yanında linkte ne olduğu.
+- ✅ (#107) **K-079** (P2·S) QR içerik özeti — QR'ın yanında linkte ne olduğu.
 - ✅ (#106) **K-080** (P2·S) Planı kopyala — "A planı (kopya)".
 - **K-081** (P2·M) İlk kullanım sihirbazı — yapıştır / bölüm seç / sadece ara yolları.
 - **K-082** (P3·S) Örnek senaryolar — örnek dönemde 3 farklı örnek öğrenci (alttanlı, yeni başlayan, son sınıf).
-- **K-083** (P2·S) Takılma yardımı — "program çıkmıyor" durumuna kısa SSS bağlantısı.
+- ✅ (#107) **K-083** (P2·S) Takılma yardımı — "program çıkmıyor" durumuna kısa SSS bağlantısı.
 - **K-084** (P2·S) Section/paket sözlüğü — kısa açıklama ipuçları.
 - **K-085** (P3·S) Tam klavye — kısayollar (G-105 ile).
 - ✅ (#106) **K-086** (P2·S) Metin program özeti — ekran okuyucu için gün gün düz metin.
 - ✅ (#106) **K-087** (P2·S) Renksiz çakışma — çakışmada desen ve ikon.
 - ✅ (#106) **K-089** (P2·S) Yakınlaştırma — G-120 ile birlikte.
-- **K-091** (P2·S) Paylaşım alanları — linke tercihleri ekle/ekleme seçimi.
+- ✅ (#107) **K-091** (P2·S) Paylaşım alanları — linke tercihleri ekle/ekleme seçimi.
 - ✅ (#31) **K-093** (P1·S) Cihazdaki verilerim — plan, favori, kayıt işareti, ders durumu: liste ve tek tek silme.
 - ✅ (#33) **K-094** (P1·S) Tümünü temizle — tek düğme, onaylı (paylaşılan cihaz için).
 - **K-095** (P2·S) Yapıştırma önizlemesi — tanınan satır sayısı, tanınmayanlar (yerelde).

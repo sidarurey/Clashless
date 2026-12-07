@@ -206,6 +206,18 @@ Vitest + Testing Library · Playwright (masaüstü, telefon, 320 px; axe erişil
 tercihler, karşılaştırma ve kayıt modunu kapsar) · GitHub Actions ·
 Vercel (Web Analytics, Speed Insights)
 
+## In English
+
+Clashless is an unofficial course-schedule planner for Istanbul Bilgi University students. It finds the courses a
+student needs (retakes, curriculum, elective slots), balances easy and hard courses, and searches every section
+combination in a Web Worker to rank clash-free weekly schedules by the student's preferences (free days, busy
+hours, lunch break, daily hour cap). A registration-day mode lists sections in the order SIS asks for them, works
+offline, and recomputes instantly when a section is full. All student data stays in the browser; course data comes
+from the public ECTS catalogue via a user-run bookmarklet, never by scraping.
+
+Stack: React 18, TypeScript (strict), zod, zustand, Web Worker branch-and-bound solver (checked against brute force on
+300 random cases), PWA, Vitest and Playwright (desktop, phone, 320 px, axe accessibility) on GitHub Actions, Vercel.
+
 ## Proje belgeleri
 
 - Mimari ve çözücü: [docs/mimari.md](docs/mimari.md)

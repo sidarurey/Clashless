@@ -110,6 +110,24 @@ describe('App: sepet toplamı, temizle/geri al, kilit', () => {
     expect(useStore.getState().cart.every((c) => (c.pinnedSectionIds ?? []).length === 0)).toBe(true);
   });
 
+  it('paylaşım: linkte ne olduğu yazar; tercihler isteğe bağlı (K-072, K-091)', async () => {
+    useStore.getState().setPrefs({ lunchBreak: true });
+    render(<App />);
+    await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
+    await screen.findByText(/Ders durumunu yapıştır/, undefined, { timeout: 5000 });
+    act(() => useStore.getState().addCourse('AA 101'));
+    expect(await screen.findByTestId('share-preview')).toHaveTextContent('Linkte: 1 ders ve tercihlerin.');
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    await userEvent.click(screen.getByLabelText('Tercihlerimi de ekle'));
+    expect(screen.getByTestId('share-preview')).toHaveTextContent('Linkte: 1 ders. Ders durumun');
+    await userEvent.click(screen.getByRole('button', { name: /Paylaşım linkini kopyala|Programı paylaş/ }));
+    const url = writeText.mock.calls[0]![0] as string;
+    const { decodeState } = await import('./state/urlState.ts');
+    const decoded = decodeState(url.split('#p=')[1]!, new Set(['AA 101']));
+    expect(decoded?.state.prefs.lunchBreak).toBe(false);
+  });
+
   it('AKTS sınırı aşılınca uyarı alana bağlanır', async () => {
     render(<App />);
     await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));

@@ -25,6 +25,8 @@ test('program PNG ve takvim dosyası olarak iner, danışman metni kopyalanır',
   const icsText = readFileSync((await ics.path())!, 'utf8');
   expect(icsText).toContain('BEGIN:VCALENDAR');
   expect(icsText).toContain('RRULE:FREQ=WEEKLY;UNTIL=20270422T205959Z');
+  // G-183: tatil günü tekrarı atlanır
+  expect(icsText).toMatch(/EXDATE:20270305T\d{6}Z/);
 
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.getByRole('button', { name: 'Danışman için metni kopyala' }).click();
