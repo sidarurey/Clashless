@@ -121,7 +121,11 @@ export interface Term {
   /** Bölüm müfredatları: ders durumunu yapıştırmayan öğrenci bölümünü seçip öneri alır. */
   programs?: Program[];
   /** Ders kaydı tarihleri (akademik takvim): geri sayım ve kayıt günü modu için */
-  registration?: { start: string; end: string };
+  registration?: {
+    start: string;
+    end: string;
+    /** İlk gün açılış saati, "10:00" (isteğe bağlı) */ startTime?: string;
+  };
 }
 
 const daySchema = z.union([
@@ -232,7 +236,14 @@ export const termSchema: z.ZodType<Term> = z.object({
   demo: z.boolean().optional(),
   holidays: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).optional(),
   registration: z
-    .object({ start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), end: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) })
+    .object({
+      start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      end: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      startTime: z
+        .string()
+        .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+        .optional(),
+    })
     .optional(),
   programs: z
     .array(
