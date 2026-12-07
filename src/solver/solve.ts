@@ -34,6 +34,8 @@ export interface Preferences {
   fewerDays: boolean;
   /** G-030: hafta içi en az bir gün (hangisi olursa) tamamen boş kalsın */
   anyFreeDay?: boolean;
+  /** G-029: bir günde en fazla bu kadar saat ders; null/yok = sınır yok */
+  maxDailyHours?: number | null;
 }
 
 export const DEFAULT_PREFS: Preferences = {
@@ -48,6 +50,14 @@ export const DEFAULT_PREFS: Preferences = {
 };
 
 /** Hafta içinin (Pzt–Cum) her günü dolu mu? */
+const overDaily = (m: WeekMask, max: number) => {
+  for (let d = 0; d < 7; d++) {
+    let n = 0;
+    for (let y = m[d]!; y; y &= y - 1) n++;
+    if (n > max) return true;
+  }
+  return false;
+};
 const WEEKDAYS_ALL_USED = (m: WeekMask) => m[0]! && m[1]! && m[2]! && m[3]! && m[4]!;
 
 /** Öğle arası bitleri: 12:00 ve 13:00 blokları */
@@ -240,6 +250,7 @@ export function solve(req: SolveRequest): SolveResult {
         return;
       }
       if (prefs.anyFreeDay && WEEKDAYS_ALL_USED(mask)) return;
+      if (prefs.maxDailyHours && overDaily(mask, prefs.maxDailyHours)) return;
       if (depth === n) {
         if (conflicts < minConflicts) return;
         found++;

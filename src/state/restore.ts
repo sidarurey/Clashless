@@ -27,6 +27,7 @@ const prefFields: { [K in keyof Preferences]-?: z.ZodType<Preferences[K], z.ZodT
   lunchBreak: z.boolean(),
   fewerDays: z.boolean(),
   anyFreeDay: z.boolean().optional(),
+  maxDailyHours: z.number().int().min(1).max(14).nullable().optional(),
 };
 
 const programChoice = z.object({

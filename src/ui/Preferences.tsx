@@ -23,6 +23,7 @@ const WEEKDAYS: Day[] = [0, 1, 2, 3, 4];
 /** Tercihler varsayılanla aynı mı (isteğe bağlı alanlar kapalıysa varsayılan sayılır)? */
 const isDefaultPrefs = (p: Preferences) =>
   !p.anyFreeDay &&
+  !p.maxDailyHours &&
   (Object.keys(DEFAULT_PREFS) as (keyof typeof DEFAULT_PREFS)[]).every(
     (k) => JSON.stringify(p[k]) === JSON.stringify(DEFAULT_PREFS[k]),
   );
@@ -32,6 +33,7 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendD
   const earlyId = useId();
   const lateId = useId();
   const conflictId = useId();
+  const dailyId = useId();
   const toggleDay = (d: Day) =>
     onChange({
       freeDays: prefs.freeDays.includes(d)
@@ -147,6 +149,19 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendD
           Haftada en az bir boş gün olsun (hangisi olursa)
         </label>
         <BlockedTimes prefs={prefs} onChange={onChange} />
+        <label htmlFor={dailyId}>Günde en fazla ders</label>
+        <select
+          id={dailyId}
+          value={prefs.maxDailyHours ?? ''}
+          onChange={(e) => onChange({ maxDailyHours: e.target.value ? Number(e.target.value) : null })}
+        >
+          <option value="">Sınır yok</option>
+          {[3, 4, 5, 6, 7, 8].map((h) => (
+            <option key={h} value={h}>
+              {`${h} saat`}
+            </option>
+          ))}
+        </select>
         <label htmlFor={conflictId}>İzin verilen çakışma</label>
         <select
           id={conflictId}
