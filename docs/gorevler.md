@@ -17,7 +17,7 @@ gerekiyorsa PR'da nedeni yazılır).
 İlk sıra bitti; sıradaki: aşağıdaki P1 görevleri.
 
 Bitenler: G-180, G-111, G-001, G-002, G-005, G-014, G-149, G-152, G-168, G-027, G-053, G-083, G-028, K-002,
-K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115, G-139, G-163, G-159.
+K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115, G-139, G-163, G-159, G-165.
 
 ## İncelemeden dersler (ajanlar için; aynı hatayı tekrarlama)
 
@@ -246,7 +246,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-162** (P2·S) Yapıştırma boyut sınırı — 200 KB üstü reddedilir, açıklamalı.
 - ✅ (#64) **G-163** (P1·S) Analitik gizlilik testi — track parametrelerinde ders kodu/not yok.
 - **G-164** (P3·S) Ölçümü kapat — ayarlardan analitik/hız ölçümünü kapatma.
-- **G-165** (P1·S) Link onayı — paylaşım linki mevcut sepeti ezmeden önce "Bu link şu dersleri içeriyor; yükleyeyim mi?"
+- ✅ (#66) **G-165** (P1·S) Link onayı — paylaşım linki mevcut sepeti ezmeden önce "Bu link şu dersleri içeriyor; yükleyeyim mi?"
   (mevcut sepet boşsa sormaz).
 - **G-166** (P2·S) Çoklu sekme — storage olayıyla senkron ya da uyarı.
 

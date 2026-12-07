@@ -53,6 +53,27 @@ it('paylaşım linkindeki sepeti yükler', async () => {
   expect(await screen.findByText('3 program bulundu')).toBeInTheDocument();
 });
 
+it('dolu sepet linkle ezilmeden önce sorulur; Vazgeç sepeti korur, Yükle uygular', async () => {
+  const { default: userEvent } = await import('@testing-library/user-event');
+  mockFetch();
+  const { encodeState } = await import('./state/urlState.ts');
+  const link = '#p=' + encodeState({ termId: '2026-1', cart: [], prefs: useStore.getState().prefs });
+  useStore.getState().setTerm('2026-1');
+  useStore.getState().addCourse('CMPE 351');
+  window.location.hash = link;
+  const { unmount } = render(<App />);
+  expect(await screen.findByText(/Bu link şu dersleri içeriyor/)).toBeInTheDocument();
+  expect(useStore.getState().cart.map((c) => c.courseCode)).toEqual(['CMPE 351']);
+  await userEvent.click(screen.getByRole('button', { name: 'Vazgeç' }));
+  expect(useStore.getState().cart.map((c) => c.courseCode)).toEqual(['CMPE 351']);
+  unmount();
+
+  window.location.hash = link;
+  render(<App />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Yükle' }));
+  expect(useStore.getState().cart).toEqual([]);
+});
+
 it('paylaşım linkinde bu dönemde olmayan dersi bildirir', async () => {
   mockFetch();
   const { encodeState } = await import('./state/urlState.ts');

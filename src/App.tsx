@@ -78,6 +78,11 @@ export default function App() {
   const [notice, setNotice] = useState<string | null>(
     initialLink === 'invalid' ? 'Paylaşım linki okunamadı; bozuk ya da eksik kopyalanmış olabilir.' : null,
   );
+  // G-165: dolu sepet linkle sessizce ezilmez; önce sorulur.
+  const [linkAsk, setLinkAsk] = useState<{
+    state: Parameters<typeof store.replace>[0];
+    unknown: string[];
+  } | null>(null);
   const [index, setIndex] = useState(0);
   const [updateReady, setUpdateReady] = useState(false);
   useEffect(() => {
@@ -140,14 +145,20 @@ export default function App() {
     if (!term || !p || term.id !== p.termId) return;
     const r = decodeState(p.encoded, new Set(term.courses.map((c) => c.code)));
     if (r) {
-      store.replace(r.state);
-      if (r.unknownCourses.length)
-        setNotice(`${r.unknownCourses.length} ders bu dönemde bulunamadı: ${r.unknownCourses.join(', ')}`);
+      const same =
+        store.cart.map((c) => c.courseCode).join() === r.state.cart.map((c) => c.courseCode).join();
+      if (store.cart.length > 0 && !same) setLinkAsk({ state: r.state, unknown: r.unknownCourses });
+      else applyLink(r.state, r.unknownCourses);
     }
     pending.current = null;
     clearHash();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [term, linkTick]);
+
+  function applyLink(state: Parameters<typeof store.replace>[0], unknown: string[]) {
+    store.replace(state);
+    if (unknown.length) setNotice(`${unknown.length} ders bu dönemde bulunamadı: ${unknown.join(', ')}`);
+  }
 
   const courses = useMemo(() => term?.courses ?? [], [term]);
   const termWeekendDays = useMemo(() => weekendDays(courses), [courses]);
@@ -387,6 +398,33 @@ export default function App() {
             <p className="note" role="status">
               {notice}
             </p>
+          )}
+          {linkAsk && (
+            <div className="note link-ask" role="alert">
+              <p>
+                {`Bu link şu dersleri içeriyor: ${linkAsk.state.cart.map((c) => c.courseCode).join(', ') || 'ders yok'}. Yükleyeyim mi? Şu anki sepetin (${store.cart.length} ders) değişir.`}
+              </p>
+              <p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const before = structuredClone({
+                      termId: store.termId,
+                      cart: store.cart,
+                      prefs: store.prefs,
+                    });
+                    applyLink(linkAsk.state, linkAsk.unknown);
+                    setLinkAsk(null);
+                    offerUndo('Linkteki program yüklendi.', () => store.replace(before));
+                  }}
+                >
+                  Yükle
+                </button>{' '}
+                <button type="button" className="secondary" onClick={() => setLinkAsk(null)}>
+                  Vazgeç
+                </button>
+              </p>
+            </div>
           )}
           {term && (
             <MyStatus
