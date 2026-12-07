@@ -35,7 +35,9 @@ describe('WeeklyGrid', () => {
 
   it('boş programda tabloyu yine çizer', () => {
     render(<WeeklyGrid options={[]} courses={[]} />);
-    expect(screen.getByRole('table')).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Haftalık ders programı' })).toBeInTheDocument();
+    // G-112: her başlık hücresinin kapsamı belli
+    for (const th of document.querySelectorAll('th')) expect(th).toHaveAttribute('scope');
   });
 
   it('birden çok saat süren dersin bloğunda saat aralığı, ders adı ve tür yazar; tek saatlik blok kısa kalır', () => {

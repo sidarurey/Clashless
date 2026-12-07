@@ -37,7 +37,8 @@ export function Compare({ schedules, courses, onClose, onPick }: Props) {
         </button>
       </div>
       <div className="compare-wrap">
-        <table aria-label="Program karşılaştırma">
+        <table>
+          <caption className="sr-only">Program karşılaştırma</caption>
           <thead>
             <tr>
               <th scope="col">

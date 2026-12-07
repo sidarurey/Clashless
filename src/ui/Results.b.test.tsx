@@ -96,6 +96,8 @@ describe('Compare', () => {
   it("favori programları yan yana: gün, boşluk, saat, AKTS ve farklı section'lar", () => {
     render(<Compare schedules={result.schedules} courses={courses} onClose={() => {}} onPick={() => {}} />);
     const table = screen.getByRole('table', { name: 'Program karşılaştırma' });
+    expect(table.querySelector('caption')).toHaveTextContent('Program karşılaştırma');
+    for (const th of table.querySelectorAll('th')) expect(th).toHaveAttribute('scope');
     expect(within(table).getByRole('row', { name: /Kampüs günü/ })).toHaveTextContent(/1.*2/);
     expect(within(table).getByRole('row', { name: /Yalnız bu programda/ })).toHaveTextContent('BB 101.01');
   });
