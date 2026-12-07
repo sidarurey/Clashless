@@ -635,7 +635,7 @@ export default function App() {
                   {warn && <p className="warn">{warn}</p>}
                   {ipNote && <p className="muted small">{ipNote}</p>}
                   {status?.ineligible.has(code) && <p className="warn">SIS bu dersi şu an uygun görmüyor.</p>}
-                  <DifficultyBadge difficulty={c?.difficulty} />
+                  <DifficultyBadge difficulty={c?.difficulty} date={term?.difficultyInfo?.date} />
                   {c && (
                     <details className="cart-more">
                       <summary className="small">Ders ayrıntısı</summary>

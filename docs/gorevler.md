@@ -334,7 +334,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-031** (P3·S) Çalışma saati aralığı — ECTS iş yükünden haftalık tahmini aralık olarak.
 - **K-032** (P2·S) Değerlendirme karşılaştırması — sepetteki derslerin sınav/proje oranları yan yana.
 - **K-033** (P3·S) Dönem zorluk tavanı — tercih; aşınca uyarı.
-- **K-035** (P2·S) Zorluk güven düzeyi — veri tarihi ve "tahmin" etiketi.
+- ✅ (#107) **K-035** (P2·S) Zorluk güven düzeyi — veri tarihi ve "tahmin" etiketi.
 - **K-037** (P3·M) Konu etiketi süzgeci — haftalık konulardan etiket.
 - ✅ (#54) **K-041** (P1·M) Takvimden meşgul saat — .ics dosyasını yerelde okuyup meşgul saatlere çevir (dosya cihazdan çıkmaz).
 - ✅ (#107) **K-042** (P2·S) Meşgul saat şablonu — kaydet, sonraki dönemde kullan.

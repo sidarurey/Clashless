@@ -46,4 +46,11 @@ describe('DifficultyBadge: kaynak notu her zaman görünür (hoca geri bildirimi
     render(<DifficultyBadge difficulty={{ ...d, source: 'ornek' }} />);
     expect(screen.getByText(/Örnek puan/)).toBeVisible();
   });
+  it('puan tarihi verilirse notta görünür; örnek puanda görünmez (K-035)', () => {
+    const { unmount } = render(<DifficultyBadge difficulty={d} date="2026-12-04" />);
+    expect(screen.getByText(/Puan tarihi: 4 Aralık 2026/)).toBeInTheDocument();
+    unmount();
+    render(<DifficultyBadge difficulty={{ ...d, source: 'ornek' }} date="2026-12-04" />);
+    expect(screen.queryByText(/Puan tarihi/)).toBeNull();
+  });
 });
