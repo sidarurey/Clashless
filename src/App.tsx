@@ -500,6 +500,16 @@ export default function App() {
         </p>
       )}
 
+      {/* K-058: en yeni dönem değilse arşiv bandı */}
+      {term &&
+        !term.demo &&
+        terms &&
+        terms.length > 1 &&
+        [...terms].sort((x, y) => y.id.localeCompare(x.id))[0]!.id !== term.id && (
+          <p className="note" role="status" data-testid="archive-band">
+            <b>Arşiv dönemi:</b> {term.label}. Kayıt için güncel dönemi seç.
+          </p>
+        )}
       <div className="layout">
         <aside className="side" id="dersler">
           {notice && (

@@ -347,7 +347,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
   "Saati değişen dersler" notu (kayıtlı planı etkiliyorsa).
 - **K-054** (P2·S) Kapsam göstergesi — hangi bölümlerin verisi var/eksik.
 - **K-057** (P3·S) Düzeltme geçmişi — veri düzeltmeleri CHANGELOG'da.
-- **K-058** (P2·S) Arşiv dönemi etiketi — eski dönem seçilince "arşiv" bandı.
+- ✅ (#106) **K-058** (P2·S) Arşiv dönemi etiketi — eski dönem seçilince "arşiv" bandı.
 - **K-061** (P2·M · engelli: iletişim kanalı kararı) Bağlamlı hata bildirimi — ders/section bilgisi kullanıcı onayıyla.
 - **K-065** (P3·S) Kişisel zorluk notu — cihazda, genel puandan ayrı.
 - **K-071** (P2·S) Salt okunur paylaşım — alıcı önce görür, "Kendi sepetime kopyala" ile alır (G-165 ile).
