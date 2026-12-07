@@ -515,7 +515,7 @@ export default function App() {
 
         <main className="main" id="program">
           {(termsError || termError) && <p className="note note-conflict">{termsError ?? termError}</p>}
-          {updateReady && (
+          {updateReady && !regMode && (
             <p className="note" role="status">
               Clashless'ın yeni sürümü hazır.{' '}
               <button type="button" className="link" onClick={() => window.location.reload()}>
