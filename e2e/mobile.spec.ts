@@ -116,3 +116,10 @@ test('arama kutusu sonuçlar kayarken üstte kalır (G-092)', async ({ page }) =
   const pos = await search.evaluate((el) => getComputedStyle(el).position);
   expect(pos).toBe('sticky');
 });
+
+test('%200 yazı boyutunda yatay taşma yok (G-120)', async ({ page }) => {
+  await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+  await page.waitForTimeout(200);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
