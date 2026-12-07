@@ -332,7 +332,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-029** (P2·S) Seçmeli hakları haritası — hangi dersin hangi boşluğu doldurduğu.
 - **K-030** (P3·S) Mezuniyet riski notu — eksik şartlar, kesin vaat yok.
 - **K-031** (P3·S) Çalışma saati aralığı — ECTS iş yükünden haftalık tahmini aralık olarak.
-- **K-032** (P2·S) Değerlendirme karşılaştırması — sepetteki derslerin sınav/proje oranları yan yana.
+- ✅ (#108) **K-032** (P2·S) Değerlendirme karşılaştırması — sepetteki derslerin sınav/proje oranları yan yana.
 - **K-033** (P3·S) Dönem zorluk tavanı — tercih; aşınca uyarı.
 - ✅ (#107) **K-035** (P2·S) Zorluk güven düzeyi — veri tarihi ve "tahmin" etiketi.
 - **K-037** (P3·M) Konu etiketi süzgeci — haftalık konulardan etiket.
