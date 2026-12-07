@@ -32,6 +32,8 @@ export interface Preferences {
   lunchBreak: boolean;
   /** Kampüse gelinen gün sayısı puanda daha ağır basar */
   fewerDays: boolean;
+  /** G-030: hafta içi en az bir gün (hangisi olursa) tamamen boş kalsın */
+  anyFreeDay?: boolean;
 }
 
 export const DEFAULT_PREFS: Preferences = {
@@ -44,6 +46,9 @@ export const DEFAULT_PREFS: Preferences = {
   lunchBreak: false,
   fewerDays: false,
 };
+
+/** Hafta içinin (Pzt–Cum) her günü dolu mu? */
+const WEEKDAYS_ALL_USED = (m: WeekMask) => m[0]! && m[1]! && m[2]! && m[3]! && m[4]!;
 
 /** Öğle arası bitleri: 12:00 ve 13:00 blokları */
 export const LUNCH_BITS = (1 << (12 - FIRST_HOUR)) | (1 << (13 - FIRST_HOUR));
@@ -234,6 +239,7 @@ export function solve(req: SolveRequest): SolveResult {
         prunedWhileFull = true; // liste dolu ve bu dalda daha fazla (daha kötü olmayan değil) program olabilir
         return;
       }
+      if (prefs.anyFreeDay && WEEKDAYS_ALL_USED(mask)) return;
       if (depth === n) {
         if (conflicts < minConflicts) return;
         found++;

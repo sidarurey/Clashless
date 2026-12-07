@@ -20,6 +20,13 @@ interface Props {
 
 const WEEKDAYS: Day[] = [0, 1, 2, 3, 4];
 
+/** Tercihler varsayılanla aynı mı (isteğe bağlı alanlar kapalıysa varsayılan sayılır)? */
+const isDefaultPrefs = (p: Preferences) =>
+  !p.anyFreeDay &&
+  (Object.keys(DEFAULT_PREFS) as (keyof typeof DEFAULT_PREFS)[]).every(
+    (k) => JSON.stringify(p[k]) === JSON.stringify(DEFAULT_PREFS[k]),
+  );
+
 export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendDays = [], onReset }: Props) {
   const [open, setOpen] = useState(defaultOpen);
   const earlyId = useId();
@@ -131,6 +138,14 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendD
           />
           Kampüse daha az gün geleyim
         </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={prefs.anyFreeDay}
+            onChange={(e) => onChange({ anyFreeDay: e.target.checked })}
+          />
+          Haftada en az bir boş gün olsun (hangisi olursa)
+        </label>
         <BlockedTimes prefs={prefs} onChange={onChange} />
         <label htmlFor={conflictId}>İzin verilen çakışma</label>
         <select
@@ -144,7 +159,7 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendD
             </option>
           ))}
         </select>
-        {onReset && JSON.stringify(prefs) !== JSON.stringify({ ...prefs, ...DEFAULT_PREFS }) && (
+        {onReset && !isDefaultPrefs(prefs) && (
           <p>
             <button type="button" className="link" onClick={onReset}>
               Tercihleri sıfırla

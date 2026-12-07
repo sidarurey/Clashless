@@ -17,7 +17,7 @@ const cartItem = z.object({
   excludedSectionIds: z.array(z.string()).optional(),
 });
 
-const prefFields: { [K in keyof Preferences]: z.ZodType<Preferences[K], z.ZodTypeDef, unknown> } = {
+const prefFields: { [K in keyof Preferences]-?: z.ZodType<Preferences[K], z.ZodTypeDef, unknown> } = {
   freeDays: z.array(day),
   earliestHour: hour.nullable(),
   latestHour: hour.nullable(),
@@ -26,6 +26,7 @@ const prefFields: { [K in keyof Preferences]: z.ZodType<Preferences[K], z.ZodTyp
   blocked: z.array(z.object({ day, from: hour, to: hour })),
   lunchBreak: z.boolean(),
   fewerDays: z.boolean(),
+  anyFreeDay: z.boolean().optional(),
 };
 
 const programChoice = z.object({
@@ -52,7 +53,7 @@ export function restorePrefs(value: unknown): Preferences {
   const out = { ...DEFAULT_PREFS } as Record<keyof Preferences, unknown>;
   for (const key of Object.keys(prefFields) as (keyof Preferences)[]) {
     const r = prefFields[key].safeParse(src[key]);
-    if (r.success) out[key] = r.data;
+    if (r.success && r.data !== undefined) out[key] = r.data;
   }
   return out as Preferences;
 }

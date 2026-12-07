@@ -27,6 +27,12 @@ const PREF_RELAXATIONS: {
   reason: string;
 }[] = [
   {
+    active: (p) => p.anyFreeDay === true,
+    change: { anyFreeDay: false },
+    label: '"En az bir boş gün" tercihini kapat',
+    reason: 'en az bir boş gün tercihin',
+  },
+  {
     active: (p) => p.lunchBreak,
     change: { lunchBreak: false },
     label: 'Öğle arası tercihini kapat',

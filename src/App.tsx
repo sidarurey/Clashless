@@ -594,7 +594,7 @@ export default function App() {
             onChange={store.setPrefs}
             onReset={() => {
               const before = store.prefs;
-              store.setPrefs(DEFAULT_PREFS);
+              store.setPrefs({ ...DEFAULT_PREFS, anyFreeDay: false });
               offerUndo('Tercihler varsayılana döndü.', () => store.setPrefs(before));
             }}
             defaultOpen={isWide()}

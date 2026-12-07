@@ -158,6 +158,15 @@ describe('App: sepet toplamı, temizle/geri al, kilit', () => {
     expect(useStore.getState().prefs.freeDays).toEqual([4]);
   });
 
+  it('yalnız "en az bir boş gün" açıkken de sıfırla görünür ve kapatır', async () => {
+    render(<App />);
+    await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
+    await screen.findByText(/Ders durumunu yapıştır/, undefined, { timeout: 5000 });
+    act(() => useStore.getState().setPrefs({ anyFreeDay: true }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Tercihleri sıfırla' }));
+    expect(useStore.getState().prefs.anyFreeDay).toBe(false);
+  });
+
   it('kayıt modu açıkken yenileme önerisi bekler, kapanınca görünür', async () => {
     render(<App />);
     await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
