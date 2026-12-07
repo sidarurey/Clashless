@@ -1,3 +1,4 @@
+import { retakeFirst } from './solver/retakeFirst.ts';
 import { Toast } from './ui/Toast';
 import { track } from '@vercel/analytics';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -289,6 +290,18 @@ export default function App() {
     retakes: status ? requiredRetakes(status) : undefined,
     electives: new Set(store.cart.filter((i) => !i.required).map((i) => i.courseCode)),
   };
+  const retakeFirstList = useMemo(
+    () =>
+      registrationSets.retakes
+        ? retakeFirst(
+            courses,
+            store.cart.map((i) => i.courseCode),
+            registrationSets.retakes,
+          )
+        : [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [courses, store.cart, status],
+  );
   // Kalınan (F) zorunlu ve bu dönem açılan dersler: dönem ya da ders durumu değişince sepette zorunlu olsun.
   // Seçmeliden kalınan ders zorunlu değil (başka seçmeli alınabilir): yalnızca boşluğu yeniden açılır.
   useEffect(() => {
@@ -624,6 +637,16 @@ export default function App() {
             onRestore={(code, id) => store.excludeSection(code, id)}
             onRestoreAll={() => store.setCart(store.cart.map((i) => ({ ...i, excludedSectionIds: [] })))}
           />
+          {view && view.schedules.length > 0 && retakeFirstList.length > 0 && (
+            <p className="note retake-first" role="note">
+              {retakeFirstList
+                .map(
+                  (r) =>
+                    `Kayıtta önce ${r.code} dersini al: her section'ı ${r.with.join(', ')} ile çakışabiliyor; yanlış section alınırsa alttan ders sığmaz.`,
+                )
+                .join(' ')}
+            </p>
+          )}
           {view && view.schedules.length > 0 && (
             <Results
               onNotify={notify}
