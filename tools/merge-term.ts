@@ -1,4 +1,5 @@
 import { diffTerms } from '../src/data/termDiff.ts';
+import { termLabelFromId } from '../src/data/termLabel.ts';
 import {
   difficultyTemplate,
   mergeSummaryMarkdown,
@@ -265,10 +266,11 @@ function arg(name: string): string | undefined {
 
 function main() {
   const id = arg('term');
-  const label = arg('label');
+  // G-145: --label verilmezse dönem kimliğinden ("2026-2" → "2026-2027 Bahar")
+  const label = arg('label') ?? (id ? termLabelFromId(id) : null);
   if (!id || !label) {
     console.error(
-      'Kullanım: npm run merge -- --term 2026-2 --label "2026-2027 Bahar" [--start 2027-01-25 --end 2027-04-22] [--holidays 2027-03-10,2027-03-11] [--kayit 2027-01-18,2027-01-22 --kayit-saat 10:00] [--dry-run]',
+      'Kullanım: npm run merge -- --term 2026-2 [--label "2026-2027 Bahar"] [--start 2027-01-25 --end 2027-04-22] [--holidays 2027-03-10,2027-03-11] [--kayit 2027-01-18,2027-01-22 --kayit-saat 10:00] [--dry-run]',
     );
     process.exit(1);
   }

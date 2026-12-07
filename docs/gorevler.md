@@ -222,7 +222,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-142** (P3·S) Zorluk tutarlılığı — benzer dağılımda aşırı farklı puan uyarısı.
 - ✅ (#105) **G-143** (P2·S) Merge `--dry-run`.
 - ✅ (#104) **G-144** (P2·S) "Veri x gün önce güncellendi" biçimi.
-- **G-145** (P2·S) Dönem kimliği yardımcısı — "2026-2" → "2026-2027 Bahar" tek yerde.
+- ✅ (#105) **G-145** (P2·S) Dönem kimliği yardımcısı — "2026-2" → "2026-2027 Bahar" tek yerde.
 - **G-146** (P3·M) Çapraz listelenen dersler — `crossListed` ve birlikte gösterim.
 - **G-147** (P3·S) Hoca adı normalizasyonu.
 - **G-148** (P3·S) Derslik normalizasyonu.

@@ -1,3 +1,4 @@
+import { semesterLabel } from '../data/termLabel.ts';
 // Ders durumu tablosu: yapıştırılan SIS müfredatının satırları, okunur hâlde. Yalnız tarayıcıda; hiçbir yere gitmez.
 import type { CurriculumRow } from './parseCurriculum.ts';
 import { gradeState, type CourseState } from './status.ts';
@@ -26,7 +27,7 @@ export function statusTableRows(rows: CurriculumRow[]): StatusTableRow[] {
     const state = gradeState(r.grade);
     const emptySlot = r.isElectiveSlot && !r.takenCode && state === 'not-taken';
     return {
-      term: `${r.year}. yıl ${r.semester === 'GÜZ' ? 'Güz' : 'Bahar'}`,
+      term: semesterLabel(r.year, r.semester),
       course: r.isElectiveSlot && r.takenCode ? `${r.item} → ${r.takenCode}` : r.item,
       grade: r.grade ?? '',
       state: emptySlot ? 'Seçmeli boşluk' : STATE_LABEL[state],

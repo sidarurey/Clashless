@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import type { Term } from '../data/schema.ts';
+import { semesterLabel } from '../data/termLabel.ts';
 import { parseCurriculum } from '../student/parseCurriculum.ts';
 import { programStatus } from '../student/program.ts';
 import { curriculumProgress } from '../student/progress.ts';
@@ -257,7 +258,7 @@ export function MyStatus({
               <option value="">{pickProgram ? 'Seç…' : 'Önce bölümünü seç'}</option>
               {(term.programs!.find((p) => p.id === pickProgram)?.semesters ?? []).map((s) => (
                 <option key={`${s.year}-${s.semester}`} value={`${s.year}-${s.semester}`}>
-                  {`${s.year}. yıl ${s.semester === 'GÜZ' ? 'Güz' : 'Bahar'}`}
+                  {semesterLabel(s.year, s.semester)}
                 </option>
               ))}
             </select>
@@ -347,7 +348,7 @@ export function MyStatus({
     <section className="mystatus is-loaded" aria-label="Ders durumum">
       {fromProgram ? (
         <>
-          <h2>{`${program!.name} · ${programChoice!.year}. yıl ${programChoice!.semester === 'GÜZ' ? 'Güz' : 'Bahar'}`}</h2>
+          <h2>{`${program!.name} · ${semesterLabel(programChoice!.year, programChoice!.semester)}`}</h2>
           <p className="muted small">
             Bölüm müfredatından öneri: notların bilinmediği için geçtiğin dersler gizlenmez, alttan dersler
             eklenmez. Ders durumunu yapıştırırsan öneriler sana göre olur.
