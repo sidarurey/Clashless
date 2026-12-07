@@ -120,7 +120,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-054** (P2·M) Ders dili — yer imi ECTS "Dil" alanını okusun, şema `language`, aramada etiket.
 - **G-055** (P2·S) Dil süzgeci — İngilizce/Türkçe (G-054 sonrası).
 - **G-056** (P3·S) Online section süzgeci.
-- **G-057** (P2·S) "Boşluğuma uyan seçmeliler" süzgeci — ders durumu yüklüyken.
+- ✅ (#105) **G-057** (P2·S) "Boşluğuma uyan seçmeliler" süzgeci — ders durumu yüklüyken.
 - **G-058** (P3·S) İngilizce ad araması — veri varsa.
 - **G-059** (P3·M) Yazım toleransı — tek harf hatasında "Bunu mu demek istedin: CMPE 351".
 - **G-060** (P2·M) Arama sonuçlarında ok tuşları — listbox deseni, Enter ekler. **Test:** klavye.

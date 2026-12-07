@@ -52,3 +52,24 @@ describe('CourseSearch: hoca, Enter, sığma', () => {
     expect(screen.queryByLabelText('Yalnızca programıma sığanlar')).toBeNull();
   });
 });
+
+describe('CourseSearch: boşluğuma uyanlar (G-057)', () => {
+  it('işaretliyken yalnız seçmeli kalemine uyan dersler', async () => {
+    render(
+      <CourseSearch
+        courses={courses}
+        inCart={new Set()}
+        onAdd={() => {}}
+        slotCodes={new Set(['CMPE 361'])}
+      />,
+    );
+    await userEvent.type(screen.getByRole('searchbox'), 'cmpe');
+    await userEvent.click(screen.getByLabelText('Yalnızca seçmeli boşluğuma uyanlar'));
+    expect(screen.getByRole('button', { name: /CMPE 361/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /CMPE 351/ })).toBeNull();
+  });
+  it('kalem bilgisi yoksa kutu görünmez', () => {
+    render(<CourseSearch courses={courses} inCart={new Set()} onAdd={() => {}} />);
+    expect(screen.queryByLabelText('Yalnızca seçmeli boşluğuma uyanlar')).toBeNull();
+  });
+});

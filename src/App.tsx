@@ -327,6 +327,13 @@ export default function App() {
     () => (store.curriculumText ? buildStatus(parseCurriculum(store.curriculumText)) : null),
     [store.curriculumText],
   );
+  const slotCodes = useMemo(
+    () =>
+      status && term
+        ? new Set(buildSuggestions(status, term).electiveSlots.flatMap((e) => e.options))
+        : undefined,
+    [status, term],
+  );
   // SIS sırası: alttan (ders durumundan), seçmeli (sepette isteğe bağlı), geri kalanı dönem paketi.
   const registrationSets = {
     retakes: status ? requiredRetakes(status) : undefined,
@@ -532,6 +539,7 @@ export default function App() {
             hidden={hidden}
             badges={badges}
             fits={fits}
+            slotCodes={slotCodes}
           />
           {store.cart.length > 0 && (
             <div className="cart-head">
