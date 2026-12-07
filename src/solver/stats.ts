@@ -21,8 +21,15 @@ export interface ScheduleStats {
 
 /** Programın özet bilgileri (en iyi programı bir bakışta seçmek için). */
 export function scheduleStats(options: CourseOption[], courses: Course[]): ScheduleStats {
+  const byCode = new Map(courses.map((c) => [c.code, c]));
+  const online = new Set(courses.flatMap((c) => c.sections.filter((s) => s.online).map((s) => s.id)));
   let mask = emptyMask();
-  for (const o of options) mask = orMask(mask, o.mask);
+  // G-026: online section kampüs gününe ve boşluğa sayılmaz (ders saatine sayılır).
+  let campus = emptyMask();
+  for (const o of options) {
+    mask = orMask(mask, o.mask);
+    for (const p of o.parts) if (!online.has(p.sectionId)) campus = orMask(campus, p.mask);
+  }
   let days = 0;
   let gapHours = 0;
   let weeklyHours = 0;
@@ -31,17 +38,23 @@ export function scheduleStats(options: CourseOption[], courses: Course[]): Sched
   for (let d = 0; d < 7; d++) {
     const x = mask[d]!;
     if (!x) continue;
-    days++;
-    const first = 31 - Math.clz32(x & -x);
-    const last = 31 - Math.clz32(x);
     let filled = 0;
     for (let y = x; y; y &= y - 1) filled++;
-    gapHours += last - first + 1 - filled;
     weeklyHours += filled;
+    const c = campus[d]!;
+    if (c) {
+      days++;
+      const cFirst = 31 - Math.clz32(c & -c);
+      const cLast = 31 - Math.clz32(c);
+      let cFilled = 0;
+      for (let y = c; y; y &= y - 1) cFilled++;
+      gapHours += cLast - cFirst + 1 - cFilled;
+    }
+    const first = 31 - Math.clz32(x & -x);
+    const last = 31 - Math.clz32(x);
     earliest = Math.min(earliest ?? 99, first + FIRST_HOUR);
     latestEnd = Math.max(latestEnd ?? 0, last + FIRST_HOUR + 1);
   }
-  const byCode = new Map(courses.map((c) => [c.code, c]));
   let ects = 0;
   let ectsUnknown = 0;
   for (const o of options) {
