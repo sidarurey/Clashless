@@ -137,7 +137,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#67) **G-068** (P1·S) Seçmeli önerilerinde ders adı — çipte kod, altında kısa ad (telefonda kırpılmış).
 - **G-069** (P2·S) Seçmeli etiketleri — "devam zorunlu", "online", "İngilizce".
 - ✅ (#91) **G-070** (P2·S) Kredi uyuşmazlığı — boşluk 5 kr, ders 3 kr ise uyarı.
-- **G-071** (P2·S) Bölüm arama kutusu — bölüm seçiminde yazarak süzme.
+- ✅ (#92) **G-071** (P2·S) Bölüm arama kutusu — bölüm seçiminde yazarak süzme.
 - **G-072** (P2·S) Fakülteye göre grupla — optgroup.
 - **G-073** (P2·S) Önerilen toplam AKTS — "Ders durumum" özetinde.
 - ✅ (#68) **G-074** (P1·S) "Önerilenlerle program kur" — ekle ve Program bölümüne git.

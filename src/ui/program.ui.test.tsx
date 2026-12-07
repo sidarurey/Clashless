@@ -50,6 +50,20 @@ describe('Bölümünü seç', () => {
     expect(onProgram).toHaveBeenCalledWith({ programId: 'cmpe', year: 2, semester: 'BAHAR' });
   });
 
+  it('bölüm arama kutusu listeyi süzer (G-071)', async () => {
+    const t: Term = {
+      ...term,
+      programs: [...term.programs!, { ...term.programs![0]!, id: 'econ', name: 'Ekonomi' }],
+    };
+    render(<MyStatus {...base} term={t} onProgram={vi.fn()} />);
+    await userEvent.click(screen.getByText('Ders durumumu ekle (isteğe bağlı)'));
+    const select = screen.getByLabelText('Bölümün');
+    expect(select.querySelectorAll('option')).toHaveLength(3);
+    await userEvent.type(screen.getByLabelText('Bölüm ara'), 'bilgisayar');
+    const names = [...select.querySelectorAll('option')].map((o) => o.textContent);
+    expect(names).toEqual(['Seç…', 'Bilgisayar Mühendisliği']);
+  });
+
   it('seçim varken o dönemin zorunluları ve seçmelileri listelenir; ders durumu yapıştırma önerilir', async () => {
     const onProgram = vi.fn();
     render(

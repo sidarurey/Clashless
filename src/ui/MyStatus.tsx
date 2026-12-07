@@ -5,6 +5,7 @@ import { programStatus } from '../student/program.ts';
 import { curriculumProgress } from '../student/progress.ts';
 import { buildStatus } from '../student/status.ts';
 import { statusTableRows } from '../student/table.ts';
+import { searchKey } from './format.ts';
 import { tip } from './tip.ts';
 import {
   assignSlots,
@@ -61,6 +62,7 @@ export function MyStatus({
 }: Props) {
   const id = useId();
   const [draft, setDraft] = useState('');
+  const [programQuery, setProgramQuery] = useState('');
   const [keep, setKeep] = useState(remember);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -202,6 +204,14 @@ export function MyStatus({
               <b>Yapıştırmak istemiyor musun?</b> Bölümünü ve kaydolacağın dönemi seç; o dönemin derslerini
               önerelim.
             </p>
+            <label htmlFor={`${id}-q`}>Bölüm ara</label>
+            <input
+              id={`${id}-q`}
+              type="search"
+              value={programQuery}
+              placeholder="Ör. bilgisayar"
+              onChange={(e) => setProgramQuery(e.target.value)}
+            />
             <label htmlFor={`${id}-p`}>Bölümün</label>
             <select
               id={`${id}-p`}
@@ -213,6 +223,7 @@ export function MyStatus({
             >
               <option value="">Seç…</option>
               {[...term.programs!]
+                .filter((p) => p.id === pickProgram || searchKey(p.name).includes(searchKey(programQuery)))
                 .sort((a, b) => a.name.localeCompare(b.name, 'tr'))
                 .map((p) => (
                   <option key={p.id} value={p.id}>
