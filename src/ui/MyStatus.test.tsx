@@ -108,6 +108,16 @@ describe('MyStatus', () => {
     expect(p.onLoad).not.toHaveBeenCalled();
   });
 
+  it('yapıştırınca tanınan satırları önceden söyler (K-095)', () => {
+    setup();
+    fireEvent.change(screen.getByLabelText(/Mevcut Müfredat/), { target: { value: sample } });
+    expect(screen.getByTestId('paste-preview')).toHaveTextContent(
+      /\d+ müfredat satırı tanındı \(\d+ ders, \d+ seçmeli kalemi\)/,
+    );
+    fireEvent.change(screen.getByLabelText(/Mevcut Müfredat/), { target: { value: 'merhaba' } });
+    expect(screen.getByTestId('paste-preview')).toHaveTextContent('Henüz müfredat satırı tanınmadı.');
+  });
+
   it('seçmeli çipinde kodun altında ders adı görünür (G-068)', () => {
     setup(sample);
     const chip = screen.getAllByRole('button', { name: 'CMPE 305 ekle' })[0]!;

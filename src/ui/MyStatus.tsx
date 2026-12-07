@@ -187,6 +187,18 @@ export function MyStatus({
           spellCheck={false}
           onChange={(e) => setDraft(e.target.value)}
         />
+        {/* K-095: yüklemeden önce ne tanındığı (yalnız tarayıcıda) */}
+        {draft.trim() && draft.length <= MAX_PASTE && (
+          <p className="muted small" role="status" data-testid="paste-preview">
+            {(() => {
+              const rows = parseCurriculum(draft);
+              const courses = rows.filter((r) => !r.isElectiveSlot).length;
+              return rows.length
+                ? `${rows.length} müfredat satırı tanındı (${courses} ders, ${rows.length - courses} seçmeli kalemi).`
+                : 'Henüz müfredat satırı tanınmadı.';
+            })()}
+          </p>
+        )}
         <label className="check">
           <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
           Bu cihazda hatırla
