@@ -38,6 +38,7 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits }: P
   const key = searchKey(q);
   const [easyFirst, setEasyFirst] = useState(false);
   const [onlyFits, setOnlyFits] = useState(false);
+  const [onlyEasy, setOnlyEasy] = useState(false);
   const [prefix, setPrefix] = useState('');
   const prefixes = useMemo(
     () => [...new Set(courses.map((c) => c.code.split(' ')[0]!))].sort((a, b) => a.localeCompare(b, 'tr')),
@@ -52,7 +53,9 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits }: P
             (!key || k.includes(key) || (key.length >= 3 && people.includes(key))) &&
             !inCart.has(c.code) &&
             !hidden?.has(c.code) &&
-            (!onlyFits || !fits || fits(c.code)),
+            (!onlyFits || !fits || fits(c.code)) &&
+            // G-079: zorluk ≤ 5 (bilgisi olmayan ders elenir)
+            (!onlyEasy || (c.difficulty?.overall ?? 99) <= 5),
         )
       : [];
   const results = (
@@ -110,6 +113,10 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits }: P
       <label className="check small">
         <input type="checkbox" checked={easyFirst} onChange={(e) => setEasyFirst(e.target.checked)} />
         Kolaydan zora sırala
+      </label>
+      <label className="check small">
+        <input type="checkbox" checked={onlyEasy} onChange={(e) => setOnlyEasy(e.target.checked)} />
+        Yalnızca zorluk ≤ 5
       </label>
       {fits && (
         <label className="check small">

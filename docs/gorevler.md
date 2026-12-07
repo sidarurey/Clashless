@@ -146,7 +146,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-076** (P3·S) İngilizce SIS metni — başlık/not çeşitlemeleri (örnek gelince).
 - **G-077** (P2·M) Konu araması — haftalık konularda ara ("SQL" → CMPE 351).
 - **G-078** (P3·S) Zorluk bileşen çubukları — ara/final/proje.
-- **G-079** (P2·S) Zorluk süzgeci — "zorluk ≤ 5".
+- ✅ (#102) **G-079** (P2·S) Zorluk süzgeci — "zorluk ≤ 5".
 - **G-080** (P2·S) İlk 3 — "Programına sığan en kolay 3 seçmeli" kısa satırı.
 - ✅ (#97) **G-081** (P2·S) Ders hangi listelerde — ayrıntıda seçmeli listeleri.
 - **G-082** (P3·S) Diğer dönemde açılıyor mu — birden çok dönem verisi varsa.
