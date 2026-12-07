@@ -129,6 +129,14 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendD
           />
           Kampüse daha az gün geleyim
         </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={prefs.anyFreeDay}
+            onChange={(e) => onChange({ anyFreeDay: e.target.checked })}
+          />
+          Haftada en az bir boş gün olsun (hangisi olursa)
+        </label>
         <BlockedTimes prefs={prefs} onChange={onChange} />
         <label htmlFor={conflictId}>İzin verilen çakışma</label>
         <select

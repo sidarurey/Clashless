@@ -25,6 +25,7 @@ export function prefsSummary(p: Preferences): string {
   if (p.latestHour !== null) parts.push(`${p.latestHour}:00'${ABLATIVE[p.latestHour] ?? 'den'} sonra yok`);
   if (p.lunchBreak) parts.push('öğle arası');
   if (p.fewerDays) parts.push('az gün');
+  if (p.anyFreeDay) parts.push('bir gün boş');
   if (p.blocked.length) parts.push(`${p.blocked.length} meşgul saat`);
   if (p.maxConflictHours > 0) parts.push(`en çok ${p.maxConflictHours} saat çakışma`);
   return parts.join(' · ') || 'seçili tercih yok';
