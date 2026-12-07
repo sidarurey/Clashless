@@ -2478,3 +2478,31 @@ body {
   color: var(--conflict);
   font-weight: 600;
 }
+
+/* G-098: veri gelirken iskelet */
+.skeleton {
+  background: var(--line);
+  border-radius: 6px;
+  margin-top: 0.5rem;
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+}
+.skeleton-line {
+  height: 0.9rem;
+  width: 70%;
+}
+.skeleton-line.short {
+  width: 40%;
+}
+.skeleton-grid {
+  height: 12rem;
+}
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

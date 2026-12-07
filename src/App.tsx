@@ -652,7 +652,14 @@ export default function App() {
               olabilir.
             </p>
           )}
-          {loading && <p className="muted">Ders saatleri yükleniyor…</p>}
+          {loading && (
+            <div className="skeleton-wrap" aria-busy="true" data-testid="skeleton">
+              <p className="muted">Ders saatleri yükleniyor…</p>
+              <div className="skeleton skeleton-line" aria-hidden="true" />
+              <div className="skeleton skeleton-line short" aria-hidden="true" />
+              <div className="skeleton skeleton-grid" aria-hidden="true" />
+            </div>
+          )}
           {solver.running && <p className="muted">Programlar hesaplanıyor…</p>}
           {/* G-114: sonuç değişince tek duyuru; ekran okuyucu için tek canlı bölge */}
           <p className="sr-only" role="status" data-testid="result-live">

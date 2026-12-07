@@ -38,6 +38,23 @@ it('dönem yüklenince veri güncelleme tarihini gösterir', async () => {
   expect(await screen.findByText('Veri güncellemesi: 4 Aralık 2026')).toBeInTheDocument();
 });
 
+it('veri gelirken iskelet görünür, gelince kalkar (G-098)', async () => {
+  let release!: () => void;
+  const gate = new Promise<void>((r) => (release = r));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      if (!url.endsWith('terms.json')) await gate;
+      return { ok: true, json: async () => (url.endsWith('terms.json') ? terms : term) };
+    }),
+  );
+  render(<App />);
+  expect(await screen.findByTestId('skeleton')).toBeInTheDocument();
+  release();
+  await screen.findByText('Veri güncellemesi: 4 Aralık 2026');
+  await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+});
+
 it('kayıt yaklaşırken "Kayıt gününü takvimime ekle" .ics indirir (G-010)', async () => {
   const { default: userEvent } = await import('@testing-library/user-event');
   const files = await import('./ui/files.ts');

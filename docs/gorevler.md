@@ -168,7 +168,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-095** (P2·S) Veriyi yenile — önbellek yerine ağdan çek düğmesi (footer).
 - **G-096** (P3·S) Kompakt boş durum — telefonda 3 adım kartları.
 - ✅ (#56) **G-097** (P1·M) Tek bildirim bileşeni (toast) — kopyalandı/geri al/hata tek yerden, aria-live tek kaynak.
-- **G-098** (P2·S) İskelet yükleme — veri gelirken.
+- ✅ (#90) **G-098** (P2·S) İskelet yükleme — veri gelirken.
 - **G-099** (P3·S) Geçiş animasyonu — reduced-motion'a uygun.
 - ✅ (#87) **G-100** (P2·S) Uzun ad taşması — 320 px'te ellipsis + title.
 - **G-101** (P2·S) Tercih rozeti — varsayılandan farklı tercih sayısı.
