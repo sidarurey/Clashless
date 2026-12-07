@@ -107,3 +107,12 @@ test('uzun plan adı taşmaz: kısaltılır, tamamı title ile görülür (G-100
   const box = await chip.boundingBox();
   expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
+
+test('arama kutusu sonuçlar kayarken üstte kalır (G-092)', async ({ page }) => {
+  const search = page.getByRole('searchbox');
+  await search.fill('c');
+  await page.mouse.wheel(0, 400);
+  await page.waitForTimeout(300);
+  const pos = await search.evaluate((el) => getComputedStyle(el).position);
+  expect(pos).toBe('sticky');
+});

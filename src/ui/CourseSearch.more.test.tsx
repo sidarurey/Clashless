@@ -53,6 +53,27 @@ describe('CourseSearch: hoca, Enter, sığma', () => {
   });
 });
 
+describe('CourseSearch: boşluğuma uyanlar (G-057)', () => {
+  it('işaretliyken yalnız seçmeli kalemine uyan dersler', async () => {
+    render(
+      <CourseSearch
+        courses={courses}
+        inCart={new Set()}
+        onAdd={() => {}}
+        slotCodes={new Set(['CMPE 361'])}
+      />,
+    );
+    await userEvent.type(screen.getByRole('searchbox'), 'cmpe');
+    await userEvent.click(screen.getByLabelText('Yalnızca seçmeli boşluğuma uyanlar'));
+    expect(screen.getByRole('button', { name: /CMPE 361/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /CMPE 351/ })).toBeNull();
+  });
+  it('kalem bilgisi yoksa kutu görünmez', () => {
+    render(<CourseSearch courses={courses} inCart={new Set()} onAdd={() => {}} />);
+    expect(screen.queryByLabelText('Yalnızca seçmeli boşluğuma uyanlar')).toBeNull();
+  });
+});
+
 describe('CourseSearch: zorluk süzgeci (G-079)', () => {
   it('işaretliyken yalnız zorluğu ≤ 5 olanlar', async () => {
     const d = (c: Course, overall: number) => ({ ...c, difficulty: { overall } }) as unknown as Course;

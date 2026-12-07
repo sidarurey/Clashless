@@ -222,14 +222,30 @@ export function MyStatus({
               }}
             >
               <option value="">Seç…</option>
-              {[...term.programs!]
-                .filter((p) => p.id === pickProgram || searchKey(p.name).includes(searchKey(programQuery)))
-                .sort((a, b) => a.name.localeCompare(b.name, 'tr'))
-                .map((p) => (
+              {(() => {
+                const shown = [...term.programs!]
+                  .filter((p) => p.id === pickProgram || searchKey(p.name).includes(searchKey(programQuery)))
+                  .sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+                const opt = (p: (typeof shown)[number]) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
                   </option>
-                ))}
+                );
+                // G-072: fakülte bilgisi varsa optgroup ile grupla
+                if (!shown.some((p) => p.faculty)) return shown.map(opt);
+                const groups = new Map<string, typeof shown>();
+                for (const p of shown) {
+                  const f = p.faculty ?? 'Diğer';
+                  groups.set(f, [...(groups.get(f) ?? []), p]);
+                }
+                return [...groups.entries()]
+                  .sort((a, b) => a[0].localeCompare(b[0], 'tr'))
+                  .map(([f, list]) => (
+                    <optgroup key={f} label={f}>
+                      {list.map(opt)}
+                    </optgroup>
+                  ));
+              })()}
             </select>
             <label htmlFor={`${id}-s`}>Kaydolacağın dönem</label>
             <select
@@ -424,6 +440,18 @@ export function MyStatus({
       {sugg.electiveSlots.length > 0 && (
         <>
           <h3>Seçmeli boşlukların</h3>
+          {(() => {
+            // G-080: programa sığan, zorluğu bilinen en kolay 3 seçmeli
+            const all = [...new Set(sugg.electiveSlots.flatMap((e) => e.options))].filter(
+              (c) => !inCart.has(c) && diffOf.has(c) && (!fits || fits(c)),
+            );
+            const top = byEase(all).slice(0, 3);
+            return top.length > 0 ? (
+              <p className="small" data-testid="top-easy">
+                {`Programına sığan en kolay ${top.length} seçmeli: ${top.map((c) => `${c} (${diffOf.get(c)}/10)`).join(', ')}`}
+              </p>
+            ) : null;
+          })()}
           <p className="muted small">
             Her boşluğa bir ders: aynı liste başka dönemde de varsa o ayrı bir hak.
           </p>

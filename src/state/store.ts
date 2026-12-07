@@ -47,6 +47,8 @@ interface Actions {
   clearStatus(): void;
   replace(s: Pick<State, 'termId' | 'cart' | 'prefs'>): void;
   savePlan(name: string): void;
+  /** G-052: gösterilen programı section'ları sabitlenmiş olarak plan kaydet */
+  saveSchedulePlan(name: string, options: { courseCode: string; sectionIds: string[] }[]): void;
   markAutoAdded(key: string): void;
   loadPlan(name: string): void;
   deletePlan(name: string): void;
@@ -133,6 +135,20 @@ export const useStore = create<State & Actions>()(
               savedPlans:
                 idx === -1 ? [...rest, plan] : s.savedPlans.map((p) => (p.name === name ? plan : p)),
             };
+          }),
+        saveSchedulePlan: (name, options) =>
+          set((s) => {
+            const ids = new Map(options.map((o) => [o.courseCode, o.sectionIds]));
+            const plan: SavedPlan = {
+              name,
+              termId: s.termId,
+              cart: structuredClone(s.cart).map((i) =>
+                ids.has(i.courseCode) ? { ...i, pinnedSectionIds: [...ids.get(i.courseCode)!] } : i,
+              ),
+              prefs: structuredClone(s.prefs),
+              savedAt: new Date().toISOString(),
+            };
+            return { savedPlans: [...s.savedPlans.filter((p) => p.name !== name), plan] };
           }),
         loadPlan: (name) =>
           set((s) => {

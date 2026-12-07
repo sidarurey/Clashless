@@ -12,11 +12,13 @@ interface Props {
   hidden?: Set<string>;
   /** Ders gösterilen programa sığar mı? (program yoksa verilmez) */
   fits?(code: string): boolean;
+  /** G-057: ders durumu yüklüyken boş seçmeli kalemlerine uyan dersler */
+  slotCodes?: Set<string>;
 }
 
 const MAX_RESULTS = 30;
 
-export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits }: Props) {
+export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits, slotCodes }: Props) {
   const [q, setQ] = useState('');
   const focusTimer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(focusTimer.current), []);
@@ -38,6 +40,7 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits }: P
   const key = searchKey(q);
   const [easyFirst, setEasyFirst] = useState(false);
   const [onlyFits, setOnlyFits] = useState(false);
+  const [onlySlots, setOnlySlots] = useState(false);
   const [onlyEasy, setOnlyEasy] = useState(false);
   const [prefix, setPrefix] = useState('');
   const prefixes = useMemo(
@@ -54,6 +57,7 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits }: P
             !inCart.has(c.code) &&
             !hidden?.has(c.code) &&
             (!onlyFits || !fits || fits(c.code)) &&
+            (!onlySlots || !slotCodes || slotCodes.has(c.code)) &&
             // G-079: zorluk ≤ 5 (bilgisi olmayan ders elenir)
             (!onlyEasy || (c.difficulty?.overall ?? 99) <= 5),
         )
@@ -114,6 +118,12 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits }: P
         <input type="checkbox" checked={easyFirst} onChange={(e) => setEasyFirst(e.target.checked)} />
         Kolaydan zora sırala
       </label>
+      {slotCodes && slotCodes.size > 0 && (
+        <label className="check small">
+          <input type="checkbox" checked={onlySlots} onChange={(e) => setOnlySlots(e.target.checked)} />
+          Yalnızca seçmeli boşluğuma uyanlar
+        </label>
+      )}
       <label className="check small">
         <input type="checkbox" checked={onlyEasy} onChange={(e) => setOnlyEasy(e.target.checked)} />
         Yalnızca zorluk ≤ 5

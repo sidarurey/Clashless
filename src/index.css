@@ -2545,3 +2545,19 @@ body {
   padding: 0;
   margin: 0.25rem 0 0;
 }
+
+/* G-092: telefonda arama yazarken kutu üstte sabit; sonuçlar altından kayar */
+@media (max-width: 959px) {
+  .search input[type='search'] {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+}
+
+/* G-089: "Cihaz temasına uy" çok dar ekranda başlığı taşırmasın */
+@media (max-width: 380px) {
+  .theme-system {
+    display: none;
+  }
+}

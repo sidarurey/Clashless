@@ -47,6 +47,8 @@ interface Props {
   /** Favori programlar (scheduleKey) */
   favorites?: Set<string>;
   onToggleFavorite?(key: string): void;
+  /** G-052: favori programı plan olarak kaydet */
+  onSaveAsPlan?(schedule: Schedule): void;
   /** Yalnız favorileri göster / karşılaştır */
   favoritesOnly?: boolean;
   onFavoritesOnly?(value: boolean): void;
@@ -119,6 +121,7 @@ export function Results({
   onSort,
   favorites,
   onToggleFavorite,
+  onSaveAsPlan,
   favoritesOnly = false,
   onFavoritesOnly,
   onCompare,
@@ -228,6 +231,11 @@ export function Results({
               onClick={() => onToggleFavorite(key)}
             >
               {isFav ? '★ Favori' : '☆ Favori'}
+            </button>
+          )}
+          {isFav && onSaveAsPlan && (
+            <button type="button" className="chip" onClick={() => onSaveAsPlan(current)}>
+              Plan olarak kaydet
             </button>
           )}
           {onFavoritesOnly && (favorites?.size ?? 0) > 0 && (

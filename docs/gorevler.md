@@ -96,7 +96,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-034** (P3·M) "En az N isteğe bağlı ders" — çözücü bu sayının altına inmesin.
 - **G-035** (P2·M) Çift değişiklik önerisi — tek değişiklik program çıkarmıyorsa "X'i bırak + öğle arasını kapat" gibi
   ikili öneri (ortak bütçe). **Test:** diagnose.
-- **G-036** (P2·S) Süre dolunca "Daha uzun ara" — 5 sn bütçeyle tekrar.
+- ✅ (#103) **G-036** (P2·S) Süre dolunca "Daha uzun ara" — 5 sn bütçeyle tekrar.
 - **G-037** (P3·S) Arama ilerlemesi — uzun aramada "1,2 sn · 340 bin deneme" göstergesi (worker mesajı).
 - **G-038** (P2·M) Benzer programları grupla — yalnız lab/PS section'ı farklı programları tek kartta, açılınca seçenekler.
 - **G-039** (P3·S) Puan dökümü — "Neden bu sırada?": boşluk 2×3, gün 4×2, çakışma 0.
@@ -112,7 +112,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-049** (P3·S) Gün gün başlangıç–bitiş — özette "Pzt 9–12 · Çar 13–17".
 - **G-050** (P3·S) Gün başına zorluk dağılımı — aynı güne iki zor ders gelirse not.
 - ✅ (#98) **G-051** (P2·S) Sıralamayı hatırla — cihazda.
-- **G-052** (P2·S) Favoriyi plana kaydet — favori yıldızı yanında "Plan olarak kaydet".
+- ✅ (#103) **G-052** (P2·S) Favoriyi plana kaydet — favori yıldızı yanında "Plan olarak kaydet".
 
 ## C. Ders seçimi, öneriler, müfredat
 
@@ -120,7 +120,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-054** (P2·M) Ders dili — yer imi ECTS "Dil" alanını okusun, şema `language`, aramada etiket.
 - **G-055** (P2·S) Dil süzgeci — İngilizce/Türkçe (G-054 sonrası).
 - **G-056** (P3·S) Online section süzgeci.
-- **G-057** (P2·S) "Boşluğuma uyan seçmeliler" süzgeci — ders durumu yüklüyken.
+- ✅ (#103) **G-057** (P2·S) "Boşluğuma uyan seçmeliler" süzgeci — ders durumu yüklüyken.
 - **G-058** (P3·S) İngilizce ad araması — veri varsa.
 - **G-059** (P3·M) Yazım toleransı — tek harf hatasında "Bunu mu demek istedin: CMPE 351".
 - **G-060** (P2·M) Arama sonuçlarında ok tuşları — listbox deseni, Enter ekler. **Test:** klavye.
@@ -138,7 +138,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-069** (P2·S) Seçmeli etiketleri — "devam zorunlu", "online", "İngilizce".
 - ✅ (#91) **G-070** (P2·S) Kredi uyuşmazlığı — boşluk 5 kr, ders 3 kr ise uyarı.
 - ✅ (#92) **G-071** (P2·S) Bölüm arama kutusu — bölüm seçiminde yazarak süzme.
-- **G-072** (P2·S) Fakülteye göre grupla — optgroup.
+- ✅ (#103) **G-072** (P2·S) Fakülteye göre grupla — optgroup.
 - ✅ (#94) **G-073** (P2·S) Önerilen toplam AKTS — "Ders durumum" özetinde.
 - ✅ (#68) **G-074** (P1·S) "Önerilenlerle program kur" — ekle ve Program bölümüne git.
 - **G-075** (P3·S) Kalınan seçmeli karşılaştırması — yeniden açılan boşlukta "aynı dersi tekrar al" ile listedeki
@@ -147,7 +147,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-077** (P2·M) Konu araması — haftalık konularda ara ("SQL" → CMPE 351).
 - **G-078** (P3·S) Zorluk bileşen çubukları — ara/final/proje.
 - ✅ (#102) **G-079** (P2·S) Zorluk süzgeci — "zorluk ≤ 5".
-- **G-080** (P2·S) İlk 3 — "Programına sığan en kolay 3 seçmeli" kısa satırı.
+- ✅ (#103) **G-080** (P2·S) İlk 3 — "Programına sığan en kolay 3 seçmeli" kısa satırı.
 - ✅ (#97) **G-081** (P2·S) Ders hangi listelerde — ayrıntıda seçmeli listeleri.
 - **G-082** (P3·S) Diğer dönemde açılıyor mu — birden çok dönem verisi varsa.
 
@@ -159,10 +159,10 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#95) **G-086** (P2·S) Boşluk satırı — gün gün listede "2 saat boşluk".
 - ✅ (#100) **G-087** (P2·S) Çakışma birleşik — gün gün listede çakışan dersler tek uyarı kartında.
 - **G-088** (P3·M) Gün seçici — telefonda tablo yerine Pzt|Sal… sekmeli gün görünümü.
-- **G-089** (P2·S) Tema seçimi — sistem/açık/koyu, cihazda hatırla, `data-theme`.
+- ✅ (#103) **G-089** (P2·S) Tema seçimi — sistem/açık/koyu, cihazda hatırla, `data-theme`.
 - **G-090** (P3·S) Tam ekran kayıt modu — Fullscreen API isteğe bağlı.
 - **G-091** (P3·S) Titreşim — kopyalama/işaretlemede kısa `navigator.vibrate` (destek varsa, tercih kapatılabilir).
-- **G-092** (P2·S) Yapışkan arama — telefonda arama yazarken kutu üstte sabit.
+- ✅ (#103) **G-092** (P2·S) Yapışkan arama — telefonda arama yazarken kutu üstte sabit.
 - **G-093** (P3·M) Kaydırarak sil — sepette sola kaydır = çıkar (geri al ile).
 - **G-094** (P3·S) Yatay ekran — tablo tam genişlik.
 - **G-095** (P2·S) Veriyi yenile — önbellek yerine ağdan çek düğmesi (footer).
