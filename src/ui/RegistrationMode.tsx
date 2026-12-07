@@ -14,6 +14,7 @@ import { useWakeLock } from './wakeLock.ts';
 import type { Check } from '../student/checks.ts';
 import { tip } from './tip.ts';
 import { QrCode } from './QrCode.tsx';
+import { slotsSentence } from './format.ts';
 
 interface Props {
   schedule: Schedule;
@@ -150,6 +151,14 @@ export function RegistrationMode({
           </button>
         </div>
         <p className="muted small">{termLabel}</p>
+        {schedule.conflictSlots.length > 0 && (
+          <div className="note note-conflict regmode-approval" role="alert">
+            <strong>Bu program danışman onayı gerektirir.</strong>{' '}
+            {`${slotsSentence(schedule.conflictSlots)} çakışma var. Onay isteyen dersler: ${[
+              ...new Set(schedule.conflictSlots.flatMap((s) => s.courses)),
+            ].join(', ')}. SIS'te bu dersleri eklemeden önce onay al.`}
+          </div>
+        )}
         {undoLabel && onUndo && (
           <p className="note undo" role="status">
             {undoLabel}{' '}

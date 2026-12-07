@@ -17,7 +17,7 @@ gerekiyorsa PR'da nedeni yazılır).
 İlk sıra bitti; sıradaki: aşağıdaki P1 görevleri.
 
 Bitenler: G-180, G-111, G-001, G-002, G-005, G-014, G-149, G-152, G-168, G-027, G-053, G-083, G-028, K-002,
-K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115, G-139, G-163, G-159, G-165, G-068, G-074.
+K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115, G-139, G-163, G-159, G-165, G-068, G-074, G-012.
 
 ## İncelemeden dersler (ajanlar için; aynı hatayı tekrarlama)
 
@@ -58,7 +58,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-010** (P2·S) Kayıt hatırlatıcısı — "Kayıt gününü takvimime ekle": tek etkinlik .ics, 30 dk önce alarm (VALARM).
   **Test:** ics içeriği (DTSTART, VALARM).
 - **G-011** (P3·S) Tamamlandı — tüm dersler işaretlenince "Kayıt tamamlandı; danışman onayını unutma" notu.
-- **G-012** (P1·S) Onay gerektiren program — kayıt modunda çakışmalı programda üstte kırmızı bant ve onay isteyen
+- ✅ (#69) **G-012** (P1·S) Onay gerektiren program — kayıt modunda çakışmalı programda üstte kırmızı bant ve onay isteyen
   dersler. **Test:** conflictSlots varken bant görünür.
 - **G-013** (P2·S) Çapraz lab etiketi — kayıt modunda çapraz lab satırında "hoca onayı gerekir".
 - ✅ (#21) **G-014** (P1·S) Kayıt listesinde SIS sırası — "Kayıt listesini kopyala" metni 1. Alttan / 2. Paket / 3. Seçmeli
