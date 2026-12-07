@@ -44,6 +44,22 @@ const mode = (s: Schedule, termId = '2026-2', courses: Course[] = [A, B]) => (
 );
 const box = (code: string) => screen.getByRole('checkbox', { name: `${code} SIS'te eklendi` });
 
+describe('çapraz lab etiketi (G-013)', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('çapraz lab satırında "hoca onayı gerekir" yazar, diğerlerinde yazmaz', () => {
+    const s = sched(0);
+    const cross = { ...s, options: [{ ...s.options[0]!, crossLab: true }, s.options[1]!] };
+    render(mode(cross));
+    expect(
+      within(screen.getByRole('listitem', { name: 'AA 101' })).getByText(/hoca onayı gerekir/),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('listitem', { name: 'BB 101' })).queryByText(/hoca onayı gerekir/),
+    ).toBeNull();
+  });
+});
+
 describe('onay bandı (G-012)', () => {
   beforeEach(() => localStorage.clear());
 
