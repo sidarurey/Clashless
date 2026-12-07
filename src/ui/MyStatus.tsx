@@ -22,6 +22,8 @@ interface Props {
   onLoad(text: string, remember: boolean): void;
   onClear(): void;
   onAdd(code: string, required: boolean): void;
+  /** "Önerilenlerle program kur" sonrası: Program bölümüne git */
+  onBuilt?(): void;
   /** Ders için ön koşul uyarısı (yoksa null) */
   warnFor?(code: string): string | null;
   /** Örnek dönemde: uydurma öğrencinin müfredat metni ("Örnek öğrenciyle dene") */
@@ -55,6 +57,7 @@ export function MyStatus({
   programChoice = null,
   onProgram,
   onSwap,
+  onBuilt,
 }: Props) {
   const id = useId();
   const [draft, setDraft] = useState('');
@@ -362,9 +365,10 @@ export function MyStatus({
                     onClick={() => {
                       ok.forEach((c) => onAdd(c, true));
                       setSkipped(blocked);
+                      onBuilt?.();
                     }}
                   >
-                    {`Hepsini ekle (${ok.length} ders)`}
+                    {`Önerilenlerle program kur (${ok.length} ders)`}
                   </button>
                 ) : null}
                 {skipped.length > 0 && (

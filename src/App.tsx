@@ -435,6 +435,7 @@ export default function App() {
               onLoad={store.setCurriculum}
               onClear={store.clearStatus}
               onAdd={store.addCourse}
+              onBuilt={() => requestAnimationFrame(() => goTo('program'))}
               warnFor={(code) => {
                 const c = courses.find((x) => x.code === code);
                 return status && c ? prereqWarningFor(c, status) : null;

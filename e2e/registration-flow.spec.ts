@@ -23,9 +23,11 @@ test('öğrenci durumunu yükler, önerilenleri ekler ve kayıt ilerlemesini iş
   await page.getByRole('button', { name: 'Ders durumumu yükle' }).click();
 
   await expect(page.getByRole('region', { name: 'Ders durumum' })).toBeVisible();
-  await page.getByRole('button', { name: 'Hepsini ekle (2 ders)' }).click();
+  await page.getByRole('button', { name: 'Önerilenlerle program kur (2 ders)' }).click();
   await expect(page.locator('.cart')).toContainText('CMPE 351');
   await expect(page.locator('.cart')).toContainText('CMPE 321');
+  // G-074: kurunca Program bölümüne gidilir
+  await expect(page.locator('#program')).toBeInViewport();
   await expect(page.getByText(/program bulundu/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Kayıt günü modu' }).click();
