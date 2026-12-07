@@ -181,12 +181,27 @@ export function solve(req: SolveRequest): SolveResult {
   const best: Schedule[] = [];
   const dw = dayWeight(prefs);
   const worst = () => (best.length >= limit ? best[best.length - 1]!.score : Infinity);
+  // G-025: eşit puanda section kimliklerine göre sabit sıra (girdi sırası sonucu değiştirmesin).
+  const keys = new WeakMap<Schedule, string>();
+  const keyOf = (s: Schedule) => {
+    let k = keys.get(s);
+    if (k === undefined) {
+      k = s.options
+        .flatMap((o) => o.sectionIds)
+        .sort()
+        .join('|');
+      keys.set(s, k);
+    }
+    return k;
+  };
+  const before = (a: Schedule, b: Schedule) =>
+    a.score < b.score || (a.score === b.score && keyOf(a) < keyOf(b));
   const insert = (s: Schedule) => {
     let lo = 0;
     let hi = best.length;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
-      if (best[mid]!.score <= s.score) lo = mid + 1;
+      if (!before(s, best[mid]!)) lo = mid + 1;
       else hi = mid;
     }
     best.splice(lo, 0, s);
