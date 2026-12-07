@@ -38,6 +38,32 @@ it('dönem yüklenince veri güncelleme tarihini gösterir', async () => {
   expect(await screen.findByText('Veri güncellemesi: 4 Aralık 2026')).toBeInTheDocument();
 });
 
+it('kayıt yaklaşırken "Kayıt gününü takvimime ekle" .ics indirir (G-010)', async () => {
+  const { default: userEvent } = await import('@testing-library/user-event');
+  const files = await import('./ui/files.ts');
+  const spy = vi.spyOn(files, 'download').mockImplementation(() => {});
+  const future = new Date(Date.now() + 5 * 86_400_000);
+  const ymd = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const registration = {
+    start: ymd(future),
+    end: ymd(new Date(future.getTime() + 4 * 86_400_000)),
+    startTime: '10:00',
+  };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => ({
+      ok: true,
+      json: async () => (url.endsWith('terms.json') ? terms : { ...term, registration }),
+    })),
+  );
+  render(<App />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Kayıt gününü takvimime ekle' }));
+  expect(spy).toHaveBeenCalledWith(expect.any(Blob), 'clashless-kayit-gunu.ics');
+  expect((spy.mock.calls[0]![0] as Blob).type).toBe('text/calendar');
+  spy.mockRestore();
+});
+
 it('paylaşım linkindeki sepeti yükler', async () => {
   mockFetch();
   const { encodeState } = await import('./state/urlState.ts');
