@@ -110,6 +110,21 @@ describe('App: sepet toplamı, temizle/geri al, kilit', () => {
     expect(useStore.getState().cart.every((c) => (c.pinnedSectionIds ?? []).length === 0)).toBe(true);
   });
 
+  it('kayıt modu açıkken yenileme önerisi bekler, kapanınca görünür', async () => {
+    render(<App />);
+    await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
+    await screen.findByText(/Ders durumunu yapıştır/, undefined, { timeout: 5000 });
+    act(() => useStore.getState().addCourse('AA 101'));
+    await screen.findByText(/program bulundu/);
+    await userEvent.click(await screen.findByRole('button', { name: 'Kayıt günü modu' }));
+    act(() => {
+      window.dispatchEvent(new Event('clashless:update'));
+    });
+    expect(screen.queryByText(/yeni sürümü hazır/)).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Kapat' }));
+    expect(await screen.findByText(/yeni sürümü hazır/)).toBeInTheDocument();
+  });
+
   it('Section doldu deyince başka işaretli ders sabit kalır, program değişir ve geri alınır', async () => {
     localStorage.removeItem('clashless:kayit:2026-2');
     render(<App />);
