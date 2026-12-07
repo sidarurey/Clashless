@@ -27,6 +27,12 @@ const PREF_RELAXATIONS: {
   reason: string;
 }[] = [
   {
+    active: (p) => Boolean(p.maxDailyHours),
+    change: { maxDailyHours: null },
+    label: 'Günlük ders saati sınırını kaldır',
+    reason: 'günlük ders saati sınırın',
+  },
+  {
     active: (p) => p.anyFreeDay === true,
     change: { anyFreeDay: false },
     label: '"En az bir boş gün" tercihini kapat',

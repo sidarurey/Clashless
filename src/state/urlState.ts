@@ -39,6 +39,7 @@ const wireSchema = z.object({
   l: z.boolean().optional(),
   w: z.boolean().optional(),
   y: z.boolean().optional(),
+  d: z.number().int().min(1).max(14).optional(),
 });
 
 const toBase64Url = (s: string) =>
@@ -74,6 +75,7 @@ export function encodeState(s: SharedState): string {
       l: s.prefs.lunchBreak || undefined,
       w: s.prefs.fewerDays || undefined,
       y: s.prefs.anyFreeDay || undefined,
+      d: s.prefs.maxDailyHours ?? undefined,
     }),
   );
 }
@@ -113,6 +115,7 @@ export function decodeState(
     lunchBreak: parsed.l ?? false,
     fewerDays: parsed.w ?? false,
     ...(parsed.y ? { anyFreeDay: true } : {}),
+    ...(parsed.d ? { maxDailyHours: parsed.d } : {}),
   };
   return { state: { termId: parsed.t, cart, prefs }, unknownCourses };
 }
