@@ -1,3 +1,4 @@
+import { diffTerms } from '../src/data/termDiff.ts';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { ElectiveListPage } from '../src/ingest/parseEctsElectiveList.ts';
@@ -293,6 +294,20 @@ function main() {
 
   const outDir = resolve('public', 'data');
   mkdirSync(outDir, { recursive: true });
+  // K-053: önceki dosyaya göre dönem farkı raporu
+  const oldPath = join(outDir, `${id}.json`);
+  if (existsSync(oldPath)) {
+    const d = diffTerms(parseTerm(JSON.parse(readFileSync(oldPath, 'utf8'))), term);
+    console.log(
+      `Dönem farkı: ${d.added.length} eklenen, ${d.removed.length} silinen, ${d.changed.length} saati değişen section`,
+    );
+    for (const [label, ids] of [
+      ['+ eklenen', d.added],
+      ['- silinen', d.removed],
+      ['~ saati değişen', d.changed],
+    ] as const)
+      if (ids.length) console.log(`  ${label}: ${ids.slice(0, 40).join(', ')}${ids.length > 40 ? ' …' : ''}`);
+  }
   writeFileSync(join(outDir, `${id}.json`), JSON.stringify(term));
   const indexPath = join(outDir, 'terms.json');
   const index: TermMeta[] = existsSync(indexPath) ? JSON.parse(readFileSync(indexPath, 'utf8')) : [];
