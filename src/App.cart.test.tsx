@@ -174,6 +174,7 @@ describe('App: sepet toplamı, temizle/geri al, kilit', () => {
     act(() => useStore.getState().addCourse('AA 101'));
     await screen.findByText(/program bulundu/);
     await userEvent.click(await screen.findByRole('button', { name: 'Kayıt günü modu' }));
+    await screen.findByRole('dialog', { name: 'Kayıt günü' }); // G-169: tembel yüklenir
     act(() => {
       window.dispatchEvent(new Event('clashless:update'));
     });

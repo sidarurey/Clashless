@@ -5,13 +5,12 @@ import { changedCourses, courseFingerprints } from './data/termDiff.ts';
 import { retakeFirst } from './solver/retakeFirst.ts';
 import { Toast } from './ui/Toast';
 import { track } from '@vercel/analytics';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useTerm } from './data/useTerm.ts';
 import { useTerms } from './data/useTerms.ts';
 import type { SolveRequest } from './solver/solve.ts';
 import { fitsSchedule, scheduleKey, sortSchedules, weekendDays, type SortKey } from './solver/stats.ts';
 import { loadSortKey, saveSortKey } from './ui/sortPref.ts';
-import { Compare } from './ui/Compare.tsx';
 import { BUILD_DATE, BUILD_ID } from './ui/errorDetail.ts';
 import { refreshData } from './ui/refreshData.ts';
 import { daysAgo, daysAgoText, scrollBehavior } from './ui/format.ts';
@@ -37,7 +36,6 @@ import { MobileNav, type Section } from './ui/MobileNav.tsx';
 import { ThemeToggle } from './ui/ThemeToggle.tsx';
 import { Plans } from './ui/Plans.tsx';
 import { countdownText, lockedShareState } from './ui/registration.ts';
-import { RegistrationMode } from './ui/RegistrationMode.tsx';
 import { PreferencesPanel } from './ui/Preferences.tsx';
 import { Results } from './ui/Results.tsx';
 import { TermSelect } from './ui/TermSelect.tsx';
@@ -57,6 +55,12 @@ const isWide = () =>
   typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 960px)').matches;
 
 /** Telefonda alt çubuktan bölüme git; tercihler kapalıysa aç. */
+// G-169: kayıt modu ve karşılaştırma açılınca yüklenir (ana paket küçük kalır).
+const Compare = lazy(() => import('./ui/Compare.tsx').then((m) => ({ default: m.Compare })));
+const RegistrationMode = lazy(() =>
+  import('./ui/RegistrationMode.tsx').then((m) => ({ default: m.RegistrationMode })),
+);
+
 function goTo(section: Section) {
   const el = document.getElementById(section);
   if (!el) return;
@@ -756,16 +760,18 @@ export default function App() {
             </div>
           )}
           {compareOpen && favoriteSet.size >= 2 && (
-            <Compare
-              schedules={allSchedules.filter((x) => favoriteSet.has(scheduleKey(x)))}
-              courses={courses}
-              onClose={() => setCompareOpen(false)}
-              onPick={(key) => {
-                const i = view?.schedules.findIndex((x) => scheduleKey(x) === key) ?? -1;
-                if (i >= 0) setIndex(i);
-                setCompareOpen(false);
-              }}
-            />
+            <Suspense fallback={<p className="muted">Yükleniyor…</p>}>
+              <Compare
+                schedules={allSchedules.filter((x) => favoriteSet.has(scheduleKey(x)))}
+                courses={courses}
+                onClose={() => setCompareOpen(false)}
+                onPick={(key) => {
+                  const i = view?.schedules.findIndex((x) => scheduleKey(x) === key) ?? -1;
+                  if (i >= 0) setIndex(i);
+                  setCompareOpen(false);
+                }}
+              />
+            </Suspense>
           )}
           <ExcludedBar
             items={excludedItems}
@@ -863,21 +869,23 @@ export default function App() {
         />
       )}
       {regMode && shown && view && (
-        <RegistrationMode
-          schedule={shown}
-          schedules={allSchedules}
-          termId={term?.id ?? ''}
-          retakes={registrationSets.retakes}
-          electives={registrationSets.electives}
-          courses={courses}
-          termLabel={term?.label ?? ''}
-          shareUrl={`${window.location.origin}${window.location.pathname}${HASH_PREFIX}${encodeState(lockedShareState(store, shown.options))}`}
-          onClose={() => setRegMode(false)}
-          onSectionFull={excludeRegistrationSection}
-          undoLabel={undo?.label}
-          onUndo={undo ? restoreUndo : undefined}
-          checks={regChecks}
-        />
+        <Suspense fallback={<p className="muted">Yükleniyor…</p>}>
+          <RegistrationMode
+            schedule={shown}
+            schedules={allSchedules}
+            termId={term?.id ?? ''}
+            retakes={registrationSets.retakes}
+            electives={registrationSets.electives}
+            courses={courses}
+            termLabel={term?.label ?? ''}
+            shareUrl={`${window.location.origin}${window.location.pathname}${HASH_PREFIX}${encodeState(lockedShareState(store, shown.options))}`}
+            onClose={() => setRegMode(false)}
+            onSectionFull={excludeRegistrationSection}
+            undoLabel={undo?.label}
+            onUndo={undo ? restoreUndo : undefined}
+            checks={regChecks}
+          />
+        </Suspense>
       )}
       <footer className="foot">
         <p>Resmi değildir. Ders saatlerini kayıttan önce SIS&apos;ten doğrulayın.</p>
