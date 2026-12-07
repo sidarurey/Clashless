@@ -372,7 +372,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-100** (P3·S) Veri akışı diyagramı — gizlilik sayfasında.
 - **K-102** (P2·M) Resmi dosya şeması — üniversite CSV/JSON verirse içe aktarma ve doğrulama.
 - **K-104** (P3·S) Danışman görünümü — yazdırılabilir özet (ön koşul, AKTS, onaylar).
-- **K-106** (P2·S) Veri etiği sayfası — erişim yöntemi, izin, düzeltme yolu.
+- ✅ (#108) **K-106** (P2·S) Veri etiği sayfası — erişim yöntemi, izin, düzeltme yolu.
 
 ## Proje sahibine bağlı (ajan yapmaz, karar ya da veri bekler)
 

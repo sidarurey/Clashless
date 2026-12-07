@@ -178,7 +178,7 @@ oluşturuldu" olayı yalnızca ders sayısını taşır, paylaşım linkinin `#`
 güvenlik başlıkları (CSP vb., `vercel.json`) kullanılır. Sayfanın altındaki "Cihazdaki verilerim" bölümü bu tarayıcıda saklananları (planlar,
 favoriler, kayıt günü işaretleri, hatırlanan ders durumu) gösterir, tek tek siler; paylaşılan cihaz için onaylı "Tümünü temizle" de var. Ne nerede işlenir ve nasıl
 silinir:
-[gizlilik sayfası](public/gizlilik.html). Veri güncelleme yöntemi: [docs/veri-guncelleme.md](docs/veri-guncelleme.md).
+[gizlilik sayfası](public/gizlilik.html). Özet: [veri etiği sayfası](public/veri-etigi.html). Veri güncelleme yöntemi: [docs/veri-guncelleme.md](docs/veri-guncelleme.md).
 
 ## Yerelde çalıştırma
 
