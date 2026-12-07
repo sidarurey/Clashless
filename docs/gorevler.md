@@ -89,7 +89,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
   uyumlu yeni alan). **Test:** solver, urlState geri uyumluluk.
 - **G-029** (P2·S) Günde en fazla N saat ders — tercih + çözücü budaması. **Test:** solver.
 - **G-030** (P2·S) Herhangi bir boş gün — "Haftada en az bir boş gün olsun" (hangisi olursa). **Test:** solver.
-- **G-031** (P2·S) Tercihleri sıfırla — varsayılana dön + geri al.
+- ✅ (#82) **G-031** (P2·S) Tercihleri sıfırla — varsayılana dön + geri al.
 - **G-032** (P3·M) Tercih önizlemesi — hızlı tercih çiplerinin yanında "→ 12 program" (worker'da sınırlı, 200 ms bütçe).
 - **G-033** (P2·M) İsteğe bağlı ders önceliği — sepette sırala (yukarı/aşağı); sığmazsa önce en düşük öncelikli
   bırakılır. **Test:** solver drop sırası.

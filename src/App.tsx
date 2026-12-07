@@ -1,3 +1,4 @@
+import { DEFAULT_PREFS } from './solver/solve.ts';
 import { registrationReminderIcs } from './export/ics.ts';
 import { download } from './ui/files.ts';
 import { changedCourses, courseFingerprints } from './data/termDiff.ts';
@@ -591,6 +592,11 @@ export default function App() {
           <PreferencesPanel
             prefs={store.prefs}
             onChange={store.setPrefs}
+            onReset={() => {
+              const before = store.prefs;
+              store.setPrefs(DEFAULT_PREFS);
+              offerUndo('Tercihler varsayılana döndü.', () => store.setPrefs(before));
+            }}
             defaultOpen={isWide()}
             weekendDays={termWeekendDays}
           />
