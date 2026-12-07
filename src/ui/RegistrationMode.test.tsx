@@ -44,6 +44,23 @@ const mode = (s: Schedule, termId = '2026-2', courses: Course[] = [A, B]) => (
 );
 const box = (code: string) => screen.getByRole('checkbox', { name: `${code} SIS'te eklendi` });
 
+describe('onay bandı (G-012)', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('conflictSlots varken kırmızı bant ve onay isteyen dersler görünür', () => {
+    render(mode({ ...sched(0), conflictSlots: [{ day: 0, hour: 9, courses: ['AA 101', 'BB 101'] }] }));
+    const band = screen.getByRole('alert');
+    expect(band).toHaveClass('note-conflict');
+    expect(band).toHaveTextContent('Bu program danışman onayı gerektirir.');
+    expect(band).toHaveTextContent('Onay isteyen dersler: AA 101, BB 101');
+  });
+
+  it('çakışma yoksa bant yok', () => {
+    render(mode(sched(0)));
+    expect(screen.queryByText(/danışman onayı gerektirir/)).toBeNull();
+  });
+});
+
 describe('kayıt ilerlemesi', () => {
   beforeEach(() => localStorage.clear());
 
