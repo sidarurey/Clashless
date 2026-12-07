@@ -78,4 +78,12 @@ test('section dolunca işaretli ders sabit kalır, program değişir ve geri al�
   await expect(cmpe351).toHaveText(original351);
   await expect(cmpe321).toHaveText(original321);
   await expect(cmpe321Added).toBeChecked();
+
+  // G-020: kapat-aç, işaret kalır
+  await dialog.getByRole('button', { name: 'Kapat' }).click();
+  await expect(dialog).toBeHidden();
+  await page.getByRole('button', { name: 'Kayıt günü modu' }).click();
+  await expect(dialog).toBeVisible();
+  await expect(cmpe321Added).toBeChecked();
+  await expect(dialog.getByText('Kayıt ilerlemesi: 1 / 2 ders')).toBeVisible();
 });
