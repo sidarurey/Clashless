@@ -23,7 +23,7 @@ const prefFields: { [K in keyof Preferences]-?: z.ZodType<Preferences[K], z.ZodT
   latestHour: hour.nullable(),
   minimizeGaps: z.boolean(),
   maxConflictHours: z.number().int().min(0),
-  blocked: z.array(z.object({ day, from: hour, to: hour })),
+  blocked: z.array(z.object({ day, from: hour, to: hour, label: z.string().max(20).optional() })),
   lunchBreak: z.boolean(),
   fewerDays: z.boolean(),
   anyFreeDay: z.boolean().optional(),

@@ -192,7 +192,8 @@ function BlockedTimes({ prefs, onChange }: Props) {
   const [day, setDay] = useState<Day>(0);
   const [from, setFrom] = useState(13);
   const [to, setTo] = useState(14);
-  const ids = { d: useId(), f: useId(), t: useId(), i: useId() };
+  const [name, setName] = useState('');
+  const ids = { d: useId(), f: useId(), t: useId(), i: useId(), n: useId() };
   const [imported, setImported] = useState('');
   // Eski kayıtlardaki tekrarlar da tek görünsün; ekleme ve silme bu temiz liste üzerinden.
   const blocked = normalizeBlocked(prefs.blocked);
@@ -211,7 +212,7 @@ function BlockedTimes({ prefs, onChange }: Props) {
         <ul className="blocked-list">
           {blocked.map((b, i) => (
             <li key={`${b.day}-${b.from}-${b.to}-${i}`}>
-              <span>{label(b)}</span>
+              <span>{b.label ? `${b.label} · ${label(b)}` : label(b)}</span>
               <button
                 type="button"
                 className="icon"
@@ -264,12 +265,29 @@ function BlockedTimes({ prefs, onChange }: Props) {
             </option>
           ))}
         </select>
+        <label htmlFor={ids.n} className="sr-only">
+          Meşgul saat adı
+        </label>
+        <input
+          id={ids.n}
+          className="blocked-name"
+          value={name}
+          maxLength={20}
+          placeholder="Ad (ör. İş)"
+          onChange={(e) => setName(e.target.value)}
+        />
         <button
           type="button"
           className="chip"
           aria-label="Meşgul saat ekle"
           disabled={duplicate}
-          onClick={() => onChange({ blocked: normalizeBlocked([...blocked, { day, from, to }]) })}
+          onClick={() => {
+            const n = name.trim();
+            onChange({
+              blocked: normalizeBlocked([...blocked, { day, from, to, ...(n ? { label: n } : {}) }]),
+            });
+            setName('');
+          }}
         >
           + Ekle
         </button>

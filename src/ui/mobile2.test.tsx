@@ -137,3 +137,12 @@ describe('Results: görünüm ve kaydırma', () => {
     expect(onIndex).not.toHaveBeenCalled();
   });
 });
+
+describe('WeeklyGrid: meşgul saat adı (G-047)', () => {
+  it('boş hücrede adıyla gri blok', () => {
+    render(<WeeklyGrid options={[]} courses={[]} blocked={[{ day: 3, from: 14, to: 15, label: 'İş' }]} />);
+    const blocks = screen.getAllByTestId('busy-block');
+    expect(blocks).toHaveLength(2);
+    expect(blocks[0]).toHaveTextContent('İş');
+  });
+});

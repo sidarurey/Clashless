@@ -17,6 +17,8 @@ export interface BlockedTime {
   from: number;
   /** Son dolu saat bloğu (15 = 15:00–16:00) */
   to: number;
+  /** G-047: isteğe bağlı ad ("İş", "Kulüp") */
+  label?: string;
 }
 
 export interface Preferences {

@@ -6,8 +6,10 @@ export function normalizeBlocked(list: BlockedTime[]): BlockedTime[] {
   const out: BlockedTime[] = [];
   for (const b of sorted) {
     const last = out[out.length - 1];
-    if (last && last.day === b.day && b.from <= last.to) last.to = Math.max(last.to, b.to);
-    else out.push({ ...b });
+    if (last && last.day === b.day && b.from <= last.to) {
+      last.to = Math.max(last.to, b.to);
+      if (!last.label && b.label) last.label = b.label;
+    } else out.push({ ...b });
   }
   return out;
 }

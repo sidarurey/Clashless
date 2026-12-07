@@ -32,6 +32,8 @@ interface Props {
   /** "Bu section dolarsa": section'ı hariç tutup yeniden ara. */
   onExclude?(courseCode: string, sectionId: string): void;
   onPin?(courseCode: string, sectionId: string): void;
+  /** G-047: meşgul saatler tabloda gri */
+  blocked?: { day: number; from: number; to: number; label?: string }[];
   /** "2026-2027 Bahar" — danışman metni ve resim başlığı */
   termLabel?: string;
   /** "Bu programı kilitle": gösterilen programın section'larını sabitle */
@@ -108,6 +110,7 @@ export function Results({
   termDates,
   onExclude,
   onPin,
+  blocked,
   termLabel = '',
   onLock,
   onUnlock,
@@ -395,6 +398,7 @@ export function Results({
             conflictSlots={current.conflictSlots}
             onPin={onPin}
             onExclude={onExclude}
+            blocked={blocked}
           />
         ) : (
           <DayList options={current.options} courses={courses} conflictSlots={current.conflictSlots} />

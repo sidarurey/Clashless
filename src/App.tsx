@@ -761,6 +761,7 @@ export default function App() {
                 offerUndo(`${id} dışarıda bırakıldı.`);
                 store.excludeSection(code, id);
               }}
+              blocked={store.prefs.blocked}
               onPin={(code, id) => {
                 if (!store.cart.find((i) => i.courseCode === code)?.pinnedSectionIds?.includes(id)) {
                   offerUndo(`${id} sabitlendi.`);

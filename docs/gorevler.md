@@ -107,7 +107,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-044** (P3·S) Çapraz lab bağlantısı — tabloda lab'ın hangi teoriye ait olduğu ayrıntıda.
 - ✅ (#72) **G-045** (P1·M) Fuzz testi CI'da — tohumlu 300 rastgele örnekte çözücü = kaba kuvvet (testte), 10 sn altında.
 - ✅ (#86) **G-046** (P2·S) Lab+PS gruplama testi — section-kinds ile hem lab hem PS isteyen ders.
-- **G-047** (P2·S) Meşgul saat adı — "İş", "Kulüp"; tabloda gri blok olarak görünsün.
+- ✅ (#101) **G-047** (P2·S) Meşgul saat adı — "İş", "Kulüp"; tabloda gri blok olarak görünsün.
 - **G-048** (P3·L) Meşgul saati tablodan ekle — boş hücreye dokun/sürükle.
 - **G-049** (P3·S) Gün gün başlangıç–bitiş — özette "Pzt 9–12 · Çar 13–17".
 - **G-050** (P3·S) Gün başına zorluk dağılımı — aynı güne iki zor ders gelirse not.
