@@ -35,6 +35,18 @@ describe('tema', () => {
     expect(localStorage.getItem(THEME_KEY)).toBe('dark');
   });
 
+  it('cihaz temasına uy: kaydeder, cihaz ayarını uygular, düğme gizlenir (G-089)', async () => {
+    const mm = vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    vi.stubGlobal('matchMedia', mm);
+    render(<ThemeToggle />);
+    await userEvent.click(screen.getByRole('button', { name: 'Cihaz temasına uy' }));
+    expect(localStorage.getItem(THEME_KEY)).toBe('system');
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(readTheme()).toBe('light');
+    expect(screen.queryByRole('button', { name: 'Cihaz temasına uy' })).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
   it('depolama kapalıysa da tema değişir', async () => {
     const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('kapalı');

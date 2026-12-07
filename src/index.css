@@ -2554,3 +2554,10 @@ body {
     z-index: 5;
   }
 }
+
+/* G-089: "Cihaz temasına uy" çok dar ekranda başlığı taşırmasın */
+@media (max-width: 380px) {
+  .theme-system {
+    display: none;
+  }
+}

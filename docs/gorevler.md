@@ -159,7 +159,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#95) **G-086** (P2·S) Boşluk satırı — gün gün listede "2 saat boşluk".
 - ✅ (#100) **G-087** (P2·S) Çakışma birleşik — gün gün listede çakışan dersler tek uyarı kartında.
 - **G-088** (P3·M) Gün seçici — telefonda tablo yerine Pzt|Sal… sekmeli gün görünümü.
-- **G-089** (P2·S) Tema seçimi — sistem/açık/koyu, cihazda hatırla, `data-theme`.
+- ✅ (#103) **G-089** (P2·S) Tema seçimi — sistem/açık/koyu, cihazda hatırla, `data-theme`.
 - **G-090** (P3·S) Tam ekran kayıt modu — Fullscreen API isteğe bağlı.
 - **G-091** (P3·S) Titreşim — kopyalama/işaretlemede kısa `navigator.vibrate` (destek varsa, tercih kapatılabilir).
 - ✅ (#103) **G-092** (P2·S) Yapışkan arama — telefonda arama yazarken kutu üstte sabit.
