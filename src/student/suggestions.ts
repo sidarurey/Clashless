@@ -26,6 +26,8 @@ export interface Suggestions {
   electiveSlots: ElectiveSlotSuggestion[];
   /** İsteğe bağlı: not yükseltmek için yeniden doldurulabilecek seçmeli kalemleri */
   improvable: ImprovableSlot[];
+  /** Alınması gereken (alttan ya da müfredata göre) ama bu dönem açılmayan zorunlu dersler */
+  notOffered: string[];
 }
 
 /**
@@ -75,12 +77,13 @@ export function buildSuggestions(status: StudentStatus, term: Term): Suggestions
     );
   };
 
-  const autoRequired = [...requiredRetakes(status)].filter((code) => offered.has(code)).sort(byTr);
+  const retakes = [...requiredRetakes(status)];
+  const autoRequired = retakes.filter((code) => offered.has(code)).sort(byTr);
 
   // Son notlu dönemden bir sonraki döneme kadar (kayıt olunacak dönem) alınmamış zorunlu dersler.
   const until =
     status.lastOrdinal >= 0 ? status.lastOrdinal + 1 : semesterOrdinal({ year: 1, semester: 'BAHAR' });
-  const curriculum = status.rows
+  const due = status.rows
     .filter(
       (r) =>
         !r.isElectiveSlot &&
@@ -88,9 +91,9 @@ export function buildSuggestions(status: StudentStatus, term: Term): Suggestions
         state(r.item) === 'not-taken' &&
         (!r.takenCode || state(r.takenCode) === 'not-taken'),
     )
-    .map((r) => r.item)
-    .filter((code) => offered.has(code))
-    .sort(byTr);
+    .map((r) => r.item);
+  const curriculum = due.filter((code) => offered.has(code)).sort(byTr);
+  const notOffered = [...new Set([...retakes, ...due])].filter((code) => !offered.has(code)).sort(byTr);
 
   const inCurriculum = new Set(status.rows.flatMap((r) => [r.item, r.takenCode ?? '']).filter(Boolean));
   const lists = new Map((term.electiveLists ?? []).map((l) => [l.name, l.codes]));
@@ -124,5 +127,5 @@ export function buildSuggestions(status: StudentStatus, term: Term): Suggestions
       grade: r.grade ?? '',
     }));
 
-  return { autoRequired, curriculum, electiveSlots, improvable };
+  return { autoRequired, curriculum, electiveSlots, improvable, notOffered };
 }

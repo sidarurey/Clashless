@@ -133,7 +133,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#70) **G-065** (P1·S) Alttan ders önceliği — alttan dersin tüm section'ları diğer derslerle çakışıyorsa "kayıtta önce bunu al"
   uyarısı. **Test:** diagnose/öneri.
 - **G-066** (P2·S) IP ile sağlanan ön koşul — "sürüyor (IP) ile sağlanıyor; dersten kalırsan geçersiz" notu.
-- **G-067** (P2·S) Açılmayan zorunlular — "bu dönem açılmayan zorunlu dersler" listesi.
+- ✅ (#88) **G-067** (P2·S) Açılmayan zorunlular — "bu dönem açılmayan zorunlu dersler" listesi.
 - ✅ (#67) **G-068** (P1·S) Seçmeli önerilerinde ders adı — çipte kod, altında kısa ad (telefonda kırpılmış).
 - **G-069** (P2·S) Seçmeli etiketleri — "devam zorunlu", "online", "İngilizce".
 - **G-070** (P2·S) Kredi uyuşmazlığı — boşluk 5 kr, ders 3 kr ise uyarı.
