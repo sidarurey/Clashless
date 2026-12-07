@@ -71,6 +71,35 @@ describe('DayList: boşluk satırı (G-086)', () => {
   });
 });
 
+describe('DayList: çakışma kartı (G-087)', () => {
+  it('aynı saatte çakışan iki ders tek uyarı kartında', () => {
+    const mk = (code: string) => ({
+      code,
+      name: code,
+      sourceUrl: 'x',
+      sections: [
+        {
+          id: `${code}.01`,
+          code: '01',
+          parent: null,
+          online: false,
+          sessions: [{ day: 0 as const, hours: [9, 10], room: '', instructors: [] }],
+        },
+      ],
+    });
+    const a = mk('A 1');
+    const b = mk('B 1');
+    const slots = [9, 10].map((hour) => ({ day: 0 as const, hour, courses: ['A 1', 'B 1'] }));
+    render(
+      <DayList options={[...buildOptions(a), ...buildOptions(b)]} courses={[a, b]} conflictSlots={slots} />,
+    );
+    const cards = screen.getAllByTestId('day-conflict');
+    expect(cards).toHaveLength(1);
+    expect(cards[0]).toHaveTextContent('⚠ Çakışma: A 1 ve B 1');
+    expect(screen.queryByText('⚠ çakışma')).toBeNull();
+  });
+});
+
 describe('WeeklyGrid: bloğa dokununca ayrıntı', () => {
   it('ayrıntı panelini açar ve kapatır', async () => {
     render(<WeeklyGrid options={[opts[0]!]} courses={[course]} />);
