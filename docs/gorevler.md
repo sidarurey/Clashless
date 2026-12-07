@@ -337,7 +337,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-035** (P2·S) Zorluk güven düzeyi — veri tarihi ve "tahmin" etiketi.
 - **K-037** (P3·M) Konu etiketi süzgeci — haftalık konulardan etiket.
 - ✅ (#54) **K-041** (P1·M) Takvimden meşgul saat — .ics dosyasını yerelde okuyup meşgul saatlere çevir (dosya cihazdan çıkmaz).
-- **K-042** (P2·S) Meşgul saat şablonu — kaydet, sonraki dönemde kullan.
+- ✅ (#107) **K-042** (P2·S) Meşgul saat şablonu — kaydet, sonraki dönemde kullan.
 - **K-043** (P3·S) Yol süresi — ilk dersten önce/son dersten sonra tampon (cihazda).
 - **K-044** (P3·S) Haftalık iş yükü bütçesi — iş saatleri + tahmini çalışma.
 - **K-046** (P2·M) Sert/esnek tercih — her tercih "kesin" ya da "mümkünse".

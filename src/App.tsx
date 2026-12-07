@@ -933,7 +933,7 @@ export default function App() {
             const termId = store.termId;
             store.reset();
             Object.keys(localStorage)
-              .filter((k) => k.startsWith('clashless:izler:'))
+              .filter((k) => k.startsWith('clashless:izler:') || k === 'clashless:mesgul-sablon')
               .forEach((k) => localStorage.removeItem(k));
             if (termId) store.setTerm(termId);
             setUndo(null);
