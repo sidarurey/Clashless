@@ -381,6 +381,11 @@ export function MyStatus({
           })()}
         </>
       )}
+      {sugg.notOffered.length > 0 && (
+        <p className="muted small" data-testid="not-offered">
+          {`Bu dönem açılmayan zorunlu dersler: ${sugg.notOffered.join(', ')}. Bir sonraki dönemi bekle ya da danışmanına sor.`}
+        </p>
+      )}
       {sugg.electiveSlots.length > 0 && (
         <>
           <h3>Seçmeli boşlukların</h3>

@@ -37,6 +37,17 @@ describe('buildSuggestions', () => {
     expect(s.autoRequired).toEqual(['MATH 102']);
   });
 
+  it('alınması gerekip bu dönem açılmayan zorunluları ayrı listeler (G-067)', () => {
+    for (const code of s.notOffered) expect(term.courses.map((x) => x.code)).not.toContain(code);
+    const fewer = buildSuggestions(status, {
+      ...term,
+      courses: term.courses.filter((x) => x.code !== 'CMPE 302' && x.code !== 'MATH 102'),
+    });
+    expect(fewer.notOffered).toEqual(expect.arrayContaining(['CMPE 302', 'MATH 102']));
+    expect(fewer.curriculum).not.toContain('CMPE 302');
+    expect(fewer.autoRequired).not.toContain('MATH 102');
+  });
+
   it('C ve üstüyle geçilen dersi hiçbir listede göstermez', () => {
     const all = [...s.autoRequired, ...s.curriculum, ...s.electiveSlots.flatMap((e) => e.options)];
     expect(all).not.toContain('MATH 101');
