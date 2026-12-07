@@ -178,8 +178,8 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-105** (P3·S) Kısayol yardımı — "?" penceresi.
 - ✅ (#104) **G-106** (P2·S) Yazdırma başlığı — dönem, tarih, özet satırı.
 - **G-107** (P3·S) PNG koyu tema.
-- **G-108** (P2·S) PNG lejantı — kod → ad.
-- **G-109** (P2·S) Dikey resimde özet satırı.
+- ✅ (#105) **G-108** (P2·S) PNG lejantı — kod → ad.
+- ✅ (#105) **G-109** (P2·S) Dikey resimde özet satırı.
 - **G-110** (P3·S) Şu an çizgisi — tabloda bugünkü saat (dönem içindeyse).
 
 ## E. Erişilebilirlik
@@ -204,12 +204,12 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 
 - **G-125** (P1·M · engelli: gerçek sayfa örneği) Bölüm müfredatı ayrıştırıcısı — ECTS program sayfası → programs.json.
 - **G-126** (P2·S) Yer imi: dil ve verildiği dönem alanları.
-- **G-127** (P2·S) Dışa aktarma şema sürümü — merge eski sürümü uyarır.
+- ✅ (#105) **G-127** (P2·S) Dışa aktarma şema sürümü — merge eski sürümü uyarır.
 - **G-128** (P3·S) Dosya adı çakışması — aynı ders iki kez kaydedilirse.
-- **G-129** (P2·S) Yer imi rehberi — yer-imi.html adım adım ve sık hatalar.
-- **G-130** (P2·S) Lab+PS aday raporu — section-kinds.json doldurmak için liste.
-- **G-131** (P2·S) Merge özet raporu — Markdown (ders, section, uyarı).
-- **G-132** (P2·S) Tanınmayan ön koşul raporu.
+- ✅ (#105) **G-129** (P2·S) Yer imi rehberi — yer-imi.html adım adım ve sık hatalar.
+- ✅ (#105) **G-130** (P2·S) Lab+PS aday raporu — section-kinds.json doldurmak için liste.
+- ✅ (#105) **G-131** (P2·S) Merge özet raporu — Markdown (ders, section, uyarı).
+- ✅ (#105) **G-132** (P2·S) Tanınmayan ön koşul raporu.
 - **G-133** (P3·S) Aynı kod iki ad — uyarı.
 - **G-134** (P3·S) Saat aralığı dışı oturum — uyarı.
 - **G-135** (P3·S) Oturumsuz ama online değil section — uyarı.
@@ -218,11 +218,11 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-138** (P3·S) Kapsanan bölümler — terms.json'da liste, sitede gösterim.
 - ✅ (#63) **G-139** (P1·S) Veri şeması testi — public/data/*.json her PR'da parseTerm'den geçer.
 - **G-140** (P3·S) Büyük örnek dönem üreticisi — perf testleri için araç.
-- **G-141** (P2·S) difficulty.json şablonu — puanı olmayan derslerin listesi.
+- ✅ (#105) **G-141** (P2·S) difficulty.json şablonu — puanı olmayan derslerin listesi.
 - **G-142** (P3·S) Zorluk tutarlılığı — benzer dağılımda aşırı farklı puan uyarısı.
-- **G-143** (P2·S) Merge `--dry-run`.
+- ✅ (#105) **G-143** (P2·S) Merge `--dry-run`.
 - ✅ (#104) **G-144** (P2·S) "Veri x gün önce güncellendi" biçimi.
-- **G-145** (P2·S) Dönem kimliği yardımcısı — "2026-2" → "2026-2027 Bahar" tek yerde.
+- ✅ (#105) **G-145** (P2·S) Dönem kimliği yardımcısı — "2026-2" → "2026-2027 Bahar" tek yerde.
 - **G-146** (P3·M) Çapraz listelenen dersler — `crossListed` ve birlikte gösterim.
 - **G-147** (P3·S) Hoca adı normalizasyonu.
 - **G-148** (P3·S) Derslik normalizasyonu.

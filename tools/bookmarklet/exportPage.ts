@@ -2,6 +2,9 @@ import { parseEctsDetail } from '../../src/ingest/parseEctsDetail.ts';
 import { parseEctsElectiveList } from '../../src/ingest/parseEctsElectiveList.ts';
 import { parseEctsSchedulePage } from '../../src/ingest/parseEctsSchedule.ts';
 
+/** G-127: dışa aktarma biçimi sürümü; merge eski sürümle aktarılmış dosyaları uyarır. */
+export const EXPORT_VERSION = 2;
+
 export type ExportResult =
   { ok: true; filename: string; json: string; warnings: string[] } | { ok: false; error: string };
 
@@ -43,7 +46,7 @@ export function exportPage(doc: Document, url: string): ExportResult {
       return {
         ok: true,
         filename: `${safe(page.course.code)}.schedule.json`,
-        json: JSON.stringify({ termId: page.termId, ...page.course }, null, 2),
+        json: JSON.stringify({ exportVersion: EXPORT_VERSION, termId: page.termId, ...page.course }, null, 2),
         warnings: page.warnings,
       };
     }
@@ -57,7 +60,7 @@ export function exportPage(doc: Document, url: string): ExportResult {
       return {
         ok: true,
         filename: `${safe(code)}.detail.json`,
-        json: JSON.stringify({ code, academicYear, detail }, null, 2),
+        json: JSON.stringify({ exportVersion: EXPORT_VERSION, code, academicYear, detail }, null, 2),
         warnings: [],
       };
     }
@@ -72,7 +75,7 @@ export function exportPage(doc: Document, url: string): ExportResult {
       return {
         ok: true,
         filename: `${safe(list.name)}.p${list.page}.elective.json`,
-        json: JSON.stringify(list, null, 2),
+        json: JSON.stringify({ exportVersion: EXPORT_VERSION, ...list }, null, 2),
         warnings:
           list.pageCount > 1
             ? [`Bu liste ${list.pageCount} sayfa; diğer sayfaları da açıp yer imine tıkla.`]

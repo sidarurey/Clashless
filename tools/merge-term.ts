@@ -1,4 +1,13 @@
 import { diffTerms } from '../src/data/termDiff.ts';
+import { termLabelFromId } from '../src/data/termLabel.ts';
+import {
+  difficultyTemplate,
+  mergeSummaryMarkdown,
+  oldExports,
+  sectionKindCandidates,
+  stripExportVersion,
+  unparsedPrereqs,
+} from './merge-report.ts';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { ElectiveListPage } from '../src/ingest/parseEctsElectiveList.ts';
@@ -257,10 +266,11 @@ function arg(name: string): string | undefined {
 
 function main() {
   const id = arg('term');
-  const label = arg('label');
+  // G-145: --label verilmezse dönem kimliğinden ("2026-2" → "2026-2027 Bahar")
+  const label = arg('label') ?? (id ? termLabelFromId(id) : null);
   if (!id || !label) {
     console.error(
-      'Kullanım: npm run merge -- --term 2026-2 --label "2026-2027 Bahar" [--start 2027-01-25 --end 2027-04-22] [--holidays 2027-03-10,2027-03-11] [--kayit 2027-01-18,2027-01-22 --kayit-saat 10:00]',
+      'Kullanım: npm run merge -- --term 2026-2 [--label "2026-2027 Bahar"] [--start 2027-01-25 --end 2027-04-22] [--holidays 2027-03-10,2027-03-11] [--kayit 2027-01-18,2027-01-22 --kayit-saat 10:00] [--dry-run]',
     );
     process.exit(1);
   }
@@ -269,19 +279,28 @@ function main() {
     console.error(`data-raw/${id} klasörü yok. Önce yer imiyle dışa aktarılan dosyaları oraya koy.`);
     process.exit(1);
   }
-  const files = readdirSync(rawDir).filter((f) => f.endsWith('.schedule.json'));
-  const courses = files.map((f) => JSON.parse(readFileSync(join(rawDir, f), 'utf8')) as Course);
-  const details = readdirSync(rawDir)
-    .filter((f) => f.endsWith('.detail.json'))
-    .map((f) => JSON.parse(readFileSync(join(rawDir, f), 'utf8')) as DetailFile);
+  // G-127: yer imi dosyaları sürümlü; eskiler uyarılır, sürüm alanı çıktıya girmez.
+  const exported = readdirSync(rawDir)
+    .filter((f) => /\.(schedule|detail|elective)\.json$/.test(f))
+    .map((name) => ({
+      name,
+      data: JSON.parse(readFileSync(join(rawDir, name), 'utf8')) as { exportVersion?: number },
+    }));
+  const old = oldExports(exported);
+  if (old.length)
+    console.warn(
+      `⚠ ${old.length} dosya eski yer imi sürümüyle aktarılmış; yer imini güncelleyip yeniden aktar: ${old.slice(0, 10).join(', ')}`,
+    );
+  const read = (suffix: string) =>
+    exported.filter((f) => f.name.endsWith(suffix)).map((f) => stripExportVersion(f.data));
+  const courses = read('.schedule.json') as unknown as Course[];
+  const details = read('.detail.json') as unknown as DetailFile[];
   const meta = metaFromArgs(id, label, arg, new Date());
   const ratingsPath = join(rawDir, 'difficulty.json');
   const ratings = existsSync(ratingsPath)
     ? difficultyFileSchema.parse(JSON.parse(readFileSync(ratingsPath, 'utf8')))
     : undefined;
-  const electivePages = readdirSync(rawDir)
-    .filter((f) => f.endsWith('.elective.json'))
-    .map((f) => JSON.parse(readFileSync(join(rawDir, f), 'utf8')) as ElectiveListPage);
+  const electivePages = read('.elective.json') as unknown as ElectiveListPage[];
   const kindsPath = join(rawDir, 'section-kinds.json');
   const sectionKinds = existsSync(kindsPath)
     ? (JSON.parse(readFileSync(kindsPath, 'utf8')) as Record<string, string>)
@@ -313,6 +332,30 @@ function main() {
       ['~ saati değişen', d.changed],
     ] as const)
       if (ids.length) console.log(`  ${label}: ${ids.slice(0, 40).join(', ')}${ids.length > 40 ? ' …' : ''}`);
+  }
+  // G-132: tanınmayan ön koşullar
+  const bad = unparsedPrereqs(term);
+  if (bad.length)
+    console.warn(
+      `⚠ tanınmayan ön koşul: ${bad.length} ders (${bad
+        .slice(0, 10)
+        .map((b) => b.code)
+        .join(', ')})`,
+    );
+  // G-131: Markdown özet; G-141: puansız derslerin zorluk şablonu (data-raw içinde, repo dışı)
+  writeFileSync(join(rawDir, 'merge-ozet.md'), mergeSummaryMarkdown(term, [...warnings, ...checks]));
+  const todo = difficultyTemplate(term);
+  if (todo.length) writeFileSync(join(rawDir, 'difficulty.todo.json'), JSON.stringify(todo, null, 2) + '\n');
+  // G-130: türü belli olmayan alt section'lar için section-kinds şablonu
+  const kinds = sectionKindCandidates(term);
+  if (Object.keys(kinds).length)
+    writeFileSync(join(rawDir, 'section-kinds.todo.json'), JSON.stringify(kinds, null, 2) + '\n');
+  // G-143: --dry-run public/data'ya yazmaz
+  if (process.argv.includes('--dry-run')) {
+    console.log(
+      `(deneme) ${term.courses.length} ders hazır; public/data değişmedi. Özet: data-raw/${id}/merge-ozet.md`,
+    );
+    return;
   }
   writeFileSync(join(outDir, `${id}.json`), JSON.stringify(term));
   const indexPath = join(outDir, 'terms.json');

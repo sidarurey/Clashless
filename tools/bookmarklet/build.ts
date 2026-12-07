@@ -41,6 +41,17 @@ her sayfada tıkla.</li>
 <li>İnen <code>.json</code> dosyalarını proje sahibine gönder ya da GitHub'da
 <code>data-raw/&lt;dönem&gt;/</code> klasörüne pull request aç.</li>
 </ol>
+<h2>Sık karşılaşılan sorunlar</h2>
+<ul>
+<li><b>Yer imi çubuğu görünmüyor:</b> Chrome/Edge'de Ctrl+Shift+B (Mac: ⌘+Shift+B), Firefox'ta Görünüm → Araç çubukları.
+Telefonda sürükleme çalışmaz; bilgisayardan yap.</li>
+<li><b>"Bu bir ECTS ders programı … sayfası değil" uyarısı:</b> yer imine ders listesinde değil, dersin kendi <b>Ders Programı</b>,
+<b>Ders Bilgileri</b> ya da seçmeli liste sayfasındayken tıkla.</li>
+<li><b>"Önce All Sections görünümünü seç" ya da dönem uyarısı:</b> Ders Programı sayfasında <b>All Sections</b> ve doğru dönemi seç;
+düzeltip yeniden tıkla.</li>
+<li><b>Seçmeli liste birden çok sayfa:</b> her sayfaya geçip ayrı ayrı tıkla; dosyalar sayfa numarasıyla iner.</li>
+<li><b>Dosya inmedi:</b> tarayıcı birden çok indirmeye izin istiyor olabilir; adres çubuğundaki uyarıdan izin ver.</li>
+</ul>
 <p>Teşekkürler! Resmi değildir; veriler SIS ile karşılaştırılarak kontrol edilir.</p>
 </body></html>
 `,

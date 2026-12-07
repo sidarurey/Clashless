@@ -41,3 +41,16 @@ describe('pngGeometry: hikâye formatı (telefon)', () => {
     expect([g.colW, g.rowH, g.f]).toEqual([180, 44, 1]);
   });
 });
+
+describe('PNG lejantı ve özet (G-108, G-109)', () => {
+  it('lejant her ders için kod ve ad; özet ders, gün ve çakışma sayısı', async () => {
+    const { CMPE351 } = await import('../test-data/courses.ts');
+    const { buildOptions } = await import('../solver/options.ts');
+    const c = { ...CMPE351, name: 'Veritabanı Sistemleri' };
+    const L = gridLayout([buildOptions(c)[0]!], [c], []);
+    expect(L.legend).toEqual([expect.objectContaining({ code: 'CMPE 351', name: 'Veritabanı Sistemleri' })]);
+    expect(L.summary).toMatch(/^1 ders · \d gün · çakışma yok$/);
+    const g0 = pngGeometry({ ...L, legend: [] });
+    expect(pngGeometry(L).H - g0.H).toBe(18);
+  });
+});

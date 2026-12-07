@@ -8,3 +8,6 @@ playwright-report/
 .DS_Store
 *.tsbuildinfo
 public/yer-imi.html
+data-raw/*/merge-ozet.md
+data-raw/*/difficulty.todo.json
+data-raw/*/section-kinds.todo.json
