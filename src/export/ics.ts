@@ -107,3 +107,40 @@ function fold(line: string): string {
   parts.push(cur);
   return parts.join('\r\n');
 }
+
+/**
+ * G-010: "Kayıt gününü takvimime ekle" — tek etkinlik, 30 dk önce alarm.
+ * Açılış saati yoksa tüm gün etkinliği (alarm o günün 09:00'undan 30 dk önce).
+ */
+export function registrationReminderIcs(
+  reg: { start: string; end: string; startTime?: string },
+  termLabel: string,
+): string {
+  const [y, m, d] = reg.start.split('-').map(Number) as [number, number, number];
+  const [h, min] = (reg.startTime ?? '09:00').split(':').map(Number) as [number, number];
+  const ymd = reg.start.replace(/-/g, '');
+  const next = new Date(Date.UTC(y, m - 1, d + 1));
+  const ymdNext = `${next.getUTCFullYear()}${pad(next.getUTCMonth() + 1)}${pad(next.getUTCDate())}`;
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Clashless//TR',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    `UID:kayit-${ymd}@clashless`,
+    `DTSTAMP:${utcStamp(y, m, d, 0, 0)}`,
+    ...(reg.startTime
+      ? [`DTSTART:${utcStamp(y, m, d, h, min)}`, `DTEND:${utcStamp(y, m, d, h + 1, min)}`]
+      : [`DTSTART;VALUE=DATE:${ymd}`, `DTEND;VALUE=DATE:${ymdNext}`]),
+    `SUMMARY:${esc(`Ders kaydı başlıyor (${termLabel})`)}`,
+    `DESCRIPTION:${esc(`Kayıt ${reg.start} – ${reg.end}. Clashless'ta Kayıt günü modunu aç.`)}`,
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${esc('Ders kaydı 30 dakika sonra başlıyor')}`,
+    reg.startTime ? 'TRIGGER:-PT30M' : 'TRIGGER:PT8H30M',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ];
+  return lines.map(fold).join('\r\n') + '\r\n';
+}
