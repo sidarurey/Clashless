@@ -204,7 +204,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 
 - **G-125** (P1·M · engelli: gerçek sayfa örneği) Bölüm müfredatı ayrıştırıcısı — ECTS program sayfası → programs.json.
 - **G-126** (P2·S) Yer imi: dil ve verildiği dönem alanları.
-- **G-127** (P2·S) Dışa aktarma şema sürümü — merge eski sürümü uyarır.
+- ✅ (#105) **G-127** (P2·S) Dışa aktarma şema sürümü — merge eski sürümü uyarır.
 - **G-128** (P3·S) Dosya adı çakışması — aynı ders iki kez kaydedilirse.
 - **G-129** (P2·S) Yer imi rehberi — yer-imi.html adım adım ve sık hatalar.
 - ✅ (#105) **G-130** (P2·S) Lab+PS aday raporu — section-kinds.json doldurmak için liste.

@@ -48,4 +48,14 @@ describe('merge raporları', () => {
     };
     expect(sectionKindCandidates(t)).toEqual({ 'C 201.01/0101': '' });
   });
+  it('G-127: eski sürümlü dışa aktarmaları bulur, sürüm alanını ayırır', async () => {
+    const { oldExports, stripExportVersion } = await import('./merge-report.ts');
+    expect(
+      oldExports([
+        { name: 'a.schedule.json', data: {} },
+        { name: 'b.schedule.json', data: { exportVersion: 2 } },
+      ]),
+    ).toEqual(['a.schedule.json']);
+    expect(stripExportVersion({ exportVersion: 2, code: 'X' })).toEqual({ code: 'X' });
+  });
 });

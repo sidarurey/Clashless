@@ -2,7 +2,9 @@ import { diffTerms } from '../src/data/termDiff.ts';
 import {
   difficultyTemplate,
   mergeSummaryMarkdown,
+  oldExports,
   sectionKindCandidates,
+  stripExportVersion,
   unparsedPrereqs,
 } from './merge-report.ts';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -275,19 +277,28 @@ function main() {
     console.error(`data-raw/${id} klasörü yok. Önce yer imiyle dışa aktarılan dosyaları oraya koy.`);
     process.exit(1);
   }
-  const files = readdirSync(rawDir).filter((f) => f.endsWith('.schedule.json'));
-  const courses = files.map((f) => JSON.parse(readFileSync(join(rawDir, f), 'utf8')) as Course);
-  const details = readdirSync(rawDir)
-    .filter((f) => f.endsWith('.detail.json'))
-    .map((f) => JSON.parse(readFileSync(join(rawDir, f), 'utf8')) as DetailFile);
+  // G-127: yer imi dosyaları sürümlü; eskiler uyarılır, sürüm alanı çıktıya girmez.
+  const exported = readdirSync(rawDir)
+    .filter((f) => /\.(schedule|detail|elective)\.json$/.test(f))
+    .map((name) => ({
+      name,
+      data: JSON.parse(readFileSync(join(rawDir, name), 'utf8')) as { exportVersion?: number },
+    }));
+  const old = oldExports(exported);
+  if (old.length)
+    console.warn(
+      `⚠ ${old.length} dosya eski yer imi sürümüyle aktarılmış; yer imini güncelleyip yeniden aktar: ${old.slice(0, 10).join(', ')}`,
+    );
+  const read = (suffix: string) =>
+    exported.filter((f) => f.name.endsWith(suffix)).map((f) => stripExportVersion(f.data));
+  const courses = read('.schedule.json') as unknown as Course[];
+  const details = read('.detail.json') as unknown as DetailFile[];
   const meta = metaFromArgs(id, label, arg, new Date());
   const ratingsPath = join(rawDir, 'difficulty.json');
   const ratings = existsSync(ratingsPath)
     ? difficultyFileSchema.parse(JSON.parse(readFileSync(ratingsPath, 'utf8')))
     : undefined;
-  const electivePages = readdirSync(rawDir)
-    .filter((f) => f.endsWith('.elective.json'))
-    .map((f) => JSON.parse(readFileSync(join(rawDir, f), 'utf8')) as ElectiveListPage);
+  const electivePages = read('.elective.json') as unknown as ElectiveListPage[];
   const kindsPath = join(rawDir, 'section-kinds.json');
   const sectionKinds = existsSync(kindsPath)
     ? (JSON.parse(readFileSync(kindsPath, 'utf8')) as Record<string, string>)
