@@ -96,7 +96,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-034** (P3·M) "En az N isteğe bağlı ders" — çözücü bu sayının altına inmesin.
 - **G-035** (P2·M) Çift değişiklik önerisi — tek değişiklik program çıkarmıyorsa "X'i bırak + öğle arasını kapat" gibi
   ikili öneri (ortak bütçe). **Test:** diagnose.
-- **G-036** (P2·S) Süre dolunca "Daha uzun ara" — 5 sn bütçeyle tekrar.
+- ✅ (#103) **G-036** (P2·S) Süre dolunca "Daha uzun ara" — 5 sn bütçeyle tekrar.
 - **G-037** (P3·S) Arama ilerlemesi — uzun aramada "1,2 sn · 340 bin deneme" göstergesi (worker mesajı).
 - **G-038** (P2·M) Benzer programları grupla — yalnız lab/PS section'ı farklı programları tek kartta, açılınca seçenekler.
 - **G-039** (P3·S) Puan dökümü — "Neden bu sırada?": boşluk 2×3, gün 4×2, çakışma 0.

@@ -61,6 +61,9 @@ function goTo(section: Section) {
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+/** G-036: "Daha uzun ara" süre bütçesi */
+const LONG_SEARCH_MS = 5000;
+
 /** Bugünün yerel tarihi, "2027-01-18" */
 const localDate = (now = new Date()) =>
   `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -200,9 +203,20 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [term, store.cart, store.savedPlans]);
   const termWeekendDays = useMemo(() => weekendDays(courses), [courses]);
+  // G-036: süre dolunca "Daha uzun ara" aynı sepeti 5 sn bütçeyle yeniden arar; sepet/tercih değişince söner.
+  const [longSearch, setLongSearch] = useState(false);
+  useEffect(() => setLongSearch(false), [store.cart, store.prefs]);
   const req: SolveRequest | null = useMemo(
-    () => (term && store.cart.length ? { courses, cart: store.cart, prefs: store.prefs } : null),
-    [term, courses, store.cart, store.prefs],
+    () =>
+      term && store.cart.length
+        ? {
+            courses,
+            cart: store.cart,
+            prefs: store.prefs,
+            ...(longSearch ? { timeBudgetMs: LONG_SEARCH_MS } : {}),
+          }
+        : null,
+    [term, courses, store.cart, store.prefs, longSearch],
   );
   const solver = useSolver(req);
   const [sortKey, setSortKeyState] = useState<SortKey>(loadSortKey);
@@ -793,7 +807,12 @@ export default function App() {
           {solver.result?.timedOut && solver.result.schedules.length === 0 && (
             <p className="note" role="status">
               Arama süresi doldu, bu sepetle henüz program bulunamadı. Birkaç section sabitle, ders sayısını
-              azalt ya da tercihleri sıkılaştırıp tekrar dene.
+              azalt ya da tercihleri sıkılaştırıp tekrar dene.{' '}
+              {!longSearch && (
+                <button type="button" className="link" onClick={() => setLongSearch(true)}>
+                  Daha uzun ara
+                </button>
+              )}
             </p>
           )}
           {solver.diagnosis && (
