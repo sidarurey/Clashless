@@ -1,10 +1,13 @@
 import type { WeekMask } from './masks.ts';
 import type { Preferences } from './solve.ts';
+import { FIRST_HOUR } from '../data/schema.ts';
+
+const LUNCH_HOUR_BITS = [12 - FIRST_HOUR, 13 - FIRST_HOUR];
 
 /** Kampüse gelinen her gün için puan; "kampüse daha az gün" seçiliyse ağır basar. */
 export const dayWeight = (prefs: Pick<Preferences, 'fewerDays'>) => (prefs.fewerDays ? 8 : 2);
 
-/** Küçük = iyi. Boşluk saati × 3 (minimizeGaps ise) + kampüs günü × 2. Çakışma cezası solve'da eklenir. */
+/** Küçük = iyi. Boşluk saati × 3 (minimizeGaps ise; öğle arası tercihinde öğle saati hariç) + kampüs günü × 2. Çakışma cezası solve'da eklenir. */
 export function scoreSchedule(mask: WeekMask, prefs: Preferences): number {
   let score = 0;
   for (let d = 0; d < 7; d++) {
@@ -16,7 +19,11 @@ export function scoreSchedule(mask: WeekMask, prefs: Preferences): number {
       const last = 31 - Math.clz32(x);
       let filled = 0;
       for (let y = x; y; y &= y - 1) filled++;
-      score += (last - first + 1 - filled) * 3;
+      let gaps = last - first + 1 - filled;
+      // G-023: öğle arası tercihi açıkken 12:00–14:00 arasındaki boş saat boşluk sayılmaz (yemek arası).
+      if (prefs.lunchBreak)
+        for (const bit of LUNCH_HOUR_BITS) if (bit > first && bit < last && !(x & (1 << bit))) gaps--;
+      score += gaps * 3;
     }
   }
   return score;
