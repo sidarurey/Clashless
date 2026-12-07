@@ -71,23 +71,35 @@ export function DayList({
               {perDay.get(day) ? ` · ${perDay.get(day)} saat` : ''}
             </h3>
             <ul>
-              {items
-                .sort((a, b) => a.from - b.from)
-                .flatMap((it, i, arr) => {
-                  // G-086: önceki dersin bitişiyle bu dersin başı arasındaki boşluk
-                  const lastEnd = Math.max(-1, ...arr.slice(0, i).map((x) => x.to));
-                  const gap = i > 0 ? it.from - lastEnd - 1 : 0;
-                  return [
-                    ...(gap > 0
-                      ? [
-                          <li key={`gap-${it.from}`} className="day-gap" data-testid="day-gap">
-                            {`${gap} saat boşluk`}
-                          </li>,
-                        ]
-                      : []),
-                    <Row key={`${it.section.id}-${it.from}`} it={it} />,
-                  ];
-                })}
+              {groupConflicts(items).flatMap((g, i, arr) => {
+                // G-086: önceki dersin bitişiyle bu dersin başı arasındaki boşluk
+                const from = Math.min(...g.map((x) => x.from));
+                const lastEnd = Math.max(-1, ...arr.slice(0, i).flatMap((p) => p.map((x) => x.to)));
+                const gap = i > 0 ? from - lastEnd - 1 : 0;
+                const gapRow =
+                  gap > 0
+                    ? [
+                        <li key={`gap-${from}`} className="day-gap" data-testid="day-gap">
+                          {`${gap} saat boşluk`}
+                        </li>,
+                      ]
+                    : [];
+                if (g.length === 1)
+                  return [...gapRow, <Row key={`${g[0]!.section.id}-${from}`} it={g[0]!} />];
+                // G-087: çakışan dersler tek uyarı kartında
+                const codes = [...new Set(g.map((x) => x.courseCode))].join(' ve ');
+                return [
+                  ...gapRow,
+                  <li key={`conflict-${from}`} className="day-conflict" data-testid="day-conflict">
+                    <p className="day-warn">{`⚠ Çakışma: ${codes}`}</p>
+                    <ul>
+                      {g.map((it) => (
+                        <Row key={`${it.section.id}-${it.from}`} it={it} hideWarn />
+                      ))}
+                    </ul>
+                  </li>,
+                ];
+              })}
             </ul>
           </section>
         ))}
@@ -105,7 +117,24 @@ export function DayList({
   );
 }
 
-function Row({ it }: { it: Item }) {
+/** Saate göre sıralar; zaman aralığı örtüşen çakışmalı satırları bir grupta toplar. */
+function groupConflicts(items: Item[]): Item[][] {
+  const out: Item[][] = [];
+  let end = -1;
+  for (const it of [...items].sort((a, b) => a.from - b.from)) {
+    const last = out[out.length - 1];
+    if (last && it.conflict && last.some((x) => x.conflict) && it.from <= end) {
+      last.push(it);
+      end = Math.max(end, it.to);
+    } else {
+      out.push([it]);
+      end = it.to;
+    }
+  }
+  return out;
+}
+
+function Row({ it, hideWarn = false }: { it: Item; hideWarn?: boolean }) {
   return (
     <li className={`day-item c${colorIndex(it.courseCode)}${it.conflict ? ' is-conflict' : ''}`}>
       {it.to > 0 && (
@@ -117,7 +146,7 @@ function Row({ it }: { it: Item }) {
         <b>{it.section.id}</b> <span className="day-kind">{KIND[sectionKind(it.section)]}</span>
         <span className="day-name">{it.name}</span>
         <span className="day-meta">{[it.room, it.instructors.join(', ')].filter(Boolean).join(' · ')}</span>
-        {it.conflict && <span className="day-warn">⚠ çakışma</span>}
+        {it.conflict && !hideWarn && <span className="day-warn">⚠ çakışma</span>}
       </span>
     </li>
   );

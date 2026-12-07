@@ -2532,4 +2532,14 @@ body {
   background: repeating-linear-gradient(45deg, var(--line) 0 4px, transparent 4px 8px);
   border-radius: 4px;
   padding: 0.1rem 0.2rem;
+/* G-087: çakışan dersler tek kartta */
+.day-conflict {
+  border: 2px solid var(--conflict);
+  border-radius: 8px;
+  padding: 0.35rem;
+  list-style: none;
+}
+.day-conflict > ul {
+  padding: 0;
+  margin: 0.25rem 0 0;
 }
