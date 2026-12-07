@@ -207,7 +207,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-127** (P2·S) Dışa aktarma şema sürümü — merge eski sürümü uyarır.
 - **G-128** (P3·S) Dosya adı çakışması — aynı ders iki kez kaydedilirse.
 - **G-129** (P2·S) Yer imi rehberi — yer-imi.html adım adım ve sık hatalar.
-- **G-130** (P2·S) Lab+PS aday raporu — section-kinds.json doldurmak için liste.
+- ✅ (#105) **G-130** (P2·S) Lab+PS aday raporu — section-kinds.json doldurmak için liste.
 - ✅ (#105) **G-131** (P2·S) Merge özet raporu — Markdown (ders, section, uyarı).
 - ✅ (#105) **G-132** (P2·S) Tanınmayan ön koşul raporu.
 - **G-133** (P3·S) Aynı kod iki ad — uyarı.

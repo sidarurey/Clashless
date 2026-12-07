@@ -57,7 +57,7 @@ npm run merge -- --term 2026-2 --label "2026-2027 Bahar" --start 2027-01-25 --en
 `--holidays 2027-03-10,2027-03-11`: ders yapılmayan günler (resmi tatil, bayram); takvim dosyasında bu günlerdeki
 dersler atlanır. Tarihleri akademik takvimden kontrol et.
 `--dry-run`: hiçbir şeyi `public/data`'ya yazmadan kontrol eder. Her çalıştırma `data-raw/<dönem>/merge-ozet.md`
-(ders, section, uyarı, tanınmayan ön koşul özeti) ve puanı olmayan dersler için `difficulty.todo.json` şablonu yazar; ikisi
+(ders, section, uyarı, tanınmayan ön koşul özeti) puanı olmayan dersler için `difficulty.todo.json` ve türü belli olmayan alt section'lar için `section-kinds.todo.json` şablonu yazar; hepsi
 de git dışıdır.
 
 `--kayit 2027-01-18,2027-01-22`: ders kaydı tarihleri; sitenin üstünde "kayda N gün kaldı" yazar. `--kayit-saat 10:00` (isteğe

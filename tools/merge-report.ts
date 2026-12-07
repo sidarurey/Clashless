@@ -31,3 +31,10 @@ export function mergeSummaryMarkdown(term: Term, warnings: string[]): string {
     '',
   ].join('\n');
 }
+
+/** G-130: türü belli olmayan alt section'lar — section-kinds.json doldurmak için { id: "" } listesi */
+export function sectionKindCandidates(term: Term): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const c of term.courses) for (const s of c.sections) if (s.parent !== null && !s.kind) out[s.id] = '';
+  return out;
+}

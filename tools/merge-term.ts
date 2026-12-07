@@ -1,5 +1,10 @@
 import { diffTerms } from '../src/data/termDiff.ts';
-import { difficultyTemplate, mergeSummaryMarkdown, unparsedPrereqs } from './merge-report.ts';
+import {
+  difficultyTemplate,
+  mergeSummaryMarkdown,
+  sectionKindCandidates,
+  unparsedPrereqs,
+} from './merge-report.ts';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { ElectiveListPage } from '../src/ingest/parseEctsElectiveList.ts';
@@ -328,6 +333,10 @@ function main() {
   writeFileSync(join(rawDir, 'merge-ozet.md'), mergeSummaryMarkdown(term, [...warnings, ...checks]));
   const todo = difficultyTemplate(term);
   if (todo.length) writeFileSync(join(rawDir, 'difficulty.todo.json'), JSON.stringify(todo, null, 2) + '\n');
+  // G-130: türü belli olmayan alt section'lar için section-kinds şablonu
+  const kinds = sectionKindCandidates(term);
+  if (Object.keys(kinds).length)
+    writeFileSync(join(rawDir, 'section-kinds.todo.json'), JSON.stringify(kinds, null, 2) + '\n');
   // G-143: --dry-run public/data'ya yazmaz
   if (process.argv.includes('--dry-run')) {
     console.log(

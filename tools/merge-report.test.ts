@@ -1,6 +1,11 @@
 import type { Term } from '../src/data/schema.ts';
 import { course, sec } from '../src/test-data/courses.ts';
-import { difficultyTemplate, mergeSummaryMarkdown, unparsedPrereqs } from './merge-report.ts';
+import {
+  difficultyTemplate,
+  mergeSummaryMarkdown,
+  sectionKindCandidates,
+  unparsedPrereqs,
+} from './merge-report.ts';
 
 const term: Term = {
   id: '2026-2',
@@ -29,5 +34,18 @@ describe('merge raporları', () => {
     expect(md).toContain('- Section: 4');
     expect(md).toContain('- X uyarısı');
     expect(md).toContain('- A 102: Bölüm onayı');
+  });
+  it('G-130: türü belli olmayan alt section adayları', () => {
+    const t: Term = {
+      ...term,
+      courses: [
+        course('C 201', [
+          sec('C 201', '01', [[0, [9]]]),
+          sec('C 201', '01/0101', [[1, [9]]]),
+          { ...sec('C 201', '01/0102', [[2, [9]]]), kind: 'lab' },
+        ]),
+      ],
+    };
+    expect(sectionKindCandidates(t)).toEqual({ 'C 201.01/0101': '' });
   });
 });
