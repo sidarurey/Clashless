@@ -17,7 +17,7 @@ gerekiyorsa PR'da nedeni yazılır).
 İlk sıra bitti; sıradaki: aşağıdaki P1 görevleri.
 
 Bitenler: G-180, G-111, G-001, G-002, G-005, G-014, G-149, G-152, G-168, G-027, G-053, G-083, G-028, K-002,
-K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115, G-139, G-163.
+K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115, G-139, G-163, G-159.
 
 ## İncelemeden dersler (ajanlar için; aynı hatayı tekrarlama)
 
@@ -239,7 +239,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-156** (P2·S) Genel hata yakalayıcı — unhandledrejection için nazik not.
 - **G-157** (P3·S) Lisans denetimi CI'da.
 - **G-158** (P2·S) npm audit CI'da (high).
-- **G-159** (P1·S) CSP testi — e2e'de konsolda CSP ihlali yok (vercel.json başlığını preview sunucusuna da uygula).
+- ✅ (#65) **G-159** (P1·S) CSP testi — e2e'de konsolda CSP ihlali yok (vercel.json başlığını preview sunucusuna da uygula).
 - **G-160** (P2·S) Yayın sonrası duman testi — main'e gönderimden sonra canlı sitede güvenlik başlıkları ve
   /data/terms.json 200 (GitHub Action, curl; otomatik istek yalnız kendi sitemize).
 - **G-161** (P2·S) Plan adı sınırları — uzunluk ve karakter testi.
