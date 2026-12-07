@@ -2506,3 +2506,13 @@ body {
     animation: none;
   }
 }
+
+/* G-086: gün gün listede boşluk satırı */
+.day-gap {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  text-align: center;
+  border-top: 1px dashed var(--line);
+  border-bottom: 1px dashed var(--line);
+  padding: 0.15rem 0;
+}

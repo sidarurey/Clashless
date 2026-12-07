@@ -47,6 +47,30 @@ describe('DayList', () => {
   });
 });
 
+describe('DayList: boşluk satırı (G-086)', () => {
+  it('aynı gün iki ders arasında boşluğu yazar', () => {
+    const c = {
+      code: 'Z 1',
+      name: 'Z',
+      sourceUrl: 'x',
+      sections: [
+        {
+          id: 'Z 1.01',
+          code: '01',
+          parent: null,
+          online: false,
+          sessions: [
+            { day: 0 as const, hours: [9], room: '', instructors: [] },
+            { day: 0 as const, hours: [12, 13], room: '', instructors: [] },
+          ],
+        },
+      ],
+    };
+    render(<DayList options={buildOptions(c)} courses={[c]} />);
+    expect(screen.getByTestId('day-gap')).toHaveTextContent('2 saat boşluk');
+  });
+});
+
 describe('WeeklyGrid: bloğa dokununca ayrıntı', () => {
   it('ayrıntı panelini açar ve kapatır', async () => {
     render(<WeeklyGrid options={[opts[0]!]} courses={[course]} />);
