@@ -29,11 +29,13 @@ const wireSchema = z.object({
   m: z.number().int().min(0).max(20).optional(),
   b: z
     .array(
-      z.tuple([
-        z.number().int().min(0).max(6),
-        z.number().int().min(9).max(22),
-        z.number().int().min(9).max(22),
-      ]),
+      z
+        .tuple([
+          z.number().int().min(0).max(6),
+          z.number().int().min(9).max(22),
+          z.number().int().min(9).max(22),
+        ])
+        .rest(z.string().max(20)),
     )
     .optional(),
   l: z.boolean().optional(),
@@ -71,7 +73,9 @@ export function encodeState(s: SharedState): string {
       n: s.prefs.latestHour ?? undefined,
       g: s.prefs.minimizeGaps,
       m: s.prefs.maxConflictHours || undefined,
-      b: s.prefs.blocked.length ? s.prefs.blocked.map((x) => [x.day, x.from, x.to]) : undefined,
+      b: s.prefs.blocked.length
+        ? s.prefs.blocked.map((x) => (x.label ? [x.day, x.from, x.to, x.label] : [x.day, x.from, x.to]))
+        : undefined,
       l: s.prefs.lunchBreak || undefined,
       w: s.prefs.fewerDays || undefined,
       y: s.prefs.anyFreeDay || undefined,
@@ -111,7 +115,12 @@ export function decodeState(
     latestHour: parsed.n ?? DEFAULT_PREFS.latestHour,
     minimizeGaps: parsed.g ?? DEFAULT_PREFS.minimizeGaps,
     maxConflictHours: parsed.m ?? DEFAULT_PREFS.maxConflictHours,
-    blocked: (parsed.b ?? []).map(([day, from, to]) => ({ day: day as Day, from, to })),
+    blocked: (parsed.b ?? []).map(([day, from, to, label]) => ({
+      day: day as Day,
+      from,
+      to,
+      ...(label ? { label } : {}),
+    })),
     lunchBreak: parsed.l ?? false,
     fewerDays: parsed.w ?? false,
     ...(parsed.y ? { anyFreeDay: true } : {}),

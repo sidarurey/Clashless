@@ -2517,6 +2517,23 @@ body {
   padding: 0.15rem 0;
 }
 
+/* G-047: meşgul saat adı ve tablodaki gri blok */
+.blocked-name {
+  width: 7rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.3rem 0.4rem;
+  background: var(--panel);
+}
+.week-busy {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  background: repeating-linear-gradient(45deg, var(--line) 0 4px, transparent 4px 8px);
+  border-radius: 4px;
+  padding: 0.1rem 0.2rem;
+}
+
 /* G-087: çakışan dersler tek kartta */
 .day-conflict {
   border: 2px solid var(--conflict);

@@ -8,6 +8,8 @@ interface Props {
   options: CourseOption[];
   courses: Course[];
   conflictSlots?: ConflictSlot[];
+  /** G-047: meşgul saatler, boş hücrede gri blok */
+  blocked?: { day: number; from: number; to: number; label?: string }[];
   /** G-041: ayrıntıdan section'ı sabitle */
   onPin?(courseCode: string, sectionId: string): void;
   /** G-042: ayrıntıdan section'ı hariç tut */
@@ -23,7 +25,7 @@ interface Entry {
 
 const HOURS = Array.from({ length: LAST_HOUR - FIRST_HOUR + 1 }, (_, i) => FIRST_HOUR + i);
 
-export function WeeklyGrid({ options, courses, conflictSlots = [], onPin, onExclude }: Props) {
+export function WeeklyGrid({ options, courses, conflictSlots = [], blocked = [], onPin, onExclude }: Props) {
   const [selected, setSelected] = useState<Entry | null>(null);
   const sectionById = new Map(courses.flatMap((c) => c.sections.map((s) => [s.id, s] as const)));
   const cells = new Map<string, Entry[]>();
@@ -114,6 +116,15 @@ export function WeeklyGrid({ options, courses, conflictSlots = [], onPin, onExcl
                     rowSpan={span > 1 ? span : undefined}
                   >
                     {isConflict && <span className="sr-only">çakışma</span>}
+                    {entries.length === 0 &&
+                      blocked
+                        .filter((b) => b.day === d && b.from <= h && h <= b.to)
+                        .slice(0, 1)
+                        .map((b) => (
+                          <span key="busy" className="week-busy" data-testid="busy-block">
+                            {b.label || 'Meşgul'}
+                          </span>
+                        ))}
                     {entries.map((e) => (
                       <Block
                         key={e.section.id}
