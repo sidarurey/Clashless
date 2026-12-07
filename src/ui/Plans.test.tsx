@@ -15,6 +15,14 @@ describe('Plans', () => {
     expect(onSave).toHaveBeenCalledWith('B planı');
   });
 
+  it('aynı ad yazılınca alana bağlı uyarı gösterir (aria-describedby)', async () => {
+    render(<Plans plans={plans} canSave onSave={() => {}} onLoad={() => {}} onDelete={() => {}} />);
+    const input = screen.getByLabelText('Plan adı');
+    expect(input).not.toHaveAttribute('aria-describedby');
+    await userEvent.type(input, 'A planı');
+    expect(input).toHaveAccessibleDescription('Bu adla bir plan var; kaydedersen üzerine yazılır.');
+  });
+
   it('kayıtlı planı yükler ve siler', async () => {
     const onLoad = vi.fn();
     const onDelete = vi.fn();

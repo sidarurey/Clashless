@@ -17,6 +17,7 @@ interface Props {
 export function Plans({ plans, canSave, onSave, onLoad, onDelete, onImport }: Props) {
   const id = useId();
   const fileId = useId();
+  const hintId = useId();
   const [name, setName] = useState('');
   const [fileError, setFileError] = useState('');
   return (
@@ -41,32 +42,42 @@ export function Plans({ plans, canSave, onSave, onLoad, onDelete, onImport }: Pr
           ))}
         </ul>
       )}
-      {canSave && (
-        <form
-          className="plans-save"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const n = name.trim();
-            if (!n) return;
-            onSave(n);
-            setName('');
-          }}
-        >
-          <label htmlFor={id} className="sr-only">
-            Plan adı
-          </label>
-          <input
-            id={id}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Ör. A planı"
-            maxLength={40}
-          />
-          <button type="submit" className="chip" aria-label="Planı kaydet" disabled={!name.trim()}>
-            Kaydet
-          </button>
-        </form>
-      )}
+      {canSave &&
+        (() => {
+          const taken = plans.some((p) => p.name === name.trim());
+          return (
+            <form
+              className="plans-save"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const n = name.trim();
+                if (!n) return;
+                onSave(n);
+                setName('');
+              }}
+            >
+              <label htmlFor={id} className="sr-only">
+                Plan adı
+              </label>
+              <input
+                id={id}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Ör. A planı"
+                maxLength={40}
+                aria-describedby={taken ? hintId : undefined}
+              />
+              <button type="submit" className="chip" aria-label="Planı kaydet" disabled={!name.trim()}>
+                Kaydet
+              </button>
+              {taken && (
+                <p id={hintId} className="small warn">
+                  Bu adla bir plan var; kaydedersen üzerine yazılır.
+                </p>
+              )}
+            </form>
+          );
+        })()}
       <div className="plans-file">
         {plans.length > 0 && (
           <button

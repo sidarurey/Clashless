@@ -259,6 +259,7 @@ export default function App() {
     const c = courses.find((x) => x.code === i.courseCode);
     return sum + (c?.ects ?? c?.detail?.ects ?? 0);
   }, 0);
+  const ectsOver = store.ectsLimit !== null && cartEcts > store.ectsLimit;
   // Kilitli: gösterilen programın her dersi tam o section'larla sabitli (elle tek sabit kilit sayılmaz).
   const locked =
     !!shown &&
@@ -435,6 +436,8 @@ export default function App() {
                   min={1}
                   max={60}
                   placeholder="—"
+                  aria-describedby={ectsOver ? 'ects-over' : undefined}
+                  aria-invalid={ectsOver || undefined}
                   value={store.ectsLimit ?? ''}
                   onChange={(e) => {
                     const n = Number(e.target.value);
@@ -447,8 +450,8 @@ export default function App() {
               </button>
             </div>
           )}
-          {store.ectsLimit !== null && cartEcts > store.ectsLimit && (
-            <p className="warn" role="status">
+          {ectsOver && (
+            <p id="ects-over" className="warn" role="status">
               {`Sepet AKTS sınırını aşıyor (${cartEcts} > ${store.ectsLimit}). İsteğe bağlı bir dersi çıkar ya da danışmanına sor.`}
             </p>
           )}

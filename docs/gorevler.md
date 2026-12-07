@@ -14,10 +14,10 @@ gerekiyorsa PR'da nedeni yazılır).
 
 ## İlk sıra (önce bunlar, bu sırayla)
 
-G-115.
+İlk sıra bitti; sıradaki: aşağıdaki P1 görevleri.
 
 Bitenler: G-180, G-111, G-001, G-002, G-005, G-014, G-149, G-152, G-168, G-027, G-053, G-083, G-028, K-002,
-K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114.
+K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115.
 
 ## İncelemeden dersler (ajanlar için; aynı hatayı tekrarlama)
 
@@ -188,7 +188,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#59) **G-112** (P2·S) Tablo başlık ilişkisi — caption ve scope doğrulaması.
 - ✅ (#60) **G-113** (P2·M) Tab sırası e2e — klavyeyle baştan sona akış.
 - ✅ (#61) **G-114** (P2·S) Tek canlı bölge — sonuç değişince tek duyuru.
-- **G-115** (P2·S) Form hataları — aria-describedby (AKTS sınırı, plan adı).
+- ✅ (#62) **G-115** (P2·S) Form hataları — aria-describedby (AKTS sınırı, plan adı).
 - ✅ (#45) **G-116** (P1·S) Koyu tema kontrastı — axe koyu modda.
 - **G-117** (P3·S) Başlık düzeyleri — h2/h3 tutarlılığı.
 - **G-118** (P3·S) Zorluk rozeti — aria-controls.
