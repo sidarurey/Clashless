@@ -198,7 +198,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#104) **G-121** (P2·S) Yumuşak kaydırma — reduced-motion'da kapalı.
 - **G-122** (P3·S) lang="en" — İngilizce ders adları.
 - **G-123** (P3·S) Simge düğmelerinde görünür odak ve ipucu.
-- **G-124** (P2·S) Odak döngüsü — kayıt modunda Tab sonda başa döner.
+- ✅ (#104) **G-124** (P2·S) Odak döngüsü — kayıt modunda Tab sonda başa döner.
 
 ## F. Veri hattı
 
