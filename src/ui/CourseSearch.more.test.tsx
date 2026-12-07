@@ -73,3 +73,17 @@ describe('CourseSearch: boşluğuma uyanlar (G-057)', () => {
     expect(screen.queryByLabelText('Yalnızca seçmeli boşluğuma uyanlar')).toBeNull();
   });
 });
+
+describe('CourseSearch: zorluk süzgeci (G-079)', () => {
+  it('işaretliyken yalnız zorluğu ≤ 5 olanlar', async () => {
+    const d = (c: Course, overall: number) => ({ ...c, difficulty: { overall } }) as unknown as Course;
+    render(
+      <CourseSearch courses={[d(courses[0]!, 4), d(courses[1]!, 8)]} inCart={new Set()} onAdd={() => {}} />,
+    );
+    await userEvent.type(screen.getByRole('searchbox'), 'cmpe');
+    expect(screen.getByRole('button', { name: /CMPE 361/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText('Yalnızca zorluk ≤ 5'));
+    expect(screen.getByRole('button', { name: /CMPE 351/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /CMPE 361/ })).toBeNull();
+  });
+});

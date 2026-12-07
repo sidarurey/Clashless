@@ -41,6 +41,7 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits, slo
   const [easyFirst, setEasyFirst] = useState(false);
   const [onlyFits, setOnlyFits] = useState(false);
   const [onlySlots, setOnlySlots] = useState(false);
+  const [onlyEasy, setOnlyEasy] = useState(false);
   const [prefix, setPrefix] = useState('');
   const prefixes = useMemo(
     () => [...new Set(courses.map((c) => c.code.split(' ')[0]!))].sort((a, b) => a.localeCompare(b, 'tr')),
@@ -56,7 +57,9 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits, slo
             !inCart.has(c.code) &&
             !hidden?.has(c.code) &&
             (!onlyFits || !fits || fits(c.code)) &&
-            (!onlySlots || !slotCodes || slotCodes.has(c.code)),
+            (!onlySlots || !slotCodes || slotCodes.has(c.code)) &&
+            // G-079: zorluk ≤ 5 (bilgisi olmayan ders elenir)
+            (!onlyEasy || (c.difficulty?.overall ?? 99) <= 5),
         )
       : [];
   const results = (
@@ -121,6 +124,10 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits, slo
           Yalnızca seçmeli boşluğuma uyanlar
         </label>
       )}
+      <label className="check small">
+        <input type="checkbox" checked={onlyEasy} onChange={(e) => setOnlyEasy(e.target.checked)} />
+        Yalnızca zorluk ≤ 5
+      </label>
       {fits && (
         <label className="check small">
           <input type="checkbox" checked={onlyFits} onChange={(e) => setOnlyFits(e.target.checked)} />
