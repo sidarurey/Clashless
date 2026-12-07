@@ -17,7 +17,7 @@ gerekiyorsa PR'da nedeni yazılır).
 İlk sıra bitti; sıradaki: aşağıdaki P1 görevleri.
 
 Bitenler: G-180, G-111, G-001, G-002, G-005, G-014, G-149, G-152, G-168, G-027, G-053, G-083, G-028, K-002,
-K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115.
+K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115, G-139.
 
 ## İncelemeden dersler (ajanlar için; aynı hatayı tekrarlama)
 
@@ -216,7 +216,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-136** (P2·M) Ayrıntıyı ayır — haftalık konular ayrı dosya, ihtiyaçta yükle.
 - **G-137** (P3·S) Dönem durumu — terms.json'da taslak/yayında/arşiv alanı; taslak dönem listede görünmez.
 - **G-138** (P3·S) Kapsanan bölümler — terms.json'da liste, sitede gösterim.
-- **G-139** (P1·S) Veri şeması testi — public/data/*.json her PR'da parseTerm'den geçer.
+- ✅ (#63) **G-139** (P1·S) Veri şeması testi — public/data/*.json her PR'da parseTerm'den geçer.
 - **G-140** (P3·S) Büyük örnek dönem üreticisi — perf testleri için araç.
 - **G-141** (P2·S) difficulty.json şablonu — puanı olmayan derslerin listesi.
 - **G-142** (P3·S) Zorluk tutarlılığı — benzer dağılımda aşırı farklı puan uyarısı.
