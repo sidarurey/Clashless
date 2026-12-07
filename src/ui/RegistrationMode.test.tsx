@@ -313,6 +313,19 @@ describe('kayıt modunda sıradaki ders', () => {
   });
 });
 
+describe('QR yanında linki kopyala (G-018)', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('paylaşım linkini panoya kopyalar', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(mode(sched(0)));
+    await userEvent.click(screen.getByRole('button', { name: 'Linki kopyala' }));
+    expect(writeText).toHaveBeenCalledWith('https://x');
+    expect(await screen.findByRole('button', { name: '✓ Link kopyalandı' })).toBeInTheDocument();
+  });
+});
+
 describe('çevrim dışı notu (G-019)', () => {
   beforeEach(() => localStorage.clear());
 

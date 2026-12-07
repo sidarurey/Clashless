@@ -17,7 +17,7 @@ gerekiyorsa PR'da nedeni yazılır).
 İlk sıra bitti; sıradaki: aşağıdaki P1 görevleri.
 
 Bitenler: G-180, G-111, G-001, G-002, G-005, G-014, G-149, G-152, G-168, G-027, G-053, G-083, G-028, K-002,
-K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115, G-139, G-163, G-159, G-165, G-068, G-074, G-012, G-065, G-020, G-045, K-053, G-013.
+K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115, G-139, G-163, G-159, G-165, G-068, G-074, G-012, G-065, G-020, G-045, K-053, G-013, G-018, G-019.
 
 ## İncelemeden dersler (ajanlar için; aynı hatayı tekrarlama)
 
@@ -67,7 +67,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-016** (P2·M) Ekle-bırak haftası — `term.addDrop {start,end}`; geri sayım kayıttan sonra ekle-bırakı söyler.
 - **G-017** (P2·M) Ekle-bırak modu — kayıt işaretli dersler sabitlenip yalnız yeni eklenen derslere program aranır.
   **Kabul:** "SIS'teki kaydımı koru" seçeneği; işaretler sabit section'a dönüşür. **Test:** solver isteği sabitli.
-- **G-018** (P2·S) QR yanında "Linki kopyala" — QR okutamayanlar için.
+- ✅ (#75) **G-018** (P2·S) QR yanında "Linki kopyala" — QR okutamayanlar için.
 - ✅ (#76) **G-019** (P2·S) Çevrim dışı notu — kayıt modunda `navigator.onLine === false` iken "İnternet yok; liste yine de
   kullanılabilir". **Test:** online/offline olayları.
 - ✅ (#71) **G-020** (P1·M) Kayıt modu e2e — telefon: aç, işaretle, "doldu" (G-005 sonrası) ya da yedeğe geç, işaret korunur,
