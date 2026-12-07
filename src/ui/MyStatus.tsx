@@ -424,6 +424,18 @@ export function MyStatus({
       {sugg.electiveSlots.length > 0 && (
         <>
           <h3>Seçmeli boşlukların</h3>
+          {(() => {
+            // G-080: programa sığan, zorluğu bilinen en kolay 3 seçmeli
+            const all = [...new Set(sugg.electiveSlots.flatMap((e) => e.options))].filter(
+              (c) => !inCart.has(c) && diffOf.has(c) && (!fits || fits(c)),
+            );
+            const top = byEase(all).slice(0, 3);
+            return top.length > 0 ? (
+              <p className="small" data-testid="top-easy">
+                {`Programına sığan en kolay ${top.length} seçmeli: ${top.map((c) => `${c} (${diffOf.get(c)}/10)`).join(', ')}`}
+              </p>
+            ) : null;
+          })()}
           <p className="muted small">
             Her boşluğa bir ders: aynı liste başka dönemde de varsa o ayrı bir hak.
           </p>

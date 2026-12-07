@@ -81,6 +81,25 @@ describe('MyStatus', () => {
     expect(screen.getByTestId('suggested-ects')).toHaveTextContent(/Önerilenlerin toplamı ≈ \d+ AKTS/);
   });
 
+  it('programa sığan en kolay 3 seçmeliyi tek satırda yazar (G-080)', () => {
+    const t: Term = {
+      ...term,
+      courses: term.courses.map((x, i) => ({ ...x, difficulty: { overall: 3 + i } }) as typeof x),
+    };
+    render(
+      <MyStatus
+        term={t}
+        text={sample}
+        remember={false}
+        inCart={new Set()}
+        onLoad={vi.fn()}
+        onClear={vi.fn()}
+        onAdd={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('top-easy')).toHaveTextContent(/en kolay \d seçmeli: CMPE 305 \(4\/10\)/);
+  });
+
   it('seçmeli çipinde kodun altında ders adı görünür (G-068)', () => {
     setup(sample);
     const chip = screen.getAllByRole('button', { name: 'CMPE 305 ekle' })[0]!;
