@@ -21,6 +21,8 @@ import { tip } from './tip.ts';
 import { WeeklyGrid } from './WeeklyGrid.tsx';
 
 interface Props {
+  /** Verilirse bildirim uygulamanın tek bildirim yerine gider. */
+  onNotify?: (text: string) => void;
   result: SolveResult;
   courses: Course[];
   index: number;
@@ -117,6 +119,7 @@ export function Results({
   onCompare,
   onRegistrationMode,
   registrationSets,
+  onNotify,
 }: Props) {
   const [copied, setCopied] = useState(false);
   // Telefonda gün gün liste varsayılan: dar ekranda tablo hücreleri kesilir.
@@ -162,8 +165,11 @@ export function Results({
   const copy = async (text: string, done: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      setAnnounce(done);
-      setTimeout(() => setAnnounce(''), 2500);
+      if (onNotify) onNotify(done);
+      else {
+        setAnnounce(done);
+        setTimeout(() => setAnnounce(''), 2500);
+      }
       return true;
     } catch {
       window.prompt('Bu metni kopyala:', text);
