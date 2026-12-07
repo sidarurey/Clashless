@@ -73,6 +73,7 @@ export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
   return (
     <div className="grid-wrap">
       <table className="week">
+        <caption className="sr-only">Haftalık ders programı</caption>
         <thead>
           <tr>
             <th scope="col" className="week-corner">
