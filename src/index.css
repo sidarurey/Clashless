@@ -2516,3 +2516,15 @@ body {
   border-bottom: 1px dashed var(--line);
   padding: 0.15rem 0;
 }
+
+/* G-087: çakışan dersler tek kartta */
+.day-conflict {
+  border: 2px solid var(--conflict);
+  border-radius: 8px;
+  padding: 0.35rem;
+  list-style: none;
+}
+.day-conflict > ul {
+  padding: 0;
+  margin: 0.25rem 0 0;
+}
