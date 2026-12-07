@@ -54,6 +54,23 @@ describe('scheduleStats', () => {
       ectsUnknown: 0,
     });
   });
+  it('online section kampüs gününe ve boşluğa sayılmaz, ders saatine sayılır (G-026)', () => {
+    const OL: Course = {
+      code: 'OL 101',
+      name: 'O',
+      sourceUrl: '',
+      ects: 3,
+      sections: [{ ...sec('OL 101', '01', 4, [12]), online: true }],
+    };
+    const AAOnlineLab: Course = {
+      ...AA,
+      sections: [AA.sections[0]!, { ...AA.sections[1]!, online: true }],
+    };
+    const st = scheduleStats([buildOptions(AAOnlineLab)[0]!, buildOptions(OL)[0]!], [AAOnlineLab, OL]);
+    expect(st.days).toBe(1); // yalnız Pazartesi (Cuma online)
+    expect(st.gapHours).toBe(0); // Pazartesi 13:00 lab online: 11–12 boşluk sayılmaz
+    expect(st.weeklyHours).toBe(4);
+  });
   it('AKTS bilinmeyen dersleri sayar', () => {
     expect(scheduleStats([buildOptions(CC)[0]!], courses).ectsUnknown).toBe(1);
   });
