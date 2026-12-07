@@ -162,7 +162,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-089** (P2·S) Tema seçimi — sistem/açık/koyu, cihazda hatırla, `data-theme`.
 - **G-090** (P3·S) Tam ekran kayıt modu — Fullscreen API isteğe bağlı.
 - **G-091** (P3·S) Titreşim — kopyalama/işaretlemede kısa `navigator.vibrate` (destek varsa, tercih kapatılabilir).
-- **G-092** (P2·S) Yapışkan arama — telefonda arama yazarken kutu üstte sabit.
+- ✅ (#103) **G-092** (P2·S) Yapışkan arama — telefonda arama yazarken kutu üstte sabit.
 - **G-093** (P3·M) Kaydırarak sil — sepette sola kaydır = çıkar (geri al ile).
 - **G-094** (P3·S) Yatay ekran — tablo tam genişlik.
 - **G-095** (P2·S) Veriyi yenile — önbellek yerine ağdan çek düğmesi (footer).
