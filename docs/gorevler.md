@@ -101,8 +101,8 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-038** (P2·M) Benzer programları grupla — yalnız lab/PS section'ı farklı programları tek kartta, açılınca seçenekler.
 - **G-039** (P3·S) Puan dökümü — "Neden bu sırada?": boşluk 2×3, gün 4×2, çakışma 0.
 - **G-040** (P3·S) Boşluk hiç olmasın — sert kısıt seçeneği.
-- **G-041** (P2·S) Tablodan sabitle — blok ayrıntısında "Bu section'ı sabitle".
-- **G-042** (P2·S) Tablodan hariç tut — blok ayrıntısında "Bu section'ı hariç tut".
+- ✅ (#93) **G-041** (P2·S) Tablodan sabitle — blok ayrıntısında "Bu section'ı sabitle".
+- ✅ (#93) **G-042** (P2·S) Tablodan hariç tut — blok ayrıntısında "Bu section'ı hariç tut".
 - **G-043** (P3·S) Sabitli section simgesi — tabloda ve listede 🔒 (aria ile).
 - **G-044** (P3·S) Çapraz lab bağlantısı — tabloda lab'ın hangi teoriye ait olduğu ayrıntıda.
 - ✅ (#72) **G-045** (P1·M) Fuzz testi CI'da — tohumlu 300 rastgele örnekte çözücü = kaba kuvvet (testte), 10 sn altında.

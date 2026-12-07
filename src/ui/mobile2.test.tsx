@@ -62,6 +62,32 @@ describe('WeeklyGrid: bloğa dokununca ayrıntı', () => {
   });
 });
 
+describe('WeeklyGrid: ayrıntıdan sabitle / hariç tut (G-041, G-042)', () => {
+  const open = async () => {
+    const id = opts[0]!.sectionIds[0]!;
+    await userEvent.click(
+      screen.getAllByRole('button', { name: new RegExp(`^${id.replace(/[./]/g, '\\$&')}\\s.*ayrıntı$`) })[0]!,
+    );
+    return { id, panel: screen.getByRole('region', { name: 'Section ayrıntısı' }) };
+  };
+  it('sabitle ve hariç tut düğmeleri section kimliğiyle çağırır', async () => {
+    const onPin = vi.fn();
+    const onExclude = vi.fn();
+    render(<WeeklyGrid options={[opts[0]!]} courses={[course]} onPin={onPin} onExclude={onExclude} />);
+    let { id, panel } = await open();
+    await userEvent.click(within(panel).getByRole('button', { name: "Bu section'ı sabitle" }));
+    expect(onPin).toHaveBeenCalledWith('CMPE 351', id);
+    ({ id, panel } = await open());
+    await userEvent.click(within(panel).getByRole('button', { name: "Bu section'ı hariç tut" }));
+    expect(onExclude).toHaveBeenCalledWith('CMPE 351', id);
+  });
+  it('işleyici yoksa düğme yok', async () => {
+    render(<WeeklyGrid options={[opts[0]!]} courses={[course]} />);
+    const { panel } = await open();
+    expect(within(panel).queryByRole('button', { name: /sabitle/ })).toBeNull();
+  });
+});
+
 describe('Results: görünüm ve kaydırma', () => {
   it('Tablo / Gün gün arasında geçer', async () => {
     render(<Results result={result} courses={[course]} index={0} onIndex={() => {}} />);

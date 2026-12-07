@@ -8,6 +8,10 @@ interface Props {
   options: CourseOption[];
   courses: Course[];
   conflictSlots?: ConflictSlot[];
+  /** G-041: ayrıntıdan section'ı sabitle */
+  onPin?(courseCode: string, sectionId: string): void;
+  /** G-042: ayrıntıdan section'ı hariç tut */
+  onExclude?(courseCode: string, sectionId: string): void;
 }
 
 interface Entry {
@@ -19,7 +23,7 @@ interface Entry {
 
 const HOURS = Array.from({ length: LAST_HOUR - FIRST_HOUR + 1 }, (_, i) => FIRST_HOUR + i);
 
-export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
+export function WeeklyGrid({ options, courses, conflictSlots = [], onPin, onExclude }: Props) {
   const [selected, setSelected] = useState<Entry | null>(null);
   const sectionById = new Map(courses.flatMap((c) => c.sections.map((s) => [s.id, s] as const)));
   const cells = new Map<string, Entry[]>();
@@ -144,6 +148,20 @@ export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
           entry={selected}
           course={courses.find((c) => c.code === selected.courseCode)}
           onClose={() => setSelected(null)}
+          onPin={
+            onPin &&
+            (() => {
+              onPin(selected.courseCode, selected.section.id);
+              setSelected(null);
+            })
+          }
+          onExclude={
+            onExclude &&
+            (() => {
+              onExclude(selected.courseCode, selected.section.id);
+              setSelected(null);
+            })
+          }
         />
       )}
     </div>
@@ -153,7 +171,19 @@ export function WeeklyGrid({ options, courses, conflictSlots = [] }: Props) {
 const KIND: Record<string, string> = { teori: 'teori', lab: 'lab', ps: 'PS', uygulama: 'lab/PS' };
 
 /** Bloğa dokununca: dar ekranda kesilen bilgilerin tamamı. */
-function Detail({ entry, course, onClose }: { entry: Entry; course?: Course; onClose(): void }) {
+function Detail({
+  entry,
+  course,
+  onClose,
+  onPin,
+  onExclude,
+}: {
+  entry: Entry;
+  course?: Course;
+  onClose(): void;
+  onPin?: () => void;
+  onExclude?: () => void;
+}) {
   const s = entry.section;
   return (
     <section className="block-detail" role="region" aria-label="Section ayrıntısı">
@@ -176,6 +206,20 @@ function Detail({ entry, course, onClose }: { entry: Entry; course?: Course; onC
             {x.instructors.length > 0 && ` · ${x.instructors.join(', ')}`}
           </p>
         ))
+      )}
+      {(onPin || onExclude) && (
+        <div className="chips">
+          {onPin && (
+            <button type="button" className="chip" onClick={onPin}>
+              Bu section'ı sabitle
+            </button>
+          )}
+          {onExclude && (
+            <button type="button" className="chip" onClick={onExclude}>
+              Bu section'ı hariç tut
+            </button>
+          )}
+        </div>
       )}
     </section>
   );

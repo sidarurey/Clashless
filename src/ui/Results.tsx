@@ -31,6 +31,7 @@ interface Props {
   termDates?: TermDates;
   /** "Bu section dolarsa": section'ı hariç tutup yeniden ara. */
   onExclude?(courseCode: string, sectionId: string): void;
+  onPin?(courseCode: string, sectionId: string): void;
   /** "2026-2027 Bahar" — danışman metni ve resim başlığı */
   termLabel?: string;
   /** "Bu programı kilitle": gösterilen programın section'larını sabitle */
@@ -106,6 +107,7 @@ export function Results({
   onIndex,
   termDates,
   onExclude,
+  onPin,
   termLabel = '',
   onLock,
   onUnlock,
@@ -387,7 +389,13 @@ export function Results({
         }}
       >
         {view === 'tablo' ? (
-          <WeeklyGrid options={current.options} courses={courses} conflictSlots={current.conflictSlots} />
+          <WeeklyGrid
+            options={current.options}
+            courses={courses}
+            conflictSlots={current.conflictSlots}
+            onPin={onPin}
+            onExclude={onExclude}
+          />
         ) : (
           <DayList options={current.options} courses={courses} conflictSlots={current.conflictSlots} />
         )}
