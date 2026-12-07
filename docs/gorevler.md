@@ -351,7 +351,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-061** (P2·M · engelli: iletişim kanalı kararı) Bağlamlı hata bildirimi — ders/section bilgisi kullanıcı onayıyla.
 - **K-065** (P3·S) Kişisel zorluk notu — cihazda, genel puandan ayrı.
 - **K-071** (P2·S) Salt okunur paylaşım — alıcı önce görür, "Kendi sepetime kopyala" ile alır (G-165 ile).
-- **K-072** (P2·S) Paylaşım önizlemesi — linkte ne var, oluşturmadan önce.
+- ✅ (#107) **K-072** (P2·S) Paylaşım önizlemesi — linkte ne var, oluşturmadan önce.
 - **K-074** (P3·L) Ortak boş saat bulucu — birden çok paylaşım linkinden kesişen boş saatler (dersler gösterilmez).
 - ✅ (#30) **K-077** (P1·S) Plan dosyası — planları JSON olarak dışa/içe aktar (öğrenci notu girmez).
 - ✅ (#107) **K-079** (P2·S) QR içerik özeti — QR'ın yanında linkte ne olduğu.
@@ -364,7 +364,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - ✅ (#106) **K-086** (P2·S) Metin program özeti — ekran okuyucu için gün gün düz metin.
 - ✅ (#106) **K-087** (P2·S) Renksiz çakışma — çakışmada desen ve ikon.
 - ✅ (#106) **K-089** (P2·S) Yakınlaştırma — G-120 ile birlikte.
-- **K-091** (P2·S) Paylaşım alanları — linke tercihleri ekle/ekleme seçimi.
+- ✅ (#107) **K-091** (P2·S) Paylaşım alanları — linke tercihleri ekle/ekleme seçimi.
 - ✅ (#31) **K-093** (P1·S) Cihazdaki verilerim — plan, favori, kayıt işareti, ders durumu: liste ve tek tek silme.
 - ✅ (#33) **K-094** (P1·S) Tümünü temizle — tek düğme, onaylı (paylaşılan cihaz için).
 - **K-095** (P2·S) Yapıştırma önizlemesi — tanınan satır sayısı, tanınmayanlar (yerelde).
