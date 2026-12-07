@@ -176,7 +176,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#104) **G-103** (P2·S) Sürüm bilgisi — footer'da kısa commit ve tarih (build zamanı).
 - **G-104** (P3·S) "Ne yeni?" — güncelleme bildiriminde kısa notlar.
 - **G-105** (P3·S) Kısayol yardımı — "?" penceresi.
-- **G-106** (P2·S) Yazdırma başlığı — dönem, tarih, özet satırı.
+- ✅ (#104) **G-106** (P2·S) Yazdırma başlığı — dönem, tarih, özet satırı.
 - **G-107** (P3·S) PNG koyu tema.
 - **G-108** (P2·S) PNG lejantı — kod → ad.
 - **G-109** (P2·S) Dikey resimde özet satırı.
