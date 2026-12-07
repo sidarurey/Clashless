@@ -68,7 +68,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-017** (P2·M) Ekle-bırak modu — kayıt işaretli dersler sabitlenip yalnız yeni eklenen derslere program aranır.
   **Kabul:** "SIS'teki kaydımı koru" seçeneği; işaretler sabit section'a dönüşür. **Test:** solver isteği sabitli.
 - **G-018** (P2·S) QR yanında "Linki kopyala" — QR okutamayanlar için.
-- **G-019** (P2·S) Çevrim dışı notu — kayıt modunda `navigator.onLine === false` iken "İnternet yok; liste yine de
+- ✅ (#76) **G-019** (P2·S) Çevrim dışı notu — kayıt modunda `navigator.onLine === false` iken "İnternet yok; liste yine de
   kullanılabilir". **Test:** online/offline olayları.
 - ✅ (#71) **G-020** (P1·M) Kayıt modu e2e — telefon: aç, işaretle, "doldu" (G-005 sonrası) ya da yedeğe geç, işaret korunur,
   kapat-aç, işaret kalır.
