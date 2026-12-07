@@ -81,7 +81,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-023** (P2·S) Öğle boşluğu ceza değil — öğle arası tercihi açıkken 12:00–13:50 boşluğu boşluk cezasına
   sayılmasın. **Test:** score testi.
 - **G-024** (P3·S) Daha fazla sonuç — 200 sınırına ulaşınca "Daha fazla göster (1000'e kadar)" düğmesi.
-- **G-025** (P2·S) Deterministik sıra — eşit puanlı programlar section kimliğine göre sabit sırada. **Test:** iki
+- ✅ (#80) **G-025** (P2·S) Deterministik sıra — eşit puanlı programlar section kimliğine göre sabit sırada. **Test:** iki
   çalıştırmada aynı sıra, girdi sırası karışık.
 - **G-026** (P2·S) Online section ve kampüs günü — online section kampüs gününe ve boşluğa sayılmasın. **Test:** stats.
 - ✅ (#25) **G-027** (P1·S) Cumartesi — dönemde hafta sonu dersi varsa "Boş kalsın"da Cmt görünsün.
