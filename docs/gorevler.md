@@ -246,7 +246,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-162** (P2·S) Yapıştırma boyut sınırı — 200 KB üstü reddedilir, açıklamalı.
 - ✅ (#64) **G-163** (P1·S) Analitik gizlilik testi — track parametrelerinde ders kodu/not yok.
 - **G-164** (P3·S) Ölçümü kapat — ayarlardan analitik/hız ölçümünü kapatma.
-- **G-165** (P1·S) Link onayı — paylaşım linki mevcut sepeti ezmeden önce "Bu link şu dersleri içeriyor; yükleyeyim mi?"
+- ✅ (#66) **G-165** (P1·S) Link onayı — paylaşım linki mevcut sepeti ezmeden önce "Bu link şu dersleri içeriyor; yükleyeyim mi?"
   (mevcut sepet boşsa sormaz).
 - **G-166** (P2·S) Çoklu sekme — storage olayıyla senkron ya da uyarı.
 

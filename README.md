@@ -132,7 +132,7 @@ listeyi sırayla seçsin (önce alttan, sonra paket, en son seçmeli; dolan sect
   not girmez.
 - **Danışman için metin ve PNG**, **takvime aktar (.ics)** (dönem boyunca haftalık, İstanbul saati, resmi
   tatiller atlanır), **yazdır** (yalnızca haftalık tablo).
-- **Paylaşım linki:** sepet ve tercihler URL'de; öğrenci notları asla linke girmez.
+- **Paylaşım linki:** sepet ve tercihler URL'de; öğrenci notları asla linke girmez. Sepetin doluyken açılan link önce "Yükleyeyim mi?" diye sorar (geri alınabilir).
 - **İnternetsiz çalışma:** site bir kez açıldıktan sonra ağ yavaşlasa ya da kesilse de son görülen veriyle
   çalışır ve bunu açıkça söyler (PWA); telefona uygulama gibi eklenebilir. Yeni sürüm çıkınca "Yenile" önerir;
   beklenmeyen bir hatada beyaz ekran yerine kayıtlı verileri sıfırlama seçeneği ve yalnız sürüm + teknik mesaj
