@@ -744,6 +744,13 @@ export default function App() {
               onSort={setSortKey}
               favorites={favoriteSet}
               onToggleFavorite={store.toggleFavorite}
+              onSaveAsPlan={(sch) => {
+                const taken = new Set(store.savedPlans.map((p) => p.name));
+                let n = 1;
+                while (taken.has(`Favori ${n}`)) n++;
+                store.saveSchedulePlan(`Favori ${n}`, sch.options);
+                notify(`"Favori ${n}" planı kaydedildi; section'ları sabit.`);
+              }}
               favoritesOnly={favoritesOnly}
               onFavoritesOnly={setFavoritesOnly}
               onCompare={() => setCompareOpen(true)}

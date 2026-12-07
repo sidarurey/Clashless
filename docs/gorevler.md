@@ -112,7 +112,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-049** (P3·S) Gün gün başlangıç–bitiş — özette "Pzt 9–12 · Çar 13–17".
 - **G-050** (P3·S) Gün başına zorluk dağılımı — aynı güne iki zor ders gelirse not.
 - ✅ (#98) **G-051** (P2·S) Sıralamayı hatırla — cihazda.
-- **G-052** (P2·S) Favoriyi plana kaydet — favori yıldızı yanında "Plan olarak kaydet".
+- ✅ (#103) **G-052** (P2·S) Favoriyi plana kaydet — favori yıldızı yanında "Plan olarak kaydet".
 
 ## C. Ders seçimi, öneriler, müfredat
 
