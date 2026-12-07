@@ -110,6 +110,17 @@ describe('App: sepet toplamı, temizle/geri al, kilit', () => {
     expect(useStore.getState().cart.every((c) => (c.pinnedSectionIds ?? []).length === 0)).toBe(true);
   });
 
+  it('sonuç değişince tek canlı bölge duyurur', async () => {
+    render(<App />);
+    await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
+    await screen.findByText(/Ders durumunu yapıştır/, undefined, { timeout: 5000 });
+    act(() => useStore.getState().addCourse('AA 101'));
+    await waitFor(() =>
+      expect(screen.getByTestId('result-live')).toHaveTextContent(/^Sonuç: \d+ uygun program$/),
+    );
+    expect(document.querySelector('.results-count')).not.toHaveAttribute('aria-live');
+  });
+
   it('kayıt modu açıkken yenileme önerisi bekler, kapanınca görünür', async () => {
     render(<App />);
     await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
