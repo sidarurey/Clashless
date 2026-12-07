@@ -63,4 +63,23 @@ describe('DiagnosisPanel — tercih önerileri (faz 3 I3)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Öğle arası tercihini kapat (4 program)' }));
     expect(onPrefs).toHaveBeenCalledWith({ lunchBreak: false });
   });
+  it('takılınca SSS bağlantısı (K-083)', () => {
+    render(
+      <DiagnosisPanel
+        diagnosis={{
+          blockingPairs: [],
+          dropSuggestions: [],
+          unplaceable: [],
+          unplaceableReasons: {},
+          prefSuggestions: [],
+        }}
+        maxConflictHours={0}
+        onAllowConflicts={() => {}}
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'Program çıkmıyorsa ne yapabilirim?' })).toHaveAttribute(
+      'href',
+      '/sss.html#program-cikmiyor',
+    );
+  });
 });

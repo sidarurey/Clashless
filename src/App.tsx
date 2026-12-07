@@ -931,6 +931,9 @@ export default function App() {
         <p>
           <a href="/gizlilik.html">Gizlilik</a>
         </p>
+        <p>
+          <a href="/sss.html">Sık sorulanlar</a>
+        </p>
         <DeviceData
           planCount={store.savedPlans.length}
           favoriteCount={store.favorites.length}

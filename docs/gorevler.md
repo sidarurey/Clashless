@@ -296,7 +296,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-199** (P3·S) Karar kayıtları (ADR) — sunucusuz mimari, yer imi, zorluk puanı.
 - **G-200** (P3·S) CHANGELOG.md.
 - **G-201** (P3·S) Üçüncü taraf lisans listesi.
-- **G-202** (P2·S) SSS sayfası — SIS akışı, paket, section, ön koşul, seçmeli kuralları.
+- ✅ (#107) **G-202** (P2·S) SSS sayfası — SIS akışı, paket, section, ön koşul, seçmeli kuralları.
 
 ---
 
@@ -358,7 +358,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - ✅ (#106) **K-080** (P2·S) Planı kopyala — "A planı (kopya)".
 - **K-081** (P2·M) İlk kullanım sihirbazı — yapıştır / bölüm seç / sadece ara yolları.
 - **K-082** (P3·S) Örnek senaryolar — örnek dönemde 3 farklı örnek öğrenci (alttanlı, yeni başlayan, son sınıf).
-- **K-083** (P2·S) Takılma yardımı — "program çıkmıyor" durumuna kısa SSS bağlantısı.
+- ✅ (#107) **K-083** (P2·S) Takılma yardımı — "program çıkmıyor" durumuna kısa SSS bağlantısı.
 - **K-084** (P2·S) Section/paket sözlüğü — kısa açıklama ipuçları.
 - **K-085** (P3·S) Tam klavye — kısayollar (G-105 ile).
 - ✅ (#106) **K-086** (P2·S) Metin program özeti — ekran okuyucu için gün gün düz metin.
