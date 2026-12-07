@@ -180,7 +180,7 @@ export function Results({
   return (
     <section className="results-panel">
       <div className="results-bar">
-        <p className="results-count" aria-live="polite">
+        <p className="results-count">
           <strong>{n} program bulundu</strong>
           {result.truncated && <span className="muted">En iyi {n} program gösteriliyor</span>}
         </p>

@@ -536,11 +536,17 @@ export default function App() {
             </p>
           )}
           {loading && <p className="muted">Ders saatleri yükleniyor…</p>}
-          {solver.running && (
-            <p className="muted" role="status">
-              Programlar hesaplanıyor…
-            </p>
-          )}
+          {solver.running && <p className="muted">Programlar hesaplanıyor…</p>}
+          {/* G-114: sonuç değişince tek duyuru; ekran okuyucu için tek canlı bölge */}
+          <p className="sr-only" role="status" data-testid="result-live">
+            {solver.running
+              ? 'Programlar hesaplanıyor…'
+              : view && view.schedules.length > 0
+                ? `Sonuç: ${view.schedules.length} uygun program`
+                : solver.result && store.cart.length > 0
+                  ? 'Bu derslerle çakışmasız program bulunamadı'
+                  : ''}
+          </p>
           {!loading && term && store.cart.length === 0 && (
             <div className="empty-main">
               <ol className="steps">
