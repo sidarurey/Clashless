@@ -20,6 +20,10 @@ export interface GridLayout {
   days: Day[];
   hours: number[];
   blocks: LayoutBlock[];
+  /** G-108: lejant, kod → ad */
+  legend?: { code: string; name: string; color: number }[];
+  /** G-109: özet satırı ("4 ders · 3 gün · çakışma yok") */
+  summary?: string;
 }
 
 /** Programın resim düzeni: gün sütunları, saat satırları ve ardışık saatleri birleştirilmiş bloklar. */
@@ -83,13 +87,27 @@ export function gridLayout(
     }
     for (const g of groups) g.forEach((b, i) => Object.assign(b, { lane: i, lanes: g.length }));
   }
-  return { days, hours, blocks };
+  const legend = options.map((o) => ({
+    code: o.courseCode,
+    name: courses.find((c) => c.code === o.courseCode)?.name ?? '',
+    color: colorIndex(o.courseCode),
+  }));
+  const usedDays = new Set(raw.map((r) => r.day)).size;
+  const summary = [
+    `${options.length} ders`,
+    `${usedDays} gün`,
+    conflicts.length ? `${conflicts.length} saat çakışma` : 'çakışma yok',
+  ].join(' · ');
+  return { days, hours, blocks, legend, summary };
 }
 
 const FILL = ['#dbe7ff', '#dff3e4', '#fde8d4', '#efe3fb', '#d9f3f4', '#fbe1ea', '#f1f0d2', '#e3e8ee'];
 const INK = ['#1f3d99', '#1f6b3a', '#8a4410', '#5b2a8c', '#145e63', '#8c1f45', '#5e5a12', '#2e3a48'];
 
 export type PngFormat = 'genis' | 'hikaye';
+
+/** Lejant satır yüksekliği (genis ölçeğinde) */
+const LEGEND_ROW = 18;
 
 /** Resim ölçüleri. "hikaye": telefon hikâyesi/galeri için dikey 1080×1920; tablo tüm alana yayılır. */
 export function pngGeometry(layout: GridLayout, format: PngFormat = 'genis') {
@@ -104,7 +122,7 @@ export function pngGeometry(layout: GridLayout, format: PngFormat = 'genis') {
       left,
       top,
       W: left + colW * layout.days.length + 16,
-      H: top + rowH * layout.hours.length + 40,
+      H: top + rowH * layout.hours.length + 40 + LEGEND_ROW * (layout.legend?.length ?? 0),
       scale: 2,
       f: 1,
     };
@@ -113,7 +131,7 @@ export function pngGeometry(layout: GridLayout, format: PngFormat = 'genis') {
   const H = 1920;
   const left = 110;
   const top = 260;
-  const bottom = 120;
+  const bottom = 120 + LEGEND_ROW * 2 * (layout.legend?.length ?? 0);
   const colW = (W - left - 30) / layout.days.length;
   const rowH = (H - top - bottom) / layout.hours.length;
   // Yazı boyutu: dar sütunda taşmasın, kısa satırda sıkışmasın.
@@ -174,6 +192,22 @@ export async function renderPng(
     g.fillText(b.label, x + 6, y + px(16), laneW - 18);
     g.font = `400 ${px(11)}px system-ui, sans-serif`;
     g.fillText(b.sub, x + 6, y + px(31), laneW - 18);
+  }
+  // G-108: lejant (kod → ad)
+  const legendTop = top + layout.hours.length * rowH + px(10);
+  (layout.legend ?? []).forEach((l, i) => {
+    const y = legendTop + i * px(LEGEND_ROW);
+    g.fillStyle = FILL[l.color]!;
+    g.fillRect(px(16), y, px(12), px(12));
+    g.fillStyle = '#1b2430';
+    g.font = `400 ${px(11)}px system-ui, sans-serif`;
+    g.fillText(`${l.code}${l.name ? ` — ${l.name}` : ''}`, px(34), y + px(10), W - px(50));
+  });
+  // G-109: dikey resimde başlığın altında özet satırı
+  if (format === 'hikaye' && layout.summary) {
+    g.fillStyle = '#1b2430';
+    g.font = `600 ${px(14)}px system-ui, sans-serif`;
+    g.fillText(layout.summary, px(16), px(78));
   }
   g.fillStyle = '#5b6573';
   g.font = `400 ${px(11)}px system-ui, sans-serif`;

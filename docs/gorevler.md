@@ -178,8 +178,8 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-105** (P3·S) Kısayol yardımı — "?" penceresi.
 - ✅ (#104) **G-106** (P2·S) Yazdırma başlığı — dönem, tarih, özet satırı.
 - **G-107** (P3·S) PNG koyu tema.
-- **G-108** (P2·S) PNG lejantı — kod → ad.
-- **G-109** (P2·S) Dikey resimde özet satırı.
+- ✅ (#105) **G-108** (P2·S) PNG lejantı — kod → ad.
+- ✅ (#105) **G-109** (P2·S) Dikey resimde özet satırı.
 - **G-110** (P3·S) Şu an çizgisi — tabloda bugünkü saat (dönem içindeyse).
 
 ## E. Erişilebilirlik
