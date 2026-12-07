@@ -73,9 +73,21 @@ export function DayList({
             <ul>
               {items
                 .sort((a, b) => a.from - b.from)
-                .map((it) => (
-                  <Row key={`${it.section.id}-${it.from}`} it={it} />
-                ))}
+                .flatMap((it, i, arr) => {
+                  // G-086: önceki dersin bitişiyle bu dersin başı arasındaki boşluk
+                  const lastEnd = Math.max(-1, ...arr.slice(0, i).map((x) => x.to));
+                  const gap = i > 0 ? it.from - lastEnd - 1 : 0;
+                  return [
+                    ...(gap > 0
+                      ? [
+                          <li key={`gap-${it.from}`} className="day-gap" data-testid="day-gap">
+                            {`${gap} saat boşluk`}
+                          </li>,
+                        ]
+                      : []),
+                    <Row key={`${it.section.id}-${it.from}`} it={it} />,
+                  ];
+                })}
             </ul>
           </section>
         ))}
