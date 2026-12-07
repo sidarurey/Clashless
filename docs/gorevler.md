@@ -361,8 +361,8 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-083** (P2·S) Takılma yardımı — "program çıkmıyor" durumuna kısa SSS bağlantısı.
 - **K-084** (P2·S) Section/paket sözlüğü — kısa açıklama ipuçları.
 - **K-085** (P3·S) Tam klavye — kısayollar (G-105 ile).
-- **K-086** (P2·S) Metin program özeti — ekran okuyucu için gün gün düz metin.
-- **K-087** (P2·S) Renksiz çakışma — çakışmada desen ve ikon.
+- ✅ (#106) **K-086** (P2·S) Metin program özeti — ekran okuyucu için gün gün düz metin.
+- ✅ (#106) **K-087** (P2·S) Renksiz çakışma — çakışmada desen ve ikon.
 - ✅ (#106) **K-089** (P2·S) Yakınlaştırma — G-120 ile birlikte.
 - **K-091** (P2·S) Paylaşım alanları — linke tercihleri ekle/ekleme seçimi.
 - ✅ (#31) **K-093** (P1·S) Cihazdaki verilerim — plan, favori, kayıt işareti, ders durumu: liste ve tek tek silme.

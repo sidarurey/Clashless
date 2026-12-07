@@ -2575,3 +2575,17 @@ body {
     margin: 0 0 0.5rem;
   }
 }
+
+/* K-087: çakışma ikonu (renkten bağımsız) */
+.week-cell {
+  position: relative;
+}
+.week-conflict-icon {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--conflict);
+  z-index: 1;
+}
