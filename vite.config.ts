@@ -1,9 +1,19 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync } from 'node:fs';
 import { markCachedResponse } from './src/pwa/markCached.ts';
 
+// G-159: yerel önizleme (e2e) canlıdaki güvenlik başlıklarıyla çalışsın; kaynak tek: vercel.json.
+const vercel = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
+  headers: { source: string; headers: { key: string; value: string }[] }[];
+};
+const securityHeaders = Object.fromEntries(
+  (vercel.headers.find((h) => h.source === '/(.*)')?.headers ?? []).map((h) => [h.key, h.value]),
+);
+
 export default defineConfig({
+  preview: { headers: securityHeaders },
   plugins: [
     react(),
     // Kayıt günü okul ağı yavaşlayabilir: site ve son görülen ders verisi internetsiz de açılır.
