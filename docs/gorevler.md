@@ -359,7 +359,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-081** (P2·M) İlk kullanım sihirbazı — yapıştır / bölüm seç / sadece ara yolları.
 - **K-082** (P3·S) Örnek senaryolar — örnek dönemde 3 farklı örnek öğrenci (alttanlı, yeni başlayan, son sınıf).
 - ✅ (#107) **K-083** (P2·S) Takılma yardımı — "program çıkmıyor" durumuna kısa SSS bağlantısı.
-- **K-084** (P2·S) Section/paket sözlüğü — kısa açıklama ipuçları.
+- ✅ (#108) **K-084** (P2·S) Section/paket sözlüğü — kısa açıklama ipuçları.
 - **K-085** (P3·S) Tam klavye — kısayollar (G-105 ile).
 - ✅ (#106) **K-086** (P2·S) Metin program özeti — ekran okuyucu için gün gün düz metin.
 - ✅ (#106) **K-087** (P2·S) Renksiz çakışma — çakışmada desen ve ikon.
