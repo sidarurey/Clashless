@@ -144,6 +144,20 @@ describe('App: sepet toplamı, temizle/geri al, kilit', () => {
     localStorage.removeItem('clashless:izler:2026-2');
   });
 
+  it('Tercihleri sıfırla varsayılana döner ve geri alınır (G-031)', async () => {
+    render(<App />);
+    await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
+    await screen.findByText(/Ders durumunu yapıştır/, undefined, { timeout: 5000 });
+    expect(screen.queryByRole('button', { name: 'Tercihleri sıfırla' })).toBeNull();
+    act(() => useStore.getState().setPrefs({ fewerDays: true, freeDays: [4] }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Tercihleri sıfırla' }));
+    expect(useStore.getState().prefs.fewerDays).toBe(false);
+    expect(useStore.getState().prefs.freeDays).toEqual([]);
+    await userEvent.click(screen.getByRole('button', { name: 'Geri al' }));
+    expect(useStore.getState().prefs.fewerDays).toBe(true);
+    expect(useStore.getState().prefs.freeDays).toEqual([4]);
+  });
+
   it('kayıt modu açıkken yenileme önerisi bekler, kapanınca görünür', async () => {
     render(<App />);
     await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
