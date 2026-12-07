@@ -82,3 +82,23 @@ describe('prereqWarningFor — hazır ifadeyle', () => {
     expect(prereqWarningFor({ prereqText: 'PHYS 101' }, status)).toBeNull();
   });
 });
+
+describe('prereqIpNoteFor (G-066)', () => {
+  const mk = (states: Record<string, string>) =>
+    ({ ...status, states: new Map(Object.entries(states)) }) as unknown as typeof status;
+
+  it('ön koşul yalnız IP dersle sağlanıyorsa not verir', async () => {
+    const { prereqIpNoteFor } = await import('./status.ts');
+    expect(prereqIpNoteFor({ prereqText: 'CMPE 101' }, mk({ 'CMPE 101': 'in-progress' }))).toMatch(
+      /CMPE 101 ile sağlanıyor; o dersten kalırsan geçersiz/,
+    );
+  });
+
+  it('geçilmiş dersle sağlanıyorsa ya da eksikse not yok', async () => {
+    const { prereqIpNoteFor } = await import('./status.ts');
+    const s = mk({ 'CMPE 101': 'passed-locked', 'MATH 101': 'in-progress' });
+    expect(prereqIpNoteFor({ prereqText: 'CMPE 101 veya MATH 101' }, s)).toBeNull();
+    expect(prereqIpNoteFor({ prereqText: 'CMPE 999' }, s)).toBeNull();
+    expect(prereqIpNoteFor({}, s)).toBeNull();
+  });
+});

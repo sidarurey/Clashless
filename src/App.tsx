@@ -17,7 +17,7 @@ import type { CartItem } from './solver/solve.ts';
 import { decodeState, encodeState } from './state/urlState.ts';
 import { SAMPLE_CURRICULUM } from './demo/sampleCurriculum.ts';
 import { parseCurriculum } from './student/parseCurriculum.ts';
-import { buildStatus, prereqWarningFor } from './student/status.ts';
+import { buildStatus, prereqIpNoteFor, prereqWarningFor } from './student/status.ts';
 import { preRegistrationChecks } from './student/checks.ts';
 import { buildSuggestions, requiredRetakes } from './student/suggestions.ts';
 import { Cart } from './ui/Cart.tsx';
@@ -574,9 +574,11 @@ export default function App() {
             extra={(code) => {
               const c = courses.find((x) => x.code === code);
               const warn = status && c ? prereqWarningFor(c, status) : null;
+              const ipNote = !warn && status && c ? prereqIpNoteFor(c, status) : null;
               return (
                 <>
                   {warn && <p className="warn">{warn}</p>}
+                  {ipNote && <p className="muted small">{ipNote}</p>}
                   {status?.ineligible.has(code) && <p className="warn">SIS bu dersi şu an uygun görmüyor.</p>}
                   <DifficultyBadge difficulty={c?.difficulty} />
                   {c && (

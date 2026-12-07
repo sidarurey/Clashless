@@ -1,6 +1,6 @@
 import { COURSE_CODE_RE, type CurriculumRow } from './parseCurriculum.ts';
 import type { PrereqExpr } from '../data/schema.ts';
-import { parsePrereq, unmetParts } from './prereq.ts';
+import { parsePrereq, prereqCodes, unmetParts } from './prereq.ts';
 
 /** unknown: I (eksik), NG gibi sonucu belirsiz notlar — önerilmez, gizlenmez. */
 export type CourseState =
@@ -75,6 +75,30 @@ export function prereqWarningFor(
   const expr = c.prereq ?? parsePrereq(c.prereqText ?? c.detail?.prereqText);
   const unmet = unmetParts(expr, (code) => SATISFIED.includes(status.states.get(code) ?? 'not-taken'));
   return unmet.length ? `Ön koşul ${unmet.join(' ve ')} ders durumunda görünmüyor` : null;
+}
+
+/**
+ * Ön koşul yalnızca şu an alınan (IP) bir dersle sağlanıyorsa not metni (G-066).
+ * O dersten kalınırsa ön koşul geçersiz olur.
+ */
+export function prereqIpNoteFor(
+  c: { prereq?: PrereqExpr; prereqText?: string; detail?: { prereqText?: string } },
+  status: StudentStatus,
+): string | null {
+  const expr = c.prereq ?? parsePrereq(c.prereqText ?? c.detail?.prereqText);
+  if (!expr) return null;
+  const passed = (code: string) => {
+    const s = status.states.get(code);
+    return s === 'passed-locked' || s === 'passed-retakeable';
+  };
+  // Geçilmiş derslerle tek başına sağlanıyorsa not gerekmez.
+  if (unmetParts(expr, passed).length === 0) return null;
+  if (unmetParts(expr, (code) => SATISFIED.includes(status.states.get(code) ?? 'not-taken')).length)
+    return null;
+  const ip = prereqCodes(expr).filter((code) => status.states.get(code) === 'in-progress');
+  return ip.length
+    ? `Ön koşul şu an aldığın ${ip.join(', ')} ile sağlanıyor; o dersten kalırsan geçersiz olur.`
+    : null;
 }
 
 /** Ön koşul ifadesindeki eksik parçalar için uyarı metni ya da null. Uyarıdır, engel değil. */
