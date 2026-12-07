@@ -2463,3 +2463,9 @@ body {
   color: var(--ink-soft);
   text-align: left;
 }
+
+/* G-013: çapraz lab satırı */
+.regmode-crosslab {
+  color: var(--conflict);
+  font-weight: 600;
+}

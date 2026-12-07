@@ -267,6 +267,7 @@ export function RegistrationMode({
                       </button>
                       <span className="regmode-sections">
                         {o.sectionIds.map((id) => short(o.courseCode, id)).join(' + ')}
+                        {o.crossLab && <span className="regmode-crosslab"> · hoca onayı gerekir</span>}
                       </span>
                       <button
                         type="button"
