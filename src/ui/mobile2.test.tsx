@@ -100,6 +100,17 @@ describe('DayList: çakışma kartı (G-087)', () => {
   });
 });
 
+describe('Results: yazdırma başlığı (G-106)', () => {
+  it('dönem, ders sayısı ve çakışma özeti', () => {
+    render(
+      <Results result={result} courses={[course]} termLabel="2026-2027 Bahar" index={0} onIndex={() => {}} />,
+    );
+    expect(screen.getByTestId('print-head')).toHaveTextContent(
+      /^2026-2027 Bahar · .+ · 1 ders · çakışma yok$/,
+    );
+  });
+});
+
 describe('WeeklyGrid: bloğa dokununca ayrıntı', () => {
   it('ayrıntı panelini açar ve kapatır', async () => {
     render(<WeeklyGrid options={[opts[0]!]} courses={[course]} />);

@@ -1,5 +1,6 @@
 /** Yapım kimliği: Vercel'de commit'in ilk 7 karakteri, yerelde "yerel" (vite.config.ts `define`). */
 export const BUILD_ID: string = typeof __BUILD__ === 'string' ? __BUILD__ : 'yerel';
+export const BUILD_DATE: string = typeof __BUILD_DATE__ === 'string' ? __BUILD_DATE__ : '';
 
 const MAX = 240;
 

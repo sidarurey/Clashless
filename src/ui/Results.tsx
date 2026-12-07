@@ -399,6 +399,17 @@ export function Results({
           else if (dx > 0 && i > 0) onIndex(i - 1);
         }}
       >
+        {/* G-106: yazdırınca üstte dönem, tarih ve özet */}
+        <p className="print-only print-head" data-testid="print-head">
+          {[
+            termLabel,
+            new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }),
+            `${current.options.length} ders`,
+            current.conflictSlots.length ? `${current.conflictSlots.length} saat çakışma` : 'çakışma yok',
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
         {view === 'tablo' ? (
           <WeeklyGrid
             options={current.options}

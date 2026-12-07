@@ -2561,3 +2561,17 @@ body {
     display: none;
   }
 }
+
+/* G-106: yalnız yazdırırken görünen başlık */
+.print-only {
+  display: none;
+}
+@media print {
+  .print-only {
+    display: block;
+  }
+  .print-head {
+    font-weight: 600;
+    margin: 0 0 0.5rem;
+  }
+}

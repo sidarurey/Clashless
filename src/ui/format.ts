@@ -64,3 +64,20 @@ export function colorIndex(code: string): number {
   for (const ch of code) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return h % PALETTE;
 }
+
+/** G-121: hareket azaltma açıksa kaydırma anında olur. */
+export const scrollBehavior = (): ScrollBehavior =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 'auto'
+    : 'smooth';
+
+/** G-144: verinin kaç gün önce güncellendiği (geçersiz tarihte null) */
+export function daysAgo(iso: string, now = new Date()): number | null {
+  const d = new Date(`${iso}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return null;
+  return Math.max(0, Math.round((now.getTime() - d.getTime()) / 86_400_000));
+}
+export const daysAgoText = (n: number) =>
+  n === 0 ? 'Veri bugün güncellendi' : n === 1 ? 'Veri dün güncellendi' : `Veri ${n} gün önce güncellendi`;

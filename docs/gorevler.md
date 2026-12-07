@@ -165,18 +165,18 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#103) **G-092** (P2·S) Yapışkan arama — telefonda arama yazarken kutu üstte sabit.
 - **G-093** (P3·M) Kaydırarak sil — sepette sola kaydır = çıkar (geri al ile).
 - **G-094** (P3·S) Yatay ekran — tablo tam genişlik.
-- **G-095** (P2·S) Veriyi yenile — önbellek yerine ağdan çek düğmesi (footer).
+- ✅ (#104) **G-095** (P2·S) Veriyi yenile — önbellek yerine ağdan çek düğmesi (footer).
 - **G-096** (P3·S) Kompakt boş durum — telefonda 3 adım kartları.
 - ✅ (#56) **G-097** (P1·M) Tek bildirim bileşeni (toast) — kopyalandı/geri al/hata tek yerden, aria-live tek kaynak.
 - ✅ (#90) **G-098** (P2·S) İskelet yükleme — veri gelirken.
 - **G-099** (P3·S) Geçiş animasyonu — reduced-motion'a uygun.
 - ✅ (#87) **G-100** (P2·S) Uzun ad taşması — 320 px'te ellipsis + title.
-- **G-101** (P2·S) Tercih rozeti — varsayılandan farklı tercih sayısı.
+- ✅ (#104) **G-101** (P2·S) Tercih rozeti — varsayılandan farklı tercih sayısı.
 - **G-102** (P3·S) Otomatik odak — masaüstünde sepet boşken arama kutusu.
-- **G-103** (P2·S) Sürüm bilgisi — footer'da kısa commit ve tarih (build zamanı).
+- ✅ (#104) **G-103** (P2·S) Sürüm bilgisi — footer'da kısa commit ve tarih (build zamanı).
 - **G-104** (P3·S) "Ne yeni?" — güncelleme bildiriminde kısa notlar.
 - **G-105** (P3·S) Kısayol yardımı — "?" penceresi.
-- **G-106** (P2·S) Yazdırma başlığı — dönem, tarih, özet satırı.
+- ✅ (#104) **G-106** (P2·S) Yazdırma başlığı — dönem, tarih, özet satırı.
 - **G-107** (P3·S) PNG koyu tema.
 - **G-108** (P2·S) PNG lejantı — kod → ad.
 - **G-109** (P2·S) Dikey resimde özet satırı.
@@ -194,11 +194,11 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-118** (P3·S) Zorluk rozeti — aria-controls.
 - **G-119** (P2·S) Kaydırmanın düğme karşılığı — parmakla yapılan her işlemin (program değiştirme, sepetten silme)
   düğmeyle yapılabildiğini doğrulayan test.
-- **G-120** (P2·S) %200 yazı — taşma testi.
-- **G-121** (P2·S) Yumuşak kaydırma — reduced-motion'da kapalı.
+- ✅ (#104) **G-120** (P2·S) %200 yazı — taşma testi.
+- ✅ (#104) **G-121** (P2·S) Yumuşak kaydırma — reduced-motion'da kapalı.
 - **G-122** (P3·S) lang="en" — İngilizce ders adları.
 - **G-123** (P3·S) Simge düğmelerinde görünür odak ve ipucu.
-- **G-124** (P2·S) Odak döngüsü — kayıt modunda Tab sonda başa döner.
+- ✅ (#104) **G-124** (P2·S) Odak döngüsü — kayıt modunda Tab sonda başa döner.
 
 ## F. Veri hattı
 
@@ -221,7 +221,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-141** (P2·S) difficulty.json şablonu — puanı olmayan derslerin listesi.
 - **G-142** (P3·S) Zorluk tutarlılığı — benzer dağılımda aşırı farklı puan uyarısı.
 - **G-143** (P2·S) Merge `--dry-run`.
-- **G-144** (P2·S) "Veri x gün önce güncellendi" biçimi.
+- ✅ (#104) **G-144** (P2·S) "Veri x gün önce güncellendi" biçimi.
 - **G-145** (P2·S) Dönem kimliği yardımcısı — "2026-2" → "2026-2027 Bahar" tek yerde.
 - **G-146** (P3·M) Çapraz listelenen dersler — `crossListed` ve birlikte gösterim.
 - **G-147** (P3·S) Hoca adı normalizasyonu.
@@ -236,7 +236,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-153** (P3·S) Önbellek sınırı — service worker en fazla 3 dönem verisi.
 - ✅ (#58) **G-154** (P2·S) Güncellemeyi ertele — kayıt modu açıkken "yenile" önerisi bekler.
 - ✅ (#37) **G-155** (P2·S) Hata ayrıntısını kopyala — yalnız teknik mesaj ve sürüm.
-- **G-156** (P2·S) Genel hata yakalayıcı — unhandledrejection için nazik not.
+- ✅ (#104) **G-156** (P2·S) Genel hata yakalayıcı — unhandledrejection için nazik not.
 - **G-157** (P3·S) Lisans denetimi CI'da.
 - **G-158** (P2·S) npm audit CI'da (high).
 - ✅ (#65) **G-159** (P1·S) CSP testi — e2e'de konsolda CSP ihlali yok (vercel.json başlığını preview sunucusuna da uygula).

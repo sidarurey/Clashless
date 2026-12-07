@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Course } from '../data/schema.ts';
-import { searchKey } from './format.ts';
+import { scrollBehavior, searchKey } from './format.ts';
 import { courseTimeSummary } from './timeSummary.ts';
 
 interface Props {
@@ -86,7 +86,7 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits, slo
           const el = e.currentTarget;
           if (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 959px)').matches)
             focusTimer.current = setTimeout(
-              () => el.scrollIntoView?.({ block: 'start', behavior: 'smooth' }),
+              () => el.scrollIntoView?.({ block: 'start', behavior: scrollBehavior() }),
               300,
             );
         }}

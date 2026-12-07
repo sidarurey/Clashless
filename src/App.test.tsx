@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import App from './App.tsx';
 
 const track = vi.hoisted(() => vi.fn());
@@ -45,6 +45,16 @@ it('sepet boşken "Ders ekle" arama kutusuna odaklar (G-084)', async () => {
   Element.prototype.scrollIntoView = vi.fn();
   screen.getByRole('button', { name: 'Ders ekle' }).click();
   expect(document.activeElement).toBe(screen.getByRole('searchbox'));
+});
+
+it('yakalanmamış hata nazik bir not gösterir (G-156)', async () => {
+  mockFetch();
+  render(<App />);
+  await screen.findByText('Veri güncellemesi: 4 Aralık 2026');
+  act(() => {
+    window.dispatchEvent(new Event('unhandledrejection'));
+  });
+  expect(await screen.findByText(/Bir şey ters gitti/)).toBeInTheDocument();
 });
 
 it('veri gelirken iskelet görünür, gelince kalkar (G-098)', async () => {
