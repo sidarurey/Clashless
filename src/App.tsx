@@ -673,6 +673,20 @@ export default function App() {
           </p>
           {!loading && term && store.cart.length === 0 && (
             <div className="empty-main">
+              <p data-testid="empty-program">
+                Henüz ders yok, o yüzden program da yok.{' '}
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => {
+                    const box = document.querySelector<HTMLInputElement>('input[type="search"]');
+                    box?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    box?.focus({ preventScroll: true });
+                  }}
+                >
+                  Ders ekle
+                </button>
+              </p>
               <ol className="steps">
                 <li>
                   <b>Ders durumunu yapıştır</b> (isteğe bağlı): SIS → Mevcut Müfredat. Geçtiklerin gizlenir,
