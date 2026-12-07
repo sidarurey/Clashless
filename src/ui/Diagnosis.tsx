@@ -14,7 +14,7 @@ export function DiagnosisPanel({ diagnosis, maxConflictHours, onAllowConflicts, 
   const MAX = 6; // Tercihler panelindeki en büyük değer
   const next = maxConflictHours + 1;
   return (
-    <section className="diagnosis" aria-live="polite">
+    <section className="diagnosis">
       <h2>
         {prefOnly
           ? 'Tercihlerinle program çıkmıyor'
