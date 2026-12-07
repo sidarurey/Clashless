@@ -349,6 +349,21 @@ export function MyStatus({
               ` · ${sugg.autoRequired.length} tanesi bu dönem açık, sepete eklendi`}
           </p>
           {(() => {
+            // G-073: alttan + müfredat zorunluları + her boş seçmeli kalemi (kalem kredisiyle)
+            const codes = [...new Set([...sugg.autoRequired, ...sugg.curriculum])];
+            const known = codes.filter((c) => ectsOf.has(c));
+            const total =
+              known.reduce((n, c) => n + ectsOf.get(c)!, 0) +
+              sugg.electiveSlots.reduce((n, e) => n + e.credits, 0);
+            if (total === 0) return null;
+            return (
+              <p className="small" data-testid="suggested-ects">
+                {`Önerilenlerin toplamı ≈ ${total} AKTS`}
+                {known.length < codes.length && ' (AKTS bilgisi olmayan dersler hariç)'}
+              </p>
+            );
+          })()}
+          {(() => {
             const p = curriculumProgress(status);
             if (!p.total) return null;
             const pct = Math.round((p.passed / p.total) * 100);

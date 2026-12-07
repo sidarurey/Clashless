@@ -65,6 +65,22 @@ describe('MyStatus', () => {
     expect(screen.getByTestId('credit-mismatch')).toHaveTextContent('Boşluk 5 kr, CMPE 305 3 kr');
   });
 
+  it('önerilenlerin toplam AKTS değerini gösterir (G-073)', () => {
+    const t: Term = { ...term, courses: term.courses.map((x) => ({ ...x, ects: 6 })) };
+    render(
+      <MyStatus
+        term={t}
+        text={sample}
+        remember={false}
+        inCart={new Set()}
+        onLoad={vi.fn()}
+        onClear={vi.fn()}
+        onAdd={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('suggested-ects')).toHaveTextContent(/Önerilenlerin toplamı ≈ \d+ AKTS/);
+  });
+
   it('seçmeli çipinde kodun altında ders adı görünür (G-068)', () => {
     setup(sample);
     const chip = screen.getAllByRole('button', { name: 'CMPE 305 ekle' })[0]!;
