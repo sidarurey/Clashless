@@ -118,6 +118,11 @@ describe('MyStatus', () => {
     expect(screen.getByTestId('paste-preview')).toHaveTextContent('Henüz müfredat satırı tanınmadı.');
   });
 
+  it('kalan krediyi yazar (K-025)', () => {
+    setup(sample);
+    expect(screen.getByTestId('credits-left')).toHaveTextContent(/^Kalan: \d+(\.\d)? kredi/);
+  });
+
   it('seçmeli çipinde kodun altında ders adı görünür (G-068)', () => {
     setup(sample);
     const chip = screen.getAllByRole('button', { name: 'CMPE 305 ekle' })[0]!;

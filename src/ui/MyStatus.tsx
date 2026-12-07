@@ -413,6 +413,12 @@ export function MyStatus({
                   {p.inProgress > 0 && ` · ${p.inProgress} kredi sürüyor`}
                   <progress max={p.total} value={p.passed} />
                 </label>
+                {/* K-025: kalan kredi */}
+                <p data-testid="credits-left">
+                  {`Kalan: ${Math.round((p.total - p.passed - p.inProgress) * 10) / 10} kredi`}
+                  {p.inProgress > 0 &&
+                    ` (sürenler geçilirse; geçilmezse ${Math.round((p.total - p.passed) * 10) / 10})`}
+                </p>
               </div>
             );
           })()}
