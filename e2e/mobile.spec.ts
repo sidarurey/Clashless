@@ -93,3 +93,17 @@ test('uygulama simgeleri: manifest PNG içerir', async ({ page }) => {
   expect(manifest.icons.some((i: { purpose: string }) => i.purpose === 'maskable')).toBe(true);
   expect((await page.request.get('/icons/apple-touch-icon.png')).status()).toBe(200);
 });
+
+test('uzun plan adı taşmaz: kısaltılır, tamamı title ile görülür (G-100)', async ({ page }) => {
+  const long = 'Çok uzun bir plan adı ki telefonda sığmazW';
+  const input = page.getByLabel('Plan adı');
+  await input.scrollIntoViewIfNeeded();
+  await input.fill(long);
+  await page.getByRole('button', { name: 'Planı kaydet' }).click();
+  const chip = page.locator('.plan-name').first();
+  await expect(chip).toHaveAttribute('title', long.slice(0, 40));
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  const box = await chip.boundingBox();
+  expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+});

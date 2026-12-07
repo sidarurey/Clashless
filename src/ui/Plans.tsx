@@ -27,7 +27,7 @@ export function Plans({ plans, canSave, onSave, onLoad, onDelete, onImport }: Pr
         <ul className="chips">
           {plans.map((p) => (
             <li key={p.name} className="plan-chip">
-              <button type="button" className="chip" onClick={() => onLoad(p.name)}>
+              <button type="button" className="chip plan-name" title={p.name} onClick={() => onLoad(p.name)}>
                 {p.name}
               </button>
               <button

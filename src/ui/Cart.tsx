@@ -44,7 +44,7 @@ export function Cart({
         return (
           <li key={item.courseCode} className={`cart-item c${colorIndex(item.courseCode)}`}>
             <div className="cart-row">
-              <span className="cart-title">
+              <span className="cart-title" title={`${item.courseCode} ${course?.name ?? ''}`.trim()}>
                 <b>{item.courseCode}</b> <span className="muted">{course?.name ?? 'bu dönemde yok'}</span>
               </span>
               <button

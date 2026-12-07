@@ -486,6 +486,14 @@ select {
 .plan-chip {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
+  min-width: 0;
+}
+.plan-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .plans-save {
   display: flex;
@@ -1164,6 +1172,7 @@ button.block {
 }
 .day-name {
   font-size: 0.85rem;
+  overflow-wrap: anywhere;
 }
 .day-warn {
   color: var(--conflict);
