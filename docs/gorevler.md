@@ -17,7 +17,7 @@ gerekiyorsa PR'da nedeni yazılır).
 İlk sıra bitti; sıradaki: aşağıdaki P1 görevleri.
 
 Bitenler: G-180, G-111, G-001, G-002, G-005, G-014, G-149, G-152, G-168, G-027, G-053, G-083, G-028, K-002,
-K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115, G-139, G-163, G-159, G-165, G-068, G-074, G-012, G-065, G-020, G-045, K-053, G-013, G-018, G-019, G-009, G-010, G-023, G-025, G-026.
+K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-116, G-181, G-182, K-041, G-097, G-007, G-154, G-112, G-113, G-114, G-115, G-139, G-163, G-159, G-165, G-068, G-074, G-012, G-065, G-020, G-045, K-053, G-013, G-018, G-019, G-009, G-010, G-023, G-025, G-026, G-031, G-030.
 
 ## İncelemeden dersler (ajanlar için; aynı hatayı tekrarlama)
 
@@ -89,7 +89,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
   uyumlu yeni alan). **Test:** solver, urlState geri uyumluluk.
 - **G-029** (P2·S) Günde en fazla N saat ders — tercih + çözücü budaması. **Test:** solver.
 - ✅ (#83) **G-030** (P2·S) Herhangi bir boş gün — "Haftada en az bir boş gün olsun" (hangisi olursa). **Test:** solver.
-- **G-031** (P2·S) Tercihleri sıfırla — varsayılana dön + geri al.
+- ✅ (#82) **G-031** (P2·S) Tercihleri sıfırla — varsayılana dön + geri al.
 - **G-032** (P3·M) Tercih önizlemesi — hızlı tercih çiplerinin yanında "→ 12 program" (worker'da sınırlı, 200 ms bütçe).
 - **G-033** (P2·M) İsteğe bağlı ders önceliği — sepette sırala (yukarı/aşağı); sığmazsa önce en düşük öncelikli
   bırakılır. **Test:** solver drop sırası.

@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import type { Day } from '../data/schema.ts';
-import type { Preferences } from '../solver/solve.ts';
+import { DEFAULT_PREFS, type Preferences } from '../solver/solve.ts';
 import { DAY_NAMES, DAY_SHORT, sessionLabel } from './format.ts';
 import { isCovered, normalizeBlocked } from '../prefs/blocked.ts';
 import { busyFromIcs } from '../prefs/icsBusy.ts';
@@ -14,11 +14,20 @@ interface Props {
   defaultOpen?: boolean;
   /** Dönemde dersi olan hafta sonu günleri: "Boş kalsın"da hafta içinin ardından gösterilir */
   weekendDays?: Day[];
+  /** Varsayılana dön (geri alınabilir) */
+  onReset?(): void;
 }
 
 const WEEKDAYS: Day[] = [0, 1, 2, 3, 4];
 
-export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendDays = [] }: Props) {
+/** Tercihler varsayılanla aynı mı (isteğe bağlı alanlar kapalıysa varsayılan sayılır)? */
+const isDefaultPrefs = (p: Preferences) =>
+  !p.anyFreeDay &&
+  (Object.keys(DEFAULT_PREFS) as (keyof typeof DEFAULT_PREFS)[]).every(
+    (k) => JSON.stringify(p[k]) === JSON.stringify(DEFAULT_PREFS[k]),
+  );
+
+export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendDays = [], onReset }: Props) {
   const [open, setOpen] = useState(defaultOpen);
   const earlyId = useId();
   const lateId = useId();
@@ -150,6 +159,13 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendD
             </option>
           ))}
         </select>
+        {onReset && !isDefaultPrefs(prefs) && (
+          <p>
+            <button type="button" className="link" onClick={onReset}>
+              Tercihleri sıfırla
+            </button>
+          </p>
+        )}
       </fieldset>
     </details>
   );
