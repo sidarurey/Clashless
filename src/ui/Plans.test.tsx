@@ -15,6 +15,22 @@ describe('Plans', () => {
     expect(onSave).toHaveBeenCalledWith('B planı');
   });
 
+  it('ad sınırları: en fazla 40 karakter, boşluk kırpılır, Türkçe ve emoji kalır (G-161)', async () => {
+    const onSave = vi.fn();
+    render(<Plans plans={[]} canSave onSave={onSave} onLoad={() => {}} onDelete={() => {}} />);
+    const input = screen.getByLabelText('Plan adı');
+    const save = screen.getByRole('button', { name: 'Planı kaydet' });
+    await userEvent.type(input, '   ');
+    expect(save).toBeDisabled();
+    await userEvent.clear(input);
+    await userEvent.type(input, 'x'.repeat(60));
+    expect((input as HTMLInputElement).value).toHaveLength(40);
+    await userEvent.clear(input);
+    await userEvent.type(input, '  Güz İşçi Şubesi 🎓  ');
+    await userEvent.click(save);
+    expect(onSave).toHaveBeenCalledWith('Güz İşçi Şubesi 🎓');
+  });
+
   it('aynı ad yazılınca alana bağlı uyarı gösterir (aria-describedby)', async () => {
     render(<Plans plans={plans} canSave onSave={() => {}} onLoad={() => {}} onDelete={() => {}} />);
     const input = screen.getByLabelText('Plan adı');

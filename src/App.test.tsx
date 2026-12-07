@@ -30,6 +30,7 @@ it('başlığı ve resmi-değil notunu gösterir', () => {
   render(<App />);
   expect(screen.getByRole('heading', { name: 'Clashless' })).toBeInTheDocument();
   expect(screen.getByText(/Resmi değildir/)).toBeInTheDocument();
+  expect(screen.getByText(/parola istemez, SIS'e bağlanmaz/)).toBeInTheDocument();
 });
 
 it('dönem yüklenince veri güncelleme tarihini gösterir', async () => {
@@ -55,6 +56,23 @@ it('yakalanmamış hata nazik bir not gösterir (G-156)', async () => {
     window.dispatchEvent(new Event('unhandledrejection'));
   });
   expect(await screen.findByText(/Bir şey ters gitti/)).toBeInTheDocument();
+});
+
+it('eski dönem seçiliyse arşiv bandı (K-058)', async () => {
+  const two = [
+    { id: '2026-2', label: '2026-2027 Bahar', updatedAt: '2026-12-04' },
+    { id: '2026-1', label: '2026-2027 Güz', updatedAt: '2026-12-04' },
+  ];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => ({
+      ok: true,
+      json: async () => (url.endsWith('terms.json') ? two : term),
+    })),
+  );
+  useStore.getState().setTerm('2026-1');
+  render(<App />);
+  expect(await screen.findByTestId('archive-band')).toHaveTextContent('Arşiv dönemi');
 });
 
 it('veri gelirken iskelet görünür, gelince kalkar (G-098)', async () => {

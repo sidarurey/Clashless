@@ -186,3 +186,24 @@ describe('WeeklyGrid: meşgul saat adı (G-047)', () => {
     expect(blocks[0]).toHaveTextContent('İş');
   });
 });
+
+describe('WeeklyGrid: renksiz çakışma (K-087)', () => {
+  it('çakışan hücrede ikon da var', () => {
+    const o = opts[0]!;
+    const sec = course.sections.find((s) => s.id === o.sectionIds[0])!;
+    const slot = {
+      day: sec.sessions[0]!.day,
+      hour: sec.sessions[0]!.hours[0]!,
+      courses: ['CMPE 351', 'XX 101'],
+    };
+    render(<WeeklyGrid options={[o]} courses={[course]} conflictSlots={[slot]} />);
+    expect(screen.getAllByTestId('conflict-icon').length).toBeGreaterThan(0);
+  });
+});
+
+describe('WeeklyGrid: düz metin özet (K-086)', () => {
+  it('gün adı, section ve saat aralığı', () => {
+    render(<WeeklyGrid options={[opts[0]!]} courses={[course]} />);
+    expect(screen.getByTestId('grid-text').textContent).toMatch(/^\S+: CMPE 351\.\S+ \d\d:00–\d\d:00/);
+  });
+});

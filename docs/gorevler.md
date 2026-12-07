@@ -242,8 +242,8 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#65) **G-159** (P1·S) CSP testi — e2e'de konsolda CSP ihlali yok (vercel.json başlığını preview sunucusuna da uygula).
 - **G-160** (P2·S) Yayın sonrası duman testi — main'e gönderimden sonra canlı sitede güvenlik başlıkları ve
   /data/terms.json 200 (GitHub Action, curl; otomatik istek yalnız kendi sitemize).
-- **G-161** (P2·S) Plan adı sınırları — uzunluk ve karakter testi.
-- **G-162** (P2·S) Yapıştırma boyut sınırı — 200 KB üstü reddedilir, açıklamalı.
+- ✅ (#106) **G-161** (P2·S) Plan adı sınırları — uzunluk ve karakter testi.
+- ✅ (#106) **G-162** (P2·S) Yapıştırma boyut sınırı — 200 KB üstü reddedilir, açıklamalı.
 - ✅ (#64) **G-163** (P1·S) Analitik gizlilik testi — track parametrelerinde ders kodu/not yok.
 - **G-164** (P3·S) Ölçümü kapat — ayarlardan analitik/hız ölçümünü kapatma.
 - ✅ (#66) **G-165** (P1·S) Link onayı — paylaşım linki mevcut sepeti ezmeden önce "Bu link şu dersleri içeriyor; yükleyeyim mi?"
@@ -254,12 +254,12 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 
 - **G-167** (P2·M) Lighthouse CI — mobil: performans ≥ 90, erişilebilirlik 100 (preview korumasını aşmadan yerel build).
 - ✅ (#24) **G-168** (P1·S) Dışa aktarmaları tembel yükle — png/ics/advisor dinamik import; ana paket küçülür (ölç).
-- **G-169** (P2·S) Pencereleri tembel yükle — kayıt modu, karşılaştırma.
+- ✅ (#106) **G-169** (P2·S) Pencereleri tembel yükle — kayıt modu, karşılaştırma.
 - **G-170** (P2·S) Font alt kümeleri — latin + latin-ext, kullanılan ağırlıklar.
 - **G-171** (P2·S) Arama gecikmesi — büyük veride 100 ms debounce (küçük veride anında).
 - **G-172** (P2·S) Çözücü kıyas betiği — `npm run bench`; sabit örneklerde süre ve düğüm sayısı, sonuç dosyası.
 - **G-173** (P3·M) Gereksiz render ölçümü ve memo.
-- **G-174** (P2·S) Paket boyutu bütçesi — CI'da ana paket gzip 110 KB'ı aşarsa başarısız.
+- ✅ (#106) **G-174** (P2·S) Paket boyutu bütçesi — CI'da ana paket gzip 110 KB'ı aşarsa başarısız.
 - **G-175** (P3·S) Seçenek önbelleği — çözücüde ders+tercih değişmedikçe.
 - **G-176** (P3·S) Veri ön yükleme — preload.
 
@@ -272,11 +272,11 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#46) **G-181** (P1·S) Bölümünü seç e2e.
 - ✅ (#47) **G-182** (P1·S) QR/paylaşım linki e2e — açılınca aynı (sabitli) program.
 - **G-183** (P2·S) ICS indirme e2e — tatil EXDATE içerikte.
-- **G-184** (P2·S) Link çözücü fuzz — bozuk girdilerde çökme yok.
-- **G-185** (P2·S) Müfredat ayrıştırıcı varyasyonları — CRLF, boş satır, fazla sekme.
+- ✅ (#106) **G-184** (P2·S) Link çözücü fuzz — bozuk girdilerde çökme yok.
+- ✅ (#106) **G-185** (P2·S) Müfredat ayrıştırıcı varyasyonları — CRLF, boş satır, fazla sekme.
 - **G-186** (P2·S) Test yardımcılarını birleştir — tekrar eden `mk`/`course` yardımcıları tek dosyada.
 - **G-187** (P3·S) Test adları Türkçe — kalan İngilizce adlar.
-- **G-188** (P2·S) Playwright raporu CI artefaktı — başarısızlıkta.
+- ✅ (#106) **G-188** (P2·S) Playwright raporu CI artefaktı — başarısızlıkta.
 - **G-189** (P3·S) Ön-commit kancası — lint-staged + prettier.
 - **G-190** (P3·S) TypeScript sıkılığı — `exactOptionalPropertyTypes` değerlendirmesi (rapor + uygulanabilirse PR).
 
@@ -284,7 +284,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 
 - **G-191** (P2·S) Paylaşılan plan bandı — "Bu bir arkadaşının planı; kendi sepetine kopyala".
 - **G-192** (P3·M) Arkadaşla aynı section — iki paylaşım linkini karşılaştır, ortak derslerde aynı section'ı öner.
-- **G-193** (P2·S) Danışman metninde AKTS ve ön koşul uyarıları.
+- ✅ (#106) **G-193** (P2·S) Danışman metninde AKTS ve ön koşul uyarıları.
 - **G-194** (P3·S) Danışmana e-posta — `mailto:` konu ve gövdeyle (alıcı boş).
 
 ## K. Belgeler ve görünürlük
@@ -347,7 +347,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
   "Saati değişen dersler" notu (kayıtlı planı etkiliyorsa).
 - **K-054** (P2·S) Kapsam göstergesi — hangi bölümlerin verisi var/eksik.
 - **K-057** (P3·S) Düzeltme geçmişi — veri düzeltmeleri CHANGELOG'da.
-- **K-058** (P2·S) Arşiv dönemi etiketi — eski dönem seçilince "arşiv" bandı.
+- ✅ (#106) **K-058** (P2·S) Arşiv dönemi etiketi — eski dönem seçilince "arşiv" bandı.
 - **K-061** (P2·M · engelli: iletişim kanalı kararı) Bağlamlı hata bildirimi — ders/section bilgisi kullanıcı onayıyla.
 - **K-065** (P3·S) Kişisel zorluk notu — cihazda, genel puandan ayrı.
 - **K-071** (P2·S) Salt okunur paylaşım — alıcı önce görür, "Kendi sepetime kopyala" ile alır (G-165 ile).
@@ -355,20 +355,20 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-074** (P3·L) Ortak boş saat bulucu — birden çok paylaşım linkinden kesişen boş saatler (dersler gösterilmez).
 - ✅ (#30) **K-077** (P1·S) Plan dosyası — planları JSON olarak dışa/içe aktar (öğrenci notu girmez).
 - **K-079** (P2·S) QR içerik özeti — QR'ın yanında linkte ne olduğu.
-- **K-080** (P2·S) Planı kopyala — "A planı (kopya)".
+- ✅ (#106) **K-080** (P2·S) Planı kopyala — "A planı (kopya)".
 - **K-081** (P2·M) İlk kullanım sihirbazı — yapıştır / bölüm seç / sadece ara yolları.
 - **K-082** (P3·S) Örnek senaryolar — örnek dönemde 3 farklı örnek öğrenci (alttanlı, yeni başlayan, son sınıf).
 - **K-083** (P2·S) Takılma yardımı — "program çıkmıyor" durumuna kısa SSS bağlantısı.
 - **K-084** (P2·S) Section/paket sözlüğü — kısa açıklama ipuçları.
 - **K-085** (P3·S) Tam klavye — kısayollar (G-105 ile).
-- **K-086** (P2·S) Metin program özeti — ekran okuyucu için gün gün düz metin.
-- **K-087** (P2·S) Renksiz çakışma — çakışmada desen ve ikon.
-- **K-089** (P2·S) Yakınlaştırma — G-120 ile birlikte.
+- ✅ (#106) **K-086** (P2·S) Metin program özeti — ekran okuyucu için gün gün düz metin.
+- ✅ (#106) **K-087** (P2·S) Renksiz çakışma — çakışmada desen ve ikon.
+- ✅ (#106) **K-089** (P2·S) Yakınlaştırma — G-120 ile birlikte.
 - **K-091** (P2·S) Paylaşım alanları — linke tercihleri ekle/ekleme seçimi.
 - ✅ (#31) **K-093** (P1·S) Cihazdaki verilerim — plan, favori, kayıt işareti, ders durumu: liste ve tek tek silme.
 - ✅ (#33) **K-094** (P1·S) Tümünü temizle — tek düğme, onaylı (paylaşılan cihaz için).
 - **K-095** (P2·S) Yapıştırma önizlemesi — tanınan satır sayısı, tanınmayanlar (yerelde).
-- **K-098** (P2·S) SIS sınırı notu — "Clashless parola istemez, kayıt yapmaz" kısa metin.
+- ✅ (#106) **K-098** (P2·S) SIS sınırı notu — "Clashless parola istemez, kayıt yapmaz" kısa metin.
 - **K-100** (P3·S) Veri akışı diyagramı — gizlilik sayfasında.
 - **K-102** (P2·M) Resmi dosya şeması — üniversite CSV/JSON verirse içe aktarma ve doğrulama.
 - **K-104** (P3·S) Danışman görünümü — yazdırılabilir özet (ön koşul, AKTS, onaylar).

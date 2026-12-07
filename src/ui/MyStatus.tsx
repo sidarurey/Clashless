@@ -45,6 +45,9 @@ export interface ProgramChoice {
   semester: 'GÜZ' | 'BAHAR';
 }
 
+/** G-162: yapıştırma üst sınırı (karakter) */
+const MAX_PASTE = 200 * 1024;
+
 export function MyStatus({
   term,
   text,
@@ -101,6 +104,13 @@ export function MyStatus({
   const sugg = useMemo(() => (status ? buildSuggestions(status, term) : null), [status, term]);
 
   const load = (input: string, rememberIt: boolean) => {
+    // G-162: aşırı büyük yapıştırma (yanlış sayfa ya da tüm site) tarayıcıyı yormasın
+    if (input.length > MAX_PASTE) {
+      setError(
+        `Yapıştırılan metin çok uzun (${Math.round(input.length / 1024)} KB; sınır 200 KB). Yalnız Mevcut Müfredat sekmesini kopyala.`,
+      );
+      return;
+    }
     const rows = parseCurriculum(input);
     if (rows.length === 0) {
       setError(

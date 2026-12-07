@@ -52,6 +52,8 @@ interface Actions {
   markAutoAdded(key: string): void;
   loadPlan(name: string): void;
   deletePlan(name: string): void;
+  /** K-080: "A planı (kopya)", gerekirse "(kopya 2)" */
+  copyPlan(name: string): void;
   reset(): void;
   /** Geri al: önceki sepeti olduğu gibi koy */
   setCart(cart: CartItem[]): void;
@@ -163,6 +165,20 @@ export const useStore = create<State & Actions>()(
           }),
         markAutoAdded: (key) =>
           set((s) => (s.autoAdded.includes(key) ? s : { autoAdded: [...s.autoAdded, key] })),
+        copyPlan: (name) =>
+          set((s) => {
+            const src = s.savedPlans.find((p) => p.name === name);
+            if (!src) return s;
+            const taken = new Set(s.savedPlans.map((p) => p.name));
+            let copy = `${name} (kopya)`;
+            for (let n = 2; taken.has(copy); n++) copy = `${name} (kopya ${n})`;
+            return {
+              savedPlans: [
+                ...s.savedPlans,
+                { ...structuredClone(src), name: copy, savedAt: new Date().toISOString() },
+              ],
+            };
+          }),
         deletePlan: (name) => set((s) => ({ savedPlans: s.savedPlans.filter((p) => p.name !== name) })),
         reset: () => set(initial()),
         setCart: (cart) => set({ cart: structuredClone(cart) }),

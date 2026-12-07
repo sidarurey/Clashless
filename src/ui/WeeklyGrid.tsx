@@ -78,6 +78,25 @@ export function WeeklyGrid({ options, courses, conflictSlots = [], blocked = [],
 
   return (
     <div className="grid-wrap">
+      {/* K-086: ekran okuyucu için gün gün düz metin özet */}
+      <p className="sr-only" data-testid="grid-text">
+        {days
+          .map((d) => {
+            const items: string[] = [];
+            for (const o of options)
+              for (const id of o.sectionIds) {
+                const sec = sectionById.get(id);
+                for (const x of sec?.sessions ?? [])
+                  if (x.day === d)
+                    items.push(
+                      `${id} ${hourLabel(Math.min(...x.hours))}–${hourLabel(Math.max(...x.hours) + 1)}`,
+                    );
+              }
+            return items.length ? `${DAY_NAMES[d]}: ${items.join(', ')}.` : '';
+          })
+          .filter(Boolean)
+          .join(' ')}
+      </p>
       <table className="week">
         <caption className="sr-only">Haftalık ders programı</caption>
         <thead>
@@ -115,7 +134,15 @@ export function WeeklyGrid({ options, courses, conflictSlots = [], blocked = [],
                     className={`week-cell${span > 1 ? ' week-span' : ''}`}
                     rowSpan={span > 1 ? span : undefined}
                   >
-                    {isConflict && <span className="sr-only">çakışma</span>}
+                    {isConflict && (
+                      <>
+                        {/* K-087: renk görmeden de çakışma: desen + ikon */}
+                        <span className="week-conflict-icon" aria-hidden="true" data-testid="conflict-icon">
+                          ⚠
+                        </span>
+                        <span className="sr-only">çakışma</span>
+                      </>
+                    )}
                     {entries.length === 0 &&
                       blocked
                         .filter((b) => b.day === d && b.from <= h && h <= b.to)

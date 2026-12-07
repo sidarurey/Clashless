@@ -13,6 +13,7 @@
     "format": "prettier --write .",
     "e2e": "playwright test",
     "bookmarklet": "tsx tools/bookmarklet/build.ts",
+    "size": "node tools/size-budget.mjs",
     "merge": "tsx tools/merge-term.ts",
     "demo": "tsx tools/demo/build-demo.ts",
     "icons": "node tools/icons.mjs",
