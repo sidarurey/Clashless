@@ -10,6 +10,7 @@ import { useTerm } from './data/useTerm.ts';
 import { useTerms } from './data/useTerms.ts';
 import type { SolveRequest } from './solver/solve.ts';
 import { fitsSchedule, scheduleKey, sortSchedules, weekendDays, type SortKey } from './solver/stats.ts';
+import { loadSortKey, saveSortKey } from './ui/sortPref.ts';
 import { Compare } from './ui/Compare.tsx';
 import { useSolver } from './solver/useSolver.ts';
 import { useStore } from './state/store.ts';
@@ -204,7 +205,12 @@ export default function App() {
     [term, courses, store.cart, store.prefs],
   );
   const solver = useSolver(req);
-  const [sortKey, setSortKey] = useState<SortKey>('puan');
+  const [sortKey, setSortKeyState] = useState<SortKey>(loadSortKey);
+  const setSortKey = (k: SortKey) => {
+    setSortKeyState(k);
+    saveSortKey(k);
+  };
+
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [regMode, setRegMode] = useState(false);
