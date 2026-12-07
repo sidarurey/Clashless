@@ -336,6 +336,14 @@ export function RegistrationMode({
             onClick={() => copy(registrationList(schedule.options, { retakes, electives }), 'Liste')}
           >
             Tümünü kopyala
+          </button>{' '}
+          <button
+            type="button"
+            className="secondary regmode-print"
+            {...tip('Listeyi ve QR kodunu tek sayfa, büyük yazıyla yazdırır')}
+            onClick={() => window.print()}
+          >
+            Yazdır
           </button>
         </p>
         <p className="sr-only" role="status">

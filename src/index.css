@@ -2408,3 +2408,46 @@ body {
     display: none;
   }
 }
+
+/* Kayıt günü listesini yazdır (G-007): yalnız liste ve QR, tek sayfa, büyük yazı */
+@media print {
+  body:has(.regmode) .app > :not(.regmode) {
+    display: none !important;
+  }
+  .regmode {
+    position: static;
+    overflow: visible;
+    padding: 0;
+    background: #fff;
+    color: #000;
+  }
+  .regmode-inner {
+    max-width: none;
+    font-size: 14pt;
+  }
+  .regmode-head > :not(h2),
+  .regmode-progress,
+  .regmode-next,
+  .regmode-checks,
+  .regmode-help,
+  .regmode .undo,
+  .regmode button:not(.regmode-code),
+  .regmode-complete,
+  .regmode-code-icon,
+  .regmode-qr .muted {
+    display: none !important;
+  }
+  .regmode-code {
+    border: 0;
+    background: none;
+    color: #000;
+    font-weight: 700;
+    padding: 0;
+  }
+  .regmode-list li {
+    break-inside: avoid;
+  }
+  .regmode-qr {
+    break-inside: avoid;
+  }
+}
