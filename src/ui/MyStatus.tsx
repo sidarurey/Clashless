@@ -87,6 +87,10 @@ export function MyStatus({
     );
   const [skipped, setSkipped] = useState<string[]>([]);
   const nameOf = useMemo(() => new Map(term.courses.map((c) => [c.code, c.name])), [term]);
+  const ectsOf = useMemo(
+    () => new Map(term.courses.filter((c) => c.ects).map((c) => [c.code, c.ects!])),
+    [term],
+  );
   const diffOf = useMemo(
     () => new Map(term.courses.filter((c) => c.difficulty).map((c) => [c.code, c.difficulty!.overall])),
     [term],
@@ -268,6 +272,11 @@ export function MyStatus({
             <p className="small">
               <span className="chip chip-done">{`✓ ${has} bu boşluğu dolduruyor`}</span>
             </p>
+            {ectsOf.has(has) && ectsOf.get(has)! < e.credits && (
+              <p className="small warn" data-testid="credit-mismatch">
+                {`Boşluk ${e.credits} kr, ${has} ${ectsOf.get(has)} kr: kalan ${e.credits - ectsOf.get(has)!} kr için danışmanına sor.`}
+              </p>
+            )}
             {onSwap && (
               <div className="chips">
                 <span className="muted small">Değiştir:</span>
