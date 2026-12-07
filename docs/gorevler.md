@@ -257,7 +257,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#106) **G-169** (P2·S) Pencereleri tembel yükle — kayıt modu, karşılaştırma.
 - **G-170** (P2·S) Font alt kümeleri — latin + latin-ext, kullanılan ağırlıklar.
 - ✅ (#107) **G-171** (P2·S) Arama gecikmesi — büyük veride 100 ms debounce (küçük veride anında).
-- **G-172** (P2·S) Çözücü kıyas betiği — `npm run bench`; sabit örneklerde süre ve düğüm sayısı, sonuç dosyası.
+- ✅ (#108) **G-172** (P2·S) Çözücü kıyas betiği — `npm run bench`; sabit örneklerde süre ve düğüm sayısı, sonuç dosyası.
 - **G-173** (P3·M) Gereksiz render ölçümü ve memo.
 - ✅ (#106) **G-174** (P2·S) Paket boyutu bütçesi — CI'da ana paket gzip 110 KB'ı aşarsa başarısız.
 - **G-175** (P3·S) Seçenek önbelleği — çözücüde ders+tercih değişmedikçe.
