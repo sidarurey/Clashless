@@ -38,6 +38,15 @@ it('dönem yüklenince veri güncelleme tarihini gösterir', async () => {
   expect(await screen.findByText('Veri güncellemesi: 4 Aralık 2026')).toBeInTheDocument();
 });
 
+it('sepet boşken "Ders ekle" arama kutusuna odaklar (G-084)', async () => {
+  mockFetch();
+  render(<App />);
+  await screen.findByTestId('empty-program');
+  Element.prototype.scrollIntoView = vi.fn();
+  screen.getByRole('button', { name: 'Ders ekle' }).click();
+  expect(document.activeElement).toBe(screen.getByRole('searchbox'));
+});
+
 it('veri gelirken iskelet görünür, gelince kalkar (G-098)', async () => {
   let release!: () => void;
   const gate = new Promise<void>((r) => (release = r));

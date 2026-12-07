@@ -154,7 +154,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 ## D. Telefon ve arayüz
 
 - ✅ (#27) **G-083** (P1·S) Alt çubukta etkin bölüm — görünen bölüm vurgulu (IntersectionObserver), `aria-current`.
-- **G-084** (P2·S) Program sekmesi boşken neden — "Ders ekle" kısa yönlendirmesi.
+- ✅ (#96) **G-084** (P2·S) Program sekmesi boşken neden — "Ders ekle" kısa yönlendirmesi.
 - **G-085** (P3·S) Bugün vurgusu — gün gün listede bugün (dönem içindeyse).
 - ✅ (#95) **G-086** (P2·S) Boşluk satırı — gün gün listede "2 saat boşluk".
 - **G-087** (P2·S) Çakışma birleşik — gün gün listede çakışan dersler tek uyarı kartında.
