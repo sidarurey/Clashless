@@ -37,7 +37,7 @@ describe('kolay seçmeli ve hızlı kurulum', () => {
   it('müfredat önerilerinin hepsini tek tıkla ekler', async () => {
     const onAdd = vi.fn();
     render(<MyStatus {...props} onAdd={onAdd} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Hepsini ekle (2 ders)' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Önerilenlerle program kur (2 ders)' }));
     expect(onAdd.mock.calls).toEqual([
       ['CMPE 302', true],
       ['CMPE 312', true],

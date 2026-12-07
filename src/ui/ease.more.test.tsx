@@ -45,7 +45,7 @@ describe('öneriler: sığma ve ön koşul', () => {
     const warnFor = (code: string) =>
       code === 'CMPE 312' ? 'Ön koşul CMPE 211 ders durumunda görünmüyor' : null;
     render(<MyStatus {...props} onAdd={onAdd} warnFor={warnFor} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Hepsini ekle (1 ders)' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Önerilenlerle program kur (1 ders)' }));
     expect(onAdd.mock.calls).toEqual([['CMPE 302', true]]);
     expect(screen.getByText(/CMPE 312 ön koşulu eksik göründüğü için eklenmedi/)).toBeInTheDocument();
   });
