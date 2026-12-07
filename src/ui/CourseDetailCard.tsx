@@ -4,11 +4,21 @@ import { unlocks } from '../student/progress.ts';
 const LABEL: Record<string, string> = { 'Ara Sınav': 'Ara sınav', 'Dönem Sonu Sınavı': 'Final' };
 
 /** Dersin ECTS ayrıntısı: not dağılımı, devam şartı, haftalık konular, ön koşul ve geçince açılan dersler. */
-export function CourseDetailCard({ course, courses }: { course: Course; courses: Course[] }) {
+export function CourseDetailCard({
+  course,
+  courses,
+  electiveLists = [],
+}: {
+  course: Course;
+  courses: Course[];
+  /** G-081: dersin geçtiği seçmeli listeleri */
+  electiveLists?: { name: string; codes: string[] }[];
+}) {
   const d = course.detail;
   const prereq = course.prereqText ?? d?.prereqText;
   const opens = unlocks(course.code, courses);
-  if (!d && !prereq && opens.length === 0)
+  const lists = electiveLists.filter((l) => l.codes.includes(course.code)).map((l) => l.name);
+  if (!d && !prereq && opens.length === 0 && lists.length === 0)
     return <p className="muted small">Bu dersin ayrıntısı henüz eklenmedi.</p>;
   return (
     <div className="course-detail">
@@ -21,6 +31,7 @@ export function CourseDetailCard({ course, courses }: { course: Course; courses:
       {d?.policyText && <p className="small">{d.policyText}</p>}
       {prereq && <p className="small">{`Ön koşul: ${prereq}`}</p>}
       {opens.length > 0 && <p className="small">{`Geçince açılır: ${opens.join(', ')}`}</p>}
+      {lists.length > 0 && <p className="small">{`Seçmeli listeleri: ${lists.join(', ')}`}</p>}
       {d && d.weeklyTopics.length > 0 && (
         <details>
           <summary className="small">Haftalık konular ({d.weeklyTopics.length})</summary>

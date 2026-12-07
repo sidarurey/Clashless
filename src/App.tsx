@@ -584,7 +584,7 @@ export default function App() {
                   {c && (
                     <details className="cart-more">
                       <summary className="small">Ders ayrıntısı</summary>
-                      <CourseDetailCard course={c} courses={courses} />
+                      <CourseDetailCard course={c} courses={courses} electiveLists={term?.electiveLists} />
                     </details>
                   )}
                 </>
