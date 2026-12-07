@@ -165,7 +165,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#103) **G-092** (P2·S) Yapışkan arama — telefonda arama yazarken kutu üstte sabit.
 - **G-093** (P3·M) Kaydırarak sil — sepette sola kaydır = çıkar (geri al ile).
 - **G-094** (P3·S) Yatay ekran — tablo tam genişlik.
-- **G-095** (P2·S) Veriyi yenile — önbellek yerine ağdan çek düğmesi (footer).
+- ✅ (#104) **G-095** (P2·S) Veriyi yenile — önbellek yerine ağdan çek düğmesi (footer).
 - **G-096** (P3·S) Kompakt boş durum — telefonda 3 adım kartları.
 - ✅ (#56) **G-097** (P1·M) Tek bildirim bileşeni (toast) — kopyalandı/geri al/hata tek yerden, aria-live tek kaynak.
 - ✅ (#90) **G-098** (P2·S) İskelet yükleme — veri gelirken.

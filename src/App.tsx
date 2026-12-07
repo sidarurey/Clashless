@@ -13,6 +13,7 @@ import { fitsSchedule, scheduleKey, sortSchedules, weekendDays, type SortKey } f
 import { loadSortKey, saveSortKey } from './ui/sortPref.ts';
 import { Compare } from './ui/Compare.tsx';
 import { BUILD_DATE, BUILD_ID } from './ui/errorDetail.ts';
+import { refreshData } from './ui/refreshData.ts';
 import { daysAgo, daysAgoText, scrollBehavior } from './ui/format.ts';
 import { useSolver } from './solver/useSolver.ts';
 import { useStore } from './state/store.ts';
@@ -871,6 +872,11 @@ export default function App() {
             {daysAgoText(daysAgo(term.updatedAt)!)}
           </p>
         )}
+        <p>
+          <button type="button" className="link" onClick={() => void refreshData()}>
+            Veriyi yenile
+          </button>
+        </p>
         <p className="muted small" data-testid="build-info">{`Sürüm ${BUILD_ID} · ${BUILD_DATE}`}</p>
         <p>
           <a href="/yer-imi.html">Bölümünün dersleri eksik mi? Ekle</a>
