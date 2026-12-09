@@ -2,6 +2,7 @@ import { FIRST_HOUR, type Course, type Day } from '../data/schema.ts';
 import { emptyMask, orMask, overlapCount, overlapSlots, type WeekMask } from './masks.ts';
 import { buildOptions, type CourseOption } from './options.ts';
 import { dayWeight, scoreSchedule } from './score.ts';
+import { campusChanges } from './stats.ts';
 
 export interface CartItem {
   courseCode: string;
@@ -40,6 +41,8 @@ export interface Preferences {
   maxDailyHours?: number | null;
   /** K-014: arka arkaya en fazla bu kadar saat ders; null/yok = sınır yok */
   maxConsecutive?: number | null;
+  /** K-016: arada mola olmadan kampüs değiştiren program kabul edilmez */
+  campusBuffer?: boolean;
 }
 
 export const DEFAULT_PREFS: Preferences = {
@@ -267,6 +270,7 @@ export function solve(req: SolveRequest): SolveResult {
       if (prefs.maxConsecutive && overConsecutive(mask, prefs.maxConsecutive)) return;
       if (depth === n) {
         if (conflicts < minConflicts) return;
+        if (prefs.campusBuffer && campusChanges(chosen, req.courses).length) return;
         found++;
         const score = scoreSchedule(mask, prefs) + conflicts * CONFLICT_PENALTY;
         if (score >= worst()) prunedWhileFull = true;

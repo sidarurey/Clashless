@@ -666,6 +666,7 @@ export default function App() {
                 anyFreeDay: false,
                 maxDailyHours: null,
                 maxConsecutive: null,
+                campusBuffer: false,
               });
               offerUndo('Tercihler varsayılana döndü.', () => store.setPrefs(before));
             }}

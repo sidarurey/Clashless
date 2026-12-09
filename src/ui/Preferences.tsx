@@ -26,6 +26,7 @@ const isDefaultPrefs = (p: Preferences) =>
   !p.anyFreeDay &&
   !p.maxDailyHours &&
   !p.maxConsecutive &&
+  !p.campusBuffer &&
   (Object.keys(DEFAULT_PREFS) as (keyof typeof DEFAULT_PREFS)[]).every(
     (k) => JSON.stringify(p[k]) === JSON.stringify(DEFAULT_PREFS[k]),
   );
@@ -155,6 +156,14 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendD
             onChange={(e) => onChange({ anyFreeDay: e.target.checked })}
           />
           Haftada en az bir boş gün olsun (hangisi olursa)
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={Boolean(prefs.campusBuffer)}
+            onChange={(e) => onChange({ campusBuffer: e.target.checked })}
+          />
+          Kampüs değiştirirken arada mola olsun
         </label>
         <BlockedTimes prefs={prefs} onChange={onChange} />
         <label htmlFor={dailyId}>Günde en fazla ders</label>
