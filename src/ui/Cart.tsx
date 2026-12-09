@@ -16,6 +16,8 @@ interface Props {
   onCrossLab(code: string, value: boolean): void;
   onPin(code: string, sectionId: string): void;
   onExclude(code: string, sectionId: string): void;
+  /** G-033: isteğe bağlı dersin önceliğini değiştir (-1 yukarı, +1 aşağı) */
+  onMove?(code: string, dir: -1 | 1): void;
   /** Ders başına ek bilgi (zorluk rozeti vb.). */
   extra?: (code: string) => ReactNode;
 }
@@ -29,8 +31,10 @@ export function Cart({
   onCrossLab,
   onPin,
   onExclude,
+  onMove,
   extra,
 }: Props) {
+  const optionalCodes = items.filter((i) => !i.required).map((i) => i.courseCode);
   const [open, setOpen] = useState<string | null>(null);
   const byCode = new Map(courses.map((c) => [c.code, c]));
 
@@ -60,6 +64,30 @@ export function Cart({
               >
                 {item.required ? 'Zorunlu' : 'İsteğe bağlı'}
               </button>
+              {onMove && !item.required && optionalCodes.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className="icon"
+                    aria-label={`${item.courseCode} önceliğini yükselt`}
+                    disabled={optionalCodes[0] === item.courseCode}
+                    {...tip('Sığmazsa daha geç bırakılır')}
+                    onClick={() => onMove(item.courseCode, -1)}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    className="icon"
+                    aria-label={`${item.courseCode} önceliğini düşür`}
+                    disabled={optionalCodes.at(-1) === item.courseCode}
+                    {...tip('Sığmazsa önce bu bırakılır')}
+                    onClick={() => onMove(item.courseCode, 1)}
+                  >
+                    ↓
+                  </button>
+                </>
+              )}
               <button
                 type="button"
                 className="icon"

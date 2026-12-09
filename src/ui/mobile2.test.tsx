@@ -207,3 +207,34 @@ describe('WeeklyGrid: düz metin özet (K-086)', () => {
     expect(screen.getByTestId('grid-text').textContent).toMatch(/^\S+: CMPE 351\.\S+ \d\d:00–\d\d:00/);
   });
 });
+
+describe('Results: yedeksiz dersler (K-019)', () => {
+  it('başka section takımı olmayan dersi yazar', () => {
+    const two = { ...result, schedules: result.schedules.slice(0, 2) };
+    render(<Results result={two} courses={[course]} index={0} onIndex={() => {}} />);
+    // Tek dersli programlarda iki program birbirinin yedeğidir: yedeksiz ders yok.
+    expect(screen.queryByTestId('fragile')).toBeNull();
+  });
+  it('bir dersin yedeği yoksa onu yazar', async () => {
+    const { course: mk, sec: sc } = await import('../test-data/courses.ts');
+    const a = mk('A 101', [sc('A 101', '01', [[0, [9]]]), sc('A 101', '02', [[1, [9]]])]);
+    const b = mk('B 101', [sc('B 101', '01', [[2, [9]]])]);
+    const [a1, a2] = buildOptions(a);
+    const [b1] = buildOptions(b);
+    const r: SolveResult = {
+      schedules: [
+        { options: [a1!, b1!], droppedCourses: [], conflictSlots: [], score: 0 },
+        { options: [a2!, b1!], droppedCourses: [], conflictSlots: [], score: 1 },
+      ],
+      truncated: false,
+      elapsedMs: 1,
+    };
+    render(<Results result={r} courses={[a, b]} index={0} onIndex={() => {}} />);
+    expect(screen.getByTestId('fragile')).toHaveTextContent('Yedeksiz: B 101.');
+  });
+  it('tek program varsa uyarı gösterilmez', () => {
+    const one = { ...result, schedules: result.schedules.slice(0, 1) };
+    render(<Results result={one} courses={[course]} index={0} onIndex={() => {}} />);
+    expect(screen.queryByTestId('fragile')).toBeNull();
+  });
+});

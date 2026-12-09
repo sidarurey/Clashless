@@ -91,7 +91,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#83) **G-030** (P2·S) Herhangi bir boş gün — "Haftada en az bir boş gün olsun" (hangisi olursa). **Test:** solver.
 - ✅ (#82) **G-031** (P2·S) Tercihleri sıfırla — varsayılana dön + geri al.
 - **G-032** (P3·M) Tercih önizlemesi — hızlı tercih çiplerinin yanında "→ 12 program" (worker'da sınırlı, 200 ms bütçe).
-- **G-033** (P2·M) İsteğe bağlı ders önceliği — sepette sırala (yukarı/aşağı); sığmazsa önce en düşük öncelikli
+- ✅ (#110) **G-033** (P2·M) İsteğe bağlı ders önceliği — sepette sırala (yukarı/aşağı); sığmazsa önce en düşük öncelikli
   bırakılır. **Test:** solver drop sırası.
 - **G-034** (P3·M) "En az N isteğe bağlı ders" — çözücü bu sayının altına inmesin.
 - **G-035** (P2·M) Çift değişiklik önerisi — tek değişiklik program çıkarmıyorsa "X'i bırak + öğle arasını kapat" gibi
@@ -123,7 +123,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#103) **G-057** (P2·S) "Boşluğuma uyan seçmeliler" süzgeci — ders durumu yüklüyken.
 - **G-058** (P3·S) İngilizce ad araması — veri varsa.
 - **G-059** (P3·M) Yazım toleransı — tek harf hatasında "Bunu mu demek istedin: CMPE 351".
-- **G-060** (P2·M) Arama sonuçlarında ok tuşları — listbox deseni, Enter ekler. **Test:** klavye.
+- ✅ (#110) **G-060** (P2·M) Arama sonuçlarında ok tuşları — listbox deseni, Enter ekler. **Test:** klavye.
 - **G-061** (P3·S) Son eklenen dersler — cihazda 5 ders, tek dokunuşla tekrar ekle.
 - ✅ (#40) **G-062** (P1·M) Ders durumu tablosu — yıl/dönem, ders, not, durum (geçti/tekrar alınabilir/alttan/sürüyor); yalnız
   tarayıcıda. **Test:** fixture ile satırlar.
@@ -144,7 +144,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-075** (P3·S) Kalınan seçmeli karşılaştırması — yeniden açılan boşlukta "aynı dersi tekrar al" ile listedeki
   diğer dersler zorluk ve sığma yönünden yan yana.
 - **G-076** (P3·S) İngilizce SIS metni — başlık/not çeşitlemeleri (örnek gelince).
-- **G-077** (P2·M) Konu araması — haftalık konularda ara ("SQL" → CMPE 351).
+- ✅ (#110) **G-077** (P2·M) Konu araması — haftalık konularda ara ("SQL" → CMPE 351).
 - **G-078** (P3·S) Zorluk bileşen çubukları — ara/final/proje.
 - ✅ (#102) **G-079** (P2·S) Zorluk süzgeci — "zorluk ≤ 5".
 - ✅ (#103) **G-080** (P2·S) İlk 3 — "Programına sığan en kolay 3 seçmeli" kısa satırı.
@@ -310,7 +310,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - ✅ (#29) **K-002** (P1·S) Sıradaki ders kartı — kayıt modunda işaretlenmemiş ilk ders büyük kartta, kopyala düğmeleriyle.
 - ✅ (#109) **K-003** (P2·S) SIS hata türüne göre yol — "Section dolu / kota / ön koşul / zaman çakışması" seçilince ne yapılacağı
   kısa yönerge (alternatif, danışman, başka section).
-- **K-004** (P2·M) Yedek zinciri — her ders için 1., 2., 3. yedek, programın geri kalanını en az bozana göre sıralı.
+- ✅ (#110) **K-004** (P2·M) Yedek zinciri — her ders için 1., 2., 3. yedek, programın geri kalanını en az bozana göre sıralı.
 - **K-005** (P2·M · engelli: paket verisi) Paket bütünlüğü — dönem paketindeki derslerin hepsi listede mi.
 - ✅ (#41) **K-007** (P1·S) Kayıt öncesi son kontrol — zorunlu, seçmeli boşluk, AKTS sınırı, ön koşul ve onay gereken çakışma tek
   listede (✓/⚠).
@@ -321,11 +321,11 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-015** (P3·S) Kampüste kalma süresi sınırı — ilk dersten son derse en fazla N saat.
 - ✅ (#109) **K-016** (P2·S) Kampüs geçiş tamponu — molasız kampüs değişimini sert kısıt yapma seçeneği.
 - **K-018** (P2·M) Gün bazında saat aralığı — her gün için ayrı en erken/en geç saat.
-- **K-019** (P2·M) Program dayanıklılığı — her dersin kaç yedeği var; az yedekli programı işaretle.
+- ✅ (#110) **K-019** (P2·M) Program dayanıklılığı — her dersin kaç yedeği var; az yedekli programı işaretle.
 - **K-020** (P2·S) En küçük değişiklik — program yoksa tek ya da iki değişiklikle çözüm (G-035 ile birlikte).
 - **K-021** (P3·L) Çok dönemli taslak — ön koşul zinciriyle gelecek dönemler (yalnız tahmin, uyarılı).
 - **K-022** (P2·M · engelli: örnek) Çift anadal/yandal senaryosu.
-- **K-023** (P2·M) Ön koşul haritası — dersin açtığı dersler zinciri görsel (SVG).
+- ✅ (#110) **K-023** (P2·M) Ön koşul haritası — dersin açtığı dersler zinciri görsel (SVG).
 - **K-024** (P3·S) Kritik yol uyarısı — en çok dersi kilitleyen eksik ön koşul.
 - ✅ (#108) **K-025** (P2·S) Kalan kredi — müfredata göre tamamlanan/kalan (mevcut ilerlemeyi genişletir).
 - **K-028** (P3·S) Alttan dersin etkisi — sonraki dönemlerde kilitlediği dersler.

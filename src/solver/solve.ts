@@ -120,6 +120,8 @@ export interface SolveResult {
 
 const CONFLICT_PENALTY = 10;
 const TIME_BUDGET_MS = 1500;
+/** G-033: isteğe bağlı ders bırakma cezası (öncelik sırası başına); tercih puanlarından büyük */
+const DROP_PRIORITY = 1000;
 
 export function allowedOptions(course: Course, item: CartItem, prefs: Preferences): CourseOption[] {
   const early = prefs.earliestHour === null ? 0 : (1 << Math.max(0, prefs.earliestHour - FIRST_HOUR)) - 1;
@@ -240,7 +242,7 @@ export function solve(req: SolveRequest): SolveResult {
   };
 
   /** true = bu arama kendi süresi dolduğu için yarıda kaldı */
-  const search = (subset: typeof items, dropped: string[], deadline: number): boolean => {
+  const search = (subset: typeof items, dropped: string[], deadline: number, dropPenalty = 0): boolean => {
     const n = subset.length;
     if (subset.some((x) => x.options.length === 0)) return false;
     const used = new Array<boolean>(n).fill(false);
@@ -261,7 +263,7 @@ export function solve(req: SolveRequest): SolveResult {
         return;
       }
       const days = popDays(mask);
-      if (conflicts * CONFLICT_PENALTY + days * dw >= worst()) {
+      if (dropPenalty + conflicts * CONFLICT_PENALTY + days * dw >= worst()) {
         prunedWhileFull = true; // liste dolu ve bu dalda daha fazla (daha kötü olmayan değil) program olabilir
         return;
       }
@@ -272,7 +274,7 @@ export function solve(req: SolveRequest): SolveResult {
         if (conflicts < minConflicts) return;
         if (prefs.campusBuffer && campusChanges(chosen, req.courses).length) return;
         found++;
-        const score = scoreSchedule(mask, prefs) + conflicts * CONFLICT_PENALTY;
+        const score = dropPenalty + scoreSchedule(mask, prefs) + conflicts * CONFLICT_PENALTY;
         if (score >= worst()) prunedWhileFull = true;
         if (score < worst()) {
           const options = [...chosen];
@@ -307,7 +309,10 @@ export function solve(req: SolveRequest): SolveResult {
         }
       }
       // İkinci geçişte yaprakların en az minConflicts çakışması olmalı: alt sınır buna göre sıkılaşır (M2).
-      if (Math.max(conflicts + lbConflicts, minConflicts) * CONFLICT_PENALTY + days * dw >= worst()) {
+      if (
+        dropPenalty + Math.max(conflicts + lbConflicts, minConflicts) * CONFLICT_PENALTY + days * dw >=
+        worst()
+      ) {
         prunedWhileFull = true;
         return;
       }
@@ -349,11 +354,17 @@ export function solve(req: SolveRequest): SolveResult {
       const drop = combos[ci]!;
       const dropSet = new Set(drop);
       const dropped = drop.map((x) => x.item.courseCode).sort((a, b) => a.localeCompare(b, 'tr'));
+      // G-033: sepette üstteki isteğe bağlı ders daha önceliklidir; onu bırakan programlar sonra sıralanır.
+      const dropPenalty = drop.reduce(
+        (n, x) => n + (optional.length - optional.indexOf(x)) * DROP_PRIORITY,
+        0,
+      );
       if (
         search(
           items.filter((x) => !dropSet.has(x)),
           dropped,
           now + share,
+          dropPenalty,
         )
       )
         levelTimedOut = true;

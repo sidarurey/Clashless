@@ -143,3 +143,18 @@ describe('solve — performans', () => {
     expect(r.schedules.length).toBeGreaterThan(0);
   }, 60_000);
 });
+
+describe('isteğe bağlı ders önceliği (G-033)', () => {
+  it('sığmazsa önce sepette alttaki (düşük öncelikli) ders bırakılır', () => {
+    const a = course('A 101', [sec('A 101', '01', [[0, [9]]])]);
+    const b = course('B 101', [sec('B 101', '01', [[0, [9]]])]);
+    const run = (order: string[]) =>
+      solve({
+        courses: [a, b],
+        cart: order.map((c) => ({ courseCode: c, required: false, allowCrossLab: false })),
+        prefs: DEFAULT_PREFS,
+      }).schedules[0]!.droppedCourses;
+    expect(run(['A 101', 'B 101'])).toEqual(['B 101']);
+    expect(run(['B 101', 'A 101'])).toEqual(['A 101']);
+  });
+});

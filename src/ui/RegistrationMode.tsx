@@ -364,10 +364,14 @@ export function RegistrationMode({
                     {(alts.get(o.courseCode) ?? []).length > 0 && (
                       <p className="small">
                         {'Dolarsa: '}
+                        {/* K-004: yedek zinciri; programlar puan sırasında, diğer dersler aynen kalır */}
                         {alts
                           .get(o.courseCode)!
-                          .slice(0, 4)
-                          .map((ids) => ids.map((id) => short(o.courseCode, id)).join(' + '))
+                          .slice(0, 3)
+                          .map(
+                            (ids, k) =>
+                              `${alts.get(o.courseCode)!.length > 1 ? `${k + 1}. ` : ''}${ids.map((id) => short(o.courseCode, id)).join(' + ')}`,
+                          )
                           .join(' · ')}
                       </p>
                     )}

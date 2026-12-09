@@ -37,6 +37,8 @@ interface Actions {
   setTerm(termId: string): void;
   addCourse(code: string, required?: boolean): void;
   removeCourse(code: string): void;
+  /** G-033: isteğe bağlı dersi diğer isteğe bağlılar arasında yukarı/aşağı taşı */
+  moveOptional(code: string, dir: -1 | 1): void;
   toggleRequired(code: string): void;
   setCourseRequired(code: string, required: boolean): void;
   setAllowCrossLab(code: string, value: boolean): void;
@@ -111,6 +113,16 @@ export const useStore = create<State & Actions>()(
               : { cart: [...s.cart, { courseCode: code, required, allowCrossLab: false }] },
           ),
         removeCourse: (code) => set((s) => ({ cart: s.cart.filter((i) => i.courseCode !== code) })),
+        moveOptional: (code, dir) =>
+          set((s) => {
+            const opt = s.cart.map((it, i) => ({ it, i })).filter((x) => !x.it.required);
+            const at = opt.findIndex((x) => x.it.courseCode === code);
+            const other = opt[at + dir];
+            if (at === -1 || !other) return s;
+            const cart = [...s.cart];
+            [cart[opt[at]!.i], cart[other.i]] = [cart[other.i]!, cart[opt[at]!.i]!];
+            return { cart };
+          }),
         toggleRequired: (code) => update(code, (i) => ({ ...i, required: !i.required })),
         setCourseRequired: (code, required) => update(code, (i) => ({ ...i, required })),
         setAllowCrossLab: (code, value) => update(code, (i) => ({ ...i, allowCrossLab: value })),

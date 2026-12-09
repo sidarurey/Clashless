@@ -25,6 +25,8 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits, slo
   const [q, setQ] = useState('');
   const focusTimer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(focusTimer.current), []);
+  const listRef = useRef<HTMLUListElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const id = useId();
   // Kod, ad ve hoca adlarıyla aranır.
   const index = useMemo(
@@ -35,6 +37,8 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits, slo
           c,
           key: searchKey(`${c.code} ${c.name}`),
           people: searchKey([...hocalar].join('|')),
+          // G-077: haftalık konular ("SQL" → CMPE 351)
+          topics: (c.detail?.weeklyTopics ?? []).map((t) => ({ raw: t.topic, key: searchKey(t.topic) })),
           times: courseTimeSummary(c),
         };
       }),
@@ -62,9 +66,12 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits, slo
   const matched =
     key || prefix
       ? index.filter(
-          ({ c, key: k, people }) =>
+          ({ c, key: k, people, topics }) =>
             (!prefix || c.code.split(' ')[0] === prefix) &&
-            (!key || k.includes(key) || (key.length >= 3 && people.includes(key))) &&
+            (!key ||
+              k.includes(key) ||
+              (key.length >= 3 && people.includes(key)) ||
+              (key.length >= 3 && topics.some((t) => t.key.includes(key)))) &&
             !inCart.has(c.code) &&
             !hidden?.has(c.code) &&
             (!onlyFits || !fits || fits(c.code)) &&
@@ -89,6 +96,7 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits, slo
       <label htmlFor={id}>Ders ara</label>
       <input
         id={id}
+        ref={inputRef}
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -107,6 +115,11 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits, slo
           if (e.key === 'Enter' && results[0]) {
             e.preventDefault();
             add(results[0].c.code);
+          }
+          // G-060: aşağı ok ilk sonuca geçer
+          if (e.key === 'ArrowDown' && results[0]) {
+            e.preventDefault();
+            listRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
           }
         }}
         placeholder="Kod, ad ya da hoca: cmpe351, veritabanı…"
@@ -150,12 +163,38 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits, slo
       </p>
       {(key || prefix) && results.length === 0 && <p className="muted">Bu dönemde eşleşen ders yok.</p>}
       {results.length > 0 && (
-        <ul className="results">
-          {results.map(({ c, times }) => (
+        <ul
+          className="results"
+          ref={listRef}
+          onKeyDown={(e) => {
+            // G-060: ok tuşlarıyla sonuçlar arasında gezin; Esc ve en üstte yukarı ok aramaya döner.
+            const items = [...(listRef.current?.querySelectorAll<HTMLButtonElement>('li > button') ?? [])];
+            const at = items.indexOf(document.activeElement as HTMLButtonElement);
+            if (at === -1) return;
+            if (e.key === 'ArrowDown' && at < items.length - 1) {
+              e.preventDefault();
+              items[at + 1]!.focus();
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              if (at > 0) items[at - 1]!.focus();
+              else inputRef.current?.focus();
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              inputRef.current?.focus();
+            }
+          }}
+        >
+          {results.map(({ c, times, key: k, topics }) => (
             <li key={c.code}>
               <button type="button" onClick={() => add(c.code)}>
                 <b>{c.code}</b> {c.name}
                 {times && <span className="muted">{` · ${times}`}</span>}
+                {key.length >= 3 &&
+                  !k.includes(key) &&
+                  (() => {
+                    const hit = topics.find((t) => t.key.includes(key));
+                    return hit ? <span className="muted small">{` · konu: ${hit.raw}`}</span> : null;
+                  })()}
                 {badges?.get(c.code)?.map((b) => (
                   <span key={b} className="badge">
                     {b}

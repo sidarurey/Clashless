@@ -1,3 +1,4 @@
+import { PrereqMap } from './PrereqMap.tsx';
 import type { Course } from '../data/schema.ts';
 import { unlocks } from '../student/progress.ts';
 
@@ -31,6 +32,7 @@ export function CourseDetailCard({
       {d?.policyText && <p className="small">{d.policyText}</p>}
       {prereq && <p className="small">{`Ön koşul: ${prereq}`}</p>}
       {opens.length > 0 && <p className="small">{`Geçince açılır: ${opens.join(', ')}`}</p>}
+      {opens.length > 0 && <PrereqMap code={course.code} courses={courses} />}
       {lists.length > 0 && <p className="small">{`Seçmeli listeleri: ${lists.join(', ')}`}</p>}
       {d && d.weeklyTopics.length > 0 && (
         <details>

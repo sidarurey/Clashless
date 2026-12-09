@@ -103,3 +103,34 @@ describe('CourseSearch: büyük veride gecikme (G-171)', () => {
     expect(screen.getByRole('button', { name: /CMPE 351/ })).toBeInTheDocument();
   });
 });
+
+describe('CourseSearch: konu araması (G-077)', () => {
+  it('haftalık konuda geçen kelimeyle dersi bulur ve konuyu gösterir', async () => {
+    const withTopics = {
+      ...courses[0]!,
+      detail: { weeklyTopics: [{ week: 3, topic: 'SQL sorguları' }] },
+    } as unknown as Course;
+    render(<CourseSearch courses={[withTopics, courses[1]!]} inCart={new Set()} onAdd={() => {}} />);
+    await userEvent.type(screen.getByRole('searchbox'), 'sql');
+    const hit = screen.getByRole('button', { name: /CMPE 351/ });
+    expect(hit).toHaveTextContent('konu: SQL sorguları');
+    expect(screen.queryByRole('button', { name: /CMPE 361/ })).toBeNull();
+  });
+});
+
+describe('CourseSearch: ok tuşları (G-060)', () => {
+  it('aşağı/yukarı ok sonuçlar arasında gezer, Enter ekler, Esc aramaya döner', async () => {
+    const onAdd = vi.fn();
+    render(<CourseSearch courses={courses} inCart={new Set()} onAdd={onAdd} />);
+    const box = screen.getByRole('searchbox');
+    await userEvent.type(box, 'cmpe');
+    await userEvent.keyboard('{ArrowDown}');
+    expect(document.activeElement).toHaveTextContent('CMPE 351');
+    await userEvent.keyboard('{ArrowDown}');
+    expect(document.activeElement).toHaveTextContent('CMPE 361');
+    await userEvent.keyboard('{ArrowUp}{Escape}');
+    expect(document.activeElement).toBe(box);
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+    expect(onAdd).toHaveBeenCalledWith('CMPE 361');
+  });
+});
