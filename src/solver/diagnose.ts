@@ -13,6 +13,13 @@ export interface Diagnosis {
   unplaceableReasons: Record<string, string[]>;
   /** Bir tercihi gevşetince kaç program çıktığı (öğle arası, meşgul saat, boş gün, en erken saat). */
   prefSuggestions: { label: string; change: Partial<Preferences>; resultingCount: number }[];
+  /** G-035, K-020: tek değişiklik yetmezse iki değişiklik (ders bırak + tercih, ya da iki tercih). */
+  comboSuggestions?: {
+    label: string;
+    dropCourse?: string;
+    change: Partial<Preferences>;
+    resultingCount: number;
+  }[];
 }
 
 const SUGGESTION_LIMIT = 50;
@@ -88,6 +95,9 @@ const PREF_RELAXATIONS: {
   },
 ];
 
+/** G-035: denenecek en fazla iki-değişiklik sayısı */
+const MAX_COMBOS = 24;
+
 export function diagnose(req: SolveRequest): Diagnosis {
   const byCode = new Map(req.courses.map((c) => [c.code, c]));
   const items = req.cart.flatMap((item) => {
@@ -159,5 +169,50 @@ export function diagnose(req: SolveRequest): Diagnosis {
         .sort((a, b) => b.resultingCount - a.resultingCount)
     : [];
 
-  return { blockingPairs, dropSuggestions, unplaceable, unplaceableReasons, prefSuggestions };
+  // G-035: tek değişiklik program çıkarmıyorsa iki değişikliği dene (en fazla birkaç arama).
+  const comboSuggestions: NonNullable<Diagnosis['comboSuggestions']> = [];
+  if (items.length && dropSuggestions.every((d) => d.resultingCount === 0) && prefSuggestions.length === 0) {
+    const active = PREF_RELAXATIONS.filter((r) => r.active(req.prefs));
+    const tries: { label: string; dropCourse?: string; change: Partial<Preferences> }[] = [];
+    for (let i = 0; i < active.length; i++)
+      for (let j = i + 1; j < active.length; j++)
+        tries.push({
+          label: `${active[i]!.label} + ${active[j]!.label.toLocaleLowerCase('tr')}`,
+          change: { ...active[i]!.change, ...active[j]!.change },
+        });
+    for (const x of items)
+      for (const r of active)
+        tries.push({
+          label: `${x.item.courseCode} dersini bırak + ${r.label.toLocaleLowerCase('tr')}`,
+          dropCourse: x.item.courseCode,
+          change: r.change,
+        });
+    const pairBudget = Math.min(SUGGESTION_BUDGET_MS, TOTAL_SUGGESTION_BUDGET_MS / Math.max(1, tries.length));
+    for (const t of tries.slice(0, MAX_COMBOS)) {
+      const cart = t.dropCourse
+        ? req.cart.filter((c) => c.courseCode !== t.dropCourse).map((c) => ({ ...c, required: true }))
+        : req.cart;
+      const res = solve({
+        ...req,
+        cart,
+        prefs: { ...req.prefs, ...t.change },
+        limit: SUGGESTION_LIMIT,
+        timeBudgetMs: pairBudget,
+      });
+      if (res.schedules.length) comboSuggestions.push({ ...t, resultingCount: res.schedules.length });
+    }
+    comboSuggestions.sort(
+      (a, b) =>
+        Number(Boolean(a.dropCourse)) - Number(Boolean(b.dropCourse)) || b.resultingCount - a.resultingCount,
+    );
+  }
+
+  return {
+    blockingPairs,
+    dropSuggestions,
+    unplaceable,
+    unplaceableReasons,
+    prefSuggestions,
+    comboSuggestions: comboSuggestions.slice(0, 4),
+  };
 }

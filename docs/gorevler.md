@@ -94,7 +94,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#110) **G-033** (P2·M) İsteğe bağlı ders önceliği — sepette sırala (yukarı/aşağı); sığmazsa önce en düşük öncelikli
   bırakılır. **Test:** solver drop sırası.
 - **G-034** (P3·M) "En az N isteğe bağlı ders" — çözücü bu sayının altına inmesin.
-- **G-035** (P2·M) Çift değişiklik önerisi — tek değişiklik program çıkarmıyorsa "X'i bırak + öğle arasını kapat" gibi
+- ✅ (#112) **G-035** (P2·M) Çift değişiklik önerisi — tek değişiklik program çıkarmıyorsa "X'i bırak + öğle arasını kapat" gibi
   ikili öneri (ortak bütçe). **Test:** diagnose.
 - ✅ (#103) **G-036** (P2·S) Süre dolunca "Daha uzun ara" — 5 sn bütçeyle tekrar.
 - **G-037** (P3·S) Arama ilerlemesi — uzun aramada "1,2 sn · 340 bin deneme" göstergesi (worker mesajı).
@@ -322,7 +322,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - ✅ (#109) **K-016** (P2·S) Kampüs geçiş tamponu — molasız kampüs değişimini sert kısıt yapma seçeneği.
 - ✅ (#111) **K-018** (P2·M) Gün bazında saat aralığı — her gün için ayrı en erken/en geç saat.
 - ✅ (#110) **K-019** (P2·M) Program dayanıklılığı — her dersin kaç yedeği var; az yedekli programı işaretle.
-- **K-020** (P2·S) En küçük değişiklik — program yoksa tek ya da iki değişiklikle çözüm (G-035 ile birlikte).
+- ✅ (#112) **K-020** (P2·S) En küçük değişiklik — program yoksa tek ya da iki değişiklikle çözüm (G-035 ile birlikte).
 - **K-021** (P3·L) Çok dönemli taslak — ön koşul zinciriyle gelecek dönemler (yalnız tahmin, uyarılı).
 - **K-022** (P2·M · engelli: örnek) Çift anadal/yandal senaryosu.
 - ✅ (#110) **K-023** (P2·M) Ön koşul haritası — dersin açtığı dersler zinciri görsel (SVG).

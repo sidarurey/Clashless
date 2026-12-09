@@ -7,9 +7,17 @@ interface Props {
   maxConflictHours: number;
   onAllowConflicts(hours: number): void;
   onChangePrefs?(change: Partial<Preferences>): void;
+  /** G-035: ders bırak + tercih değiştir önerisini uygula */
+  onDropAndChange?(courseCode: string, change: Partial<Preferences>): void;
 }
 
-export function DiagnosisPanel({ diagnosis, maxConflictHours, onAllowConflicts, onChangePrefs }: Props) {
+export function DiagnosisPanel({
+  diagnosis,
+  maxConflictHours,
+  onAllowConflicts,
+  onChangePrefs,
+  onDropAndChange,
+}: Props) {
   const prefOnly = diagnosis.blockingPairs.length === 0 && (diagnosis.prefSuggestions?.length ?? 0) > 0;
   const MAX = 6; // Tercihler panelindeki en büyük değer
   const next = maxConflictHours + 1;
@@ -59,6 +67,28 @@ export function DiagnosisPanel({ diagnosis, maxConflictHours, onAllowConflicts, 
             </button>
           ))}
         </div>
+      )}
+      {(diagnosis.comboSuggestions?.length ?? 0) > 0 && onChangePrefs && (
+        <>
+          <h3>İki değişiklikle</h3>
+          <div className="chips pref-sugg" data-testid="combo-sugg">
+            {diagnosis.comboSuggestions!.map((c) => (
+              <button
+                key={c.label}
+                type="button"
+                className="chip"
+                onClick={() =>
+                  c.dropCourse && onDropAndChange
+                    ? onDropAndChange(c.dropCourse, c.change)
+                    : onChangePrefs(c.change)
+                }
+                disabled={Boolean(c.dropCourse) && !onDropAndChange}
+              >
+                {`${c.label} (${c.resultingCount >= 50 ? '50+' : c.resultingCount} program)`}
+              </button>
+            ))}
+          </div>
+        </>
       )}
       {!prefOnly && next <= MAX && (
         <button type="button" className="primary" onClick={() => onAllowConflicts(next)}>

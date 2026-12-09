@@ -82,4 +82,42 @@ describe('DiagnosisPanel — tercih önerileri (faz 3 I3)', () => {
       '/sss.html#program-cikmiyor',
     );
   });
+  it('iki değişiklik önerisini uygular (G-035)', async () => {
+    const onChangePrefs = vi.fn();
+    const onDropAndChange = vi.fn();
+    render(
+      <DiagnosisPanel
+        diagnosis={{
+          blockingPairs: [],
+          dropSuggestions: [],
+          unplaceable: [],
+          unplaceableReasons: {},
+          prefSuggestions: [],
+          comboSuggestions: [
+            {
+              label: 'Boş gün isteğini kaldır + öğle arası',
+              change: { freeDays: [], lunchBreak: false },
+              resultingCount: 3,
+            },
+            {
+              label: 'A 101 dersini bırak + öğle arası',
+              dropCourse: 'A 101',
+              change: { lunchBreak: false },
+              resultingCount: 2,
+            },
+          ],
+        }}
+        maxConflictHours={0}
+        onAllowConflicts={() => {}}
+        onChangePrefs={onChangePrefs}
+        onDropAndChange={onDropAndChange}
+      />,
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: /Boş gün isteğini kaldır \+ öğle arası \(3 program\)/ }),
+    );
+    expect(onChangePrefs).toHaveBeenCalledWith({ freeDays: [], lunchBreak: false });
+    await userEvent.click(screen.getByRole('button', { name: /A 101 dersini bırak/ }));
+    expect(onDropAndChange).toHaveBeenCalledWith('A 101', { lunchBreak: false });
+  });
 });

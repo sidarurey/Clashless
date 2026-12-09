@@ -891,6 +891,12 @@ export default function App() {
               maxConflictHours={store.prefs.maxConflictHours}
               onAllowConflicts={(h) => store.setPrefs({ maxConflictHours: h })}
               onChangePrefs={store.setPrefs}
+              onDropAndChange={(code, change) => {
+                const before = { termId: store.termId, cart: store.cart, prefs: store.prefs };
+                offerUndo(`${code} bırakıldı, tercih değişti.`, () => store.replace(before));
+                store.removeCourse(code);
+                store.setPrefs(change);
+              }}
             />
           )}
         </main>
