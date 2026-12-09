@@ -321,7 +321,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-015** (P3·S) Kampüste kalma süresi sınırı — ilk dersten son derse en fazla N saat.
 - ✅ (#109) **K-016** (P2·S) Kampüs geçiş tamponu — molasız kampüs değişimini sert kısıt yapma seçeneği.
 - **K-018** (P2·M) Gün bazında saat aralığı — her gün için ayrı en erken/en geç saat.
-- **K-019** (P2·M) Program dayanıklılığı — her dersin kaç yedeği var; az yedekli programı işaretle.
+- ✅ (#110) **K-019** (P2·M) Program dayanıklılığı — her dersin kaç yedeği var; az yedekli programı işaretle.
 - **K-020** (P2·S) En küçük değişiklik — program yoksa tek ya da iki değişiklikle çözüm (G-035 ile birlikte).
 - **K-021** (P3·L) Çok dönemli taslak — ön koşul zinciriyle gelecek dönemler (yalnız tahmin, uyarılı).
 - **K-022** (P2·M · engelli: örnek) Çift anadal/yandal senaryosu.

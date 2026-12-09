@@ -13,6 +13,7 @@ import {
   scheduleStats,
   SORT_LABELS,
   type SortKey,
+  alternativesFor,
 } from '../solver/stats.ts';
 import { DAY_NAMES, hourLabel, slotsSentence, withDative } from './format.ts';
 import { DayList } from './DayList.tsx';
@@ -158,6 +159,10 @@ export function Results({
   const otherStats = other ? scheduleStats(other.options, courses) : null;
   const sectionChanges = other ? sectionChangesBetween(current, other) : [];
   const campus = campusChanges(current.options, courses);
+  // K-019: dayanıklılık — bulunan programlarda bu dersin başka section takımı yoksa section dolunca program bozulur
+  const fragile = [...alternativesFor(current, result.schedules).entries()]
+    .filter(([, alts]) => alts.length === 0)
+    .map(([code]) => code);
   const key = scheduleKey(current);
   const isFav = favorites?.has(key) ?? false;
 
@@ -351,6 +356,11 @@ export function Results({
           {`${DAY_NAMES[x.day]} ${hourLabel(x.hour)}: arada mola yok ve kampüs değişiyor (${x.from} → ${x.to}); yetişmek zor olabilir.`}
         </p>
       ))}
+      {n > 1 && fragile.length > 0 && (
+        <p className="muted small" data-testid="fragile">
+          {`Yedeksiz: ${fragile.join(', ')}. Bu derslerin section'ı dolarsa programın geri kalanı değişir.`}
+        </p>
+      )}
       <div className="action-main">
         {onRegistrationMode && (
           <button type="button" className="primary-cta" onClick={onRegistrationMode}>
