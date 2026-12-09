@@ -409,6 +409,27 @@ export function RegistrationMode({
             Clashless resmi değildir; kayıt SIS'te yapılır, son kontrol SIS'tedir.
           </p>
         </details>
+        {/* K-003: SIS hata türüne göre yol */}
+        <details className="regmode-help" data-testid="sis-errors">
+          <summary>SIS hata verdi mi?</summary>
+          <dl className="small">
+            <dt>Section dolu</dt>
+            <dd>
+              Dersin satırındaki "Section doldu" düğmesine bas; o section çıkarılıp program yeniden kurulur.
+            </dd>
+            <dt>Kota / kontenjan</dt>
+            <dd>
+              Bölüm kotası dolmuş olabilir; aynı dersin başka section'ını dene, olmazsa danışmanına yaz.
+            </dd>
+            <dt>Ön koşul</dt>
+            <dd>SIS ön koşulu sağlanmamış görüyor; dersi bırak ya da danışmandan onay iste.</dd>
+            <dt>Zaman çakışması</dt>
+            <dd>
+              Önce aldığın bir dersin section'ı çakışıyor olabilir; listedeki section'ları kontrol et. Bilerek
+              çakışma seçtiysen danışman onayı gerekir.
+            </dd>
+          </dl>
+        </details>
         <div className="regmode-qr">
           <QrCode text={shareUrl} label="Telefona aktar: bu kodu telefonun kamerasıyla okut" size={180} />
           <p className="small">Telefonun kamerasıyla okut: aynı program telefonunda açılır.</p>
