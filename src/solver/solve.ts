@@ -43,7 +43,30 @@ export interface Preferences {
   maxConsecutive?: number | null;
   /** K-016: arada mola olmadan kampüs değiştiren program kabul edilmez */
   campusBuffer?: boolean;
+  /** K-018: gün bazında en erken/en geç saat (genel sınırla birlikte uygulanır) */
+  dayHours?: DayHours[];
+  /** K-011: kişisel önem kademeleri; 0 az, 1 normal (varsayılan), 2 çok */
+  weights?: { gaps?: Weight; days?: Weight; early?: Weight };
 }
+
+export type Weight = 0 | 1 | 2;
+
+/** Tüm kademeler normal mi (ya da hiç verilmemiş mi)? */
+export const isNormalWeights = (w: Preferences['weights']) =>
+  (w?.gaps ?? 1) === 1 && (w?.days ?? 1) === 1 && (w?.early ?? 1) === 1;
+
+export interface DayHours {
+  day: Day;
+  /** Bu saatten önce ders yok */
+  from: number | null;
+  /** Bu saatten (dahil) sonra ders yok */
+  to: number | null;
+}
+
+/** Bir gün için yasak saat bitleri (en erken öncesi + en geç ve sonrası). */
+export const dayHoursMask = (h: Pick<DayHours, 'from' | 'to'>) =>
+  (h.from === null ? 0 : (1 << Math.max(0, h.from - FIRST_HOUR)) - 1) |
+  (h.to === null ? 0 : ~((1 << Math.max(0, h.to - FIRST_HOUR)) - 1) & 0x3fff);
 
 export const DEFAULT_PREFS: Preferences = {
   freeDays: [],
@@ -138,6 +161,7 @@ export function allowedOptions(course: Course, item: CartItem, prefs: Preference
     if (prefs.lunchBreak && violatesLunch(o.mask)) return false;
     if (early) for (let d = 0; d < 7; d++) if (o.mask[d]! & early) return false;
     if (late) for (let d = 0; d < 7; d++) if (o.mask[d]! & late) return false;
+    for (const dh of prefs.dayHours ?? []) if (o.mask[dh.day]! & dayHoursMask(dh)) return false;
     return true;
   });
 }

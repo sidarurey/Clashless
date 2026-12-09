@@ -69,6 +69,12 @@ const PREF_RELAXATIONS: {
     reason: 'boş gün isteğin',
   },
   {
+    active: (p) => (p.dayHours ?? []).some((d) => d.from !== null || d.to !== null),
+    change: { dayHours: [] },
+    label: 'Gün gün saat aralıklarını kaldır',
+    reason: 'gün gün saat aralıkların',
+  },
+  {
     active: (p) => p.earliestHour !== null,
     change: { earliestHour: null },
     label: 'En erken saat sınırını kaldır',

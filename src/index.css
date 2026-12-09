@@ -2609,3 +2609,29 @@ body {
   overflow: visible;
   color: var(--ink-soft);
 }
+
+/* K-018: gün gün saat aralığı */
+.day-hours-row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 1fr;
+  gap: 0.35rem;
+  align-items: center;
+  margin: 0.25rem 0;
+}
+.day-hours-row select {
+  min-width: 0;
+}
+
+/* K-011: önem kademeleri */
+.weights {
+  border: 0;
+  padding: 0;
+  margin: 0.5rem 0;
+}
+.weight-row {
+  display: grid;
+  grid-template-columns: 1fr 7rem;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.2rem 0;
+}

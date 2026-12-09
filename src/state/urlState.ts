@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import type { Day } from '../data/schema.ts';
-import { DEFAULT_PREFS, type CartItem, type Preferences } from '../solver/solve.ts';
+import {
+  DEFAULT_PREFS,
+  isNormalWeights,
+  type CartItem,
+  type Preferences,
+  type Weight,
+} from '../solver/solve.ts';
 
 export interface SharedState {
   termId: string;
@@ -44,6 +50,18 @@ const wireSchema = z.object({
   d: z.number().int().min(1).max(14).optional(),
   k: z.number().int().min(1).max(14).optional(),
   q: z.boolean().optional(),
+  o: z
+    .tuple([z.number().int().min(0).max(2), z.number().int().min(0).max(2), z.number().int().min(0).max(2)])
+    .optional(),
+  r: z
+    .array(
+      z.tuple([
+        z.number().int().min(0).max(6),
+        z.number().int().min(0).max(23),
+        z.number().int().min(0).max(23),
+      ]),
+    )
+    .optional(),
 });
 
 const toBase64Url = (s: string) =>
@@ -84,6 +102,10 @@ export function encodeState(s: SharedState): string {
       d: s.prefs.maxDailyHours ?? undefined,
       k: s.prefs.maxConsecutive ?? undefined,
       q: s.prefs.campusBuffer || undefined,
+      o: isNormalWeights(s.prefs.weights)
+        ? undefined
+        : [s.prefs.weights?.gaps ?? 1, s.prefs.weights?.days ?? 1, s.prefs.weights?.early ?? 1],
+      r: s.prefs.dayHours?.length ? s.prefs.dayHours.map((x) => [x.day, x.from ?? 0, x.to ?? 0]) : undefined,
     }),
   );
 }
@@ -131,6 +153,20 @@ export function decodeState(
     ...(parsed.d ? { maxDailyHours: parsed.d } : {}),
     ...(parsed.k ? { maxConsecutive: parsed.k } : {}),
     ...(parsed.q ? { campusBuffer: true } : {}),
+    ...(parsed.o
+      ? {
+          weights: { gaps: parsed.o[0] as Weight, days: parsed.o[1] as Weight, early: parsed.o[2] as Weight },
+        }
+      : {}),
+    ...(parsed.r
+      ? {
+          dayHours: parsed.r.map(([day, from, to]) => ({
+            day: day as Day,
+            from: from || null,
+            to: to || null,
+          })),
+        }
+      : {}),
   };
   return { state: { termId: parsed.t, cart, prefs }, unknownCourses };
 }

@@ -154,4 +154,11 @@ describe('PreferencesPanel — takvimden meşgul saat', () => {
       '1 haftalık meşgul saat eklendi; 1 tekrarlanmayan etkinlik atlandı.',
     );
   });
+  it('her güne ayrı saat: açılır, seçim o güne yazılır (K-018)', async () => {
+    const onChange = vi.fn();
+    render(<PreferencesPanel prefs={DEFAULT_PREFS} onChange={onChange} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Her güne ayrı saat' }));
+    await userEvent.selectOptions(screen.getByLabelText('Salı en erken'), '11');
+    expect(onChange).toHaveBeenCalledWith({ dayHours: [{ day: 1, from: 11, to: null }] });
+  });
 });
