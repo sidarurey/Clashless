@@ -28,6 +28,8 @@ ECTS (herkese açık) ──yer imi, öğrenci tıklar──▶ data-raw/<dönem
 
 ## Çözücü (`src/solver/`)
 
+![Çözücü akışı: sepet → seçenekler → ön süzme → dal-sınır arama → budama → puan → sonuç ya da tanı](img/cozucu.svg)
+
 Sorun: her dersten bir section takımı (teori + varsa kendi lab/PS'i) seçip haftaya çakışmadan yerleştirmek ve
 öğrencinin tercihlerine göre en iyi programları bulmak. Bu bir kısıt sağlama problemi. Dersler 5–8, her
 dersin 1–10 seçeneği olunca kombinasyon sayısı milyonlara çıkabiliyor.

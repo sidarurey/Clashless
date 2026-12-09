@@ -192,7 +192,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#45) **G-116** (P1·S) Koyu tema kontrastı — axe koyu modda.
 - **G-117** (P3·S) Başlık düzeyleri — h2/h3 tutarlılığı.
 - **G-118** (P3·S) Zorluk rozeti — aria-controls.
-- **G-119** (P2·S) Kaydırmanın düğme karşılığı — parmakla yapılan her işlemin (program değiştirme, sepetten silme)
+- ✅ (#109) **G-119** (P2·S) Kaydırmanın düğme karşılığı — parmakla yapılan her işlemin (program değiştirme, sepetten silme) (Doğrulandı: tek hareket program kaydırma; "Önceki/Sonraki program" düğmeleri ve ←/→ tuşları var, Results.test kapsıyor; sepetten silme zaten düğme.)
   düğmeyle yapılabildiğini doğrulayan test.
 - ✅ (#104) **G-120** (P2·S) %200 yazı — taşma testi.
 - ✅ (#104) **G-121** (P2·S) Yumuşak kaydırma — reduced-motion'da kapalı.
@@ -238,9 +238,9 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#37) **G-155** (P2·S) Hata ayrıntısını kopyala — yalnız teknik mesaj ve sürüm.
 - ✅ (#104) **G-156** (P2·S) Genel hata yakalayıcı — unhandledrejection için nazik not.
 - **G-157** (P3·S) Lisans denetimi CI'da.
-- **G-158** (P2·S) npm audit CI'da (high).
+- **G-158** (P2·S) npm audit CI'da (high). (Engelli: üretimdeki tek yüksek açık zod 3'te; zod 4 testleri geçiyor ama ana paketi 107 → 120 KB yapıp G-174 bütçesini aşıyor. Önce zod/mini'ye geçiş gerekir. Geliştirme bağımlılıklarındaki açıklar vitest zincirinde.)
 - ✅ (#65) **G-159** (P1·S) CSP testi — e2e'de konsolda CSP ihlali yok (vercel.json başlığını preview sunucusuna da uygula).
-- **G-160** (P2·S) Yayın sonrası duman testi — main'e gönderimden sonra canlı sitede güvenlik başlıkları ve
+- ✅ (#109) **G-160** (P2·S) Yayın sonrası duman testi — main'e gönderimden sonra canlı sitede güvenlik başlıkları ve
   /data/terms.json 200 (GitHub Action, curl; otomatik istek yalnız kendi sitemize).
 - ✅ (#106) **G-161** (P2·S) Plan adı sınırları — uzunluk ve karakter testi.
 - ✅ (#106) **G-162** (P2·S) Yapıştırma boyut sınırı — 200 KB üstü reddedilir, açıklamalı.
@@ -255,7 +255,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-167** (P2·M) Lighthouse CI — mobil: performans ≥ 90, erişilebilirlik 100 (preview korumasını aşmadan yerel build).
 - ✅ (#24) **G-168** (P1·S) Dışa aktarmaları tembel yükle — png/ics/advisor dinamik import; ana paket küçülür (ölç).
 - ✅ (#106) **G-169** (P2·S) Pencereleri tembel yükle — kayıt modu, karşılaştırma.
-- **G-170** (P2·S) Font alt kümeleri — latin + latin-ext, kullanılan ağırlıklar.
+- ✅ (#109) **G-170** (P2·S) Font alt kümeleri — latin + latin-ext, kullanılan ağırlıklar. (Zaten sağlanıyordu: @fontsource ağırlık dosyaları yalnız latin + latin-ext; 400/500/600/800; .woff yedekleri ön belleğe alınmıyor.)
 - ✅ (#107) **G-171** (P2·S) Arama gecikmesi — büyük veride 100 ms debounce (küçük veride anında).
 - ✅ (#108) **G-172** (P2·S) Çözücü kıyas betiği — `npm run bench`; sabit örneklerde süre ve düğüm sayısı, sonuç dosyası.
 - **G-173** (P3·M) Gereksiz render ölçümü ve memo.
@@ -290,7 +290,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 ## K. Belgeler ve görünürlük
 
 - ✅ (#107) **G-195** (P2·S) README İngilizce özet — CV için kısa bölüm.
-- **G-196** (P2·S) Çözücü diyagramı — mimari belgede SVG.
+- ✅ (#109) **G-196** (P2·S) Çözücü diyagramı — mimari belgede SVG.
 - **G-197** (P3·S) İnsanlar için kısa CONTRIBUTING.md — katki-kurallari.md'ye bağlantı, yerelde çalıştırma.
 - **G-198** (P2·S) Demo videosu — Playwright videosu ile 30 sn akış, README'de GIF.
 - **G-199** (P3·S) Karar kayıtları (ADR) — sunucusuz mimari, yer imi, zorluk puanı.
@@ -308,7 +308,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 107). Alınanlar kabul ölçütüyle yeniden yazıldı.
 
 - ✅ (#29) **K-002** (P1·S) Sıradaki ders kartı — kayıt modunda işaretlenmemiş ilk ders büyük kartta, kopyala düğmeleriyle.
-- **K-003** (P2·S) SIS hata türüne göre yol — "Section dolu / kota / ön koşul / zaman çakışması" seçilince ne yapılacağı
+- ✅ (#109) **K-003** (P2·S) SIS hata türüne göre yol — "Section dolu / kota / ön koşul / zaman çakışması" seçilince ne yapılacağı
   kısa yönerge (alternatif, danışman, başka section).
 - **K-004** (P2·M) Yedek zinciri — her ders için 1., 2., 3. yedek, programın geri kalanını en az bozana göre sıralı.
 - **K-005** (P2·M · engelli: paket verisi) Paket bütünlüğü — dönem paketindeki derslerin hepsi listede mi.
@@ -317,9 +317,9 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-011** (P2·M) Kişisel ağırlıklar — boş gün, erken saat, boşluk, zorluk önemi (3 kademe); puanda kullanılır.
 - **K-012** (P3·M) İyi programlar haritası — en az gün/boşluk/zorluk eksenlerinde Pareto programlar.
 - **K-013** (P3·S) Günlük yük dengesi — bir güne yığılmayı azaltan tercih.
-- **K-014** (P2·S) Arka arkaya en fazla N saat — tercih.
+- ✅ (#109) **K-014** (P2·S) Arka arkaya en fazla N saat — tercih.
 - **K-015** (P3·S) Kampüste kalma süresi sınırı — ilk dersten son derse en fazla N saat.
-- **K-016** (P2·S) Kampüs geçiş tamponu — molasız kampüs değişimini sert kısıt yapma seçeneği.
+- ✅ (#109) **K-016** (P2·S) Kampüs geçiş tamponu — molasız kampüs değişimini sert kısıt yapma seçeneği.
 - **K-018** (P2·M) Gün bazında saat aralığı — her gün için ayrı en erken/en geç saat.
 - **K-019** (P2·M) Program dayanıklılığı — her dersin kaç yedeği var; az yedekli programı işaretle.
 - **K-020** (P2·S) En küçük değişiklik — program yoksa tek ya da iki değişiklikle çözüm (G-035 ile birlikte).
@@ -329,7 +329,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-024** (P3·S) Kritik yol uyarısı — en çok dersi kilitleyen eksik ön koşul.
 - ✅ (#108) **K-025** (P2·S) Kalan kredi — müfredata göre tamamlanan/kalan (mevcut ilerlemeyi genişletir).
 - **K-028** (P3·S) Alttan dersin etkisi — sonraki dönemlerde kilitlediği dersler.
-- **K-029** (P2·S) Seçmeli hakları haritası — hangi dersin hangi boşluğu doldurduğu.
+- ✅ (#109) **K-029** (P2·S) Seçmeli hakları haritası — hangi dersin hangi boşluğu doldurduğu.
 - **K-030** (P3·S) Mezuniyet riski notu — eksik şartlar, kesin vaat yok.
 - **K-031** (P3·S) Çalışma saati aralığı — ECTS iş yükünden haftalık tahmini aralık olarak.
 - ✅ (#108) **K-032** (P2·S) Değerlendirme karşılaştırması — sepetteki derslerin sınav/proje oranları yan yana.
@@ -345,7 +345,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-051** (P2·S) Ders başına veri tarihi — yer imi kayıt zamanı ders düzeyinde.
 - ✅ (#73) **K-053** (P1·M) Dönem farkı — yeni veri gelince eski dosyaya göre eklenen/silinen/saat değişen section raporu; sitede
   "Saati değişen dersler" notu (kayıtlı planı etkiliyorsa).
-- **K-054** (P2·S) Kapsam göstergesi — hangi bölümlerin verisi var/eksik.
+- ✅ (#109) **K-054** (P2·S) Kapsam göstergesi — hangi bölümlerin verisi var/eksik.
 - **K-057** (P3·S) Düzeltme geçmişi — veri düzeltmeleri CHANGELOG'da.
 - ✅ (#106) **K-058** (P2·S) Arşiv dönemi etiketi — eski dönem seçilince "arşiv" bandı.
 - **K-061** (P2·M · engelli: iletişim kanalı kararı) Bağlamlı hata bildirimi — ders/section bilgisi kullanıcı onayıyla.

@@ -15,6 +15,7 @@ import { BUILD_DATE, BUILD_ID } from './ui/errorDetail.ts';
 import { refreshData } from './ui/refreshData.ts';
 import { AssessmentCompare } from './ui/AssessmentCompare.tsx';
 import { Glossary } from './ui/Glossary.tsx';
+import { departmentCoverage } from './data/coverage.ts';
 import { daysAgo, daysAgoText, scrollBehavior } from './ui/format.ts';
 import { useSolver } from './solver/useSolver.ts';
 import { useStore } from './state/store.ts';
@@ -661,7 +662,13 @@ export default function App() {
             onChange={store.setPrefs}
             onReset={() => {
               const before = store.prefs;
-              store.setPrefs({ ...DEFAULT_PREFS, anyFreeDay: false, maxDailyHours: null });
+              store.setPrefs({
+                ...DEFAULT_PREFS,
+                anyFreeDay: false,
+                maxDailyHours: null,
+                maxConsecutive: null,
+                campusBuffer: false,
+              });
               offerUndo('Tercihler varsayılana döndü.', () => store.setPrefs(before));
             }}
             defaultOpen={isWide()}
@@ -931,6 +938,16 @@ export default function App() {
         <p>
           <a href="/yer-imi.html">Bölümünün dersleri eksik mi? Ekle</a>
         </p>
+        {courses.length > 0 && (
+          <details className="small">
+            <summary>Hangi bölümlerin verisi var?</summary>
+            <p data-testid="dept-coverage">
+              {departmentCoverage(courses)
+                .map((d) => `${d.dept} (${d.count})`)
+                .join(', ')}
+            </p>
+          </details>
+        )}
         <p>
           <a href="/zorluk.html">Zorluk puanları nasıl hesaplanıyor?</a>
         </p>

@@ -345,4 +345,10 @@ describe('çevrim dışı notu (G-019)', () => {
     render(mode(sched(0)));
     expect(screen.getByTestId('qr-summary')).toHaveTextContent('Ders durumun ve kişisel bilgin yok');
   });
+  it('SIS hata türlerine göre yol gösterir (K-003)', () => {
+    render(mode(sched(0)));
+    const box = screen.getByTestId('sis-errors');
+    for (const t of ['Section dolu', 'Kota / kontenjan', 'Ön koşul', 'Zaman çakışması'])
+      expect(within(box).getByText(t)).toBeInTheDocument();
+  });
 });

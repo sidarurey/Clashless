@@ -25,6 +25,8 @@ const WEEKDAYS: Day[] = [0, 1, 2, 3, 4];
 const isDefaultPrefs = (p: Preferences) =>
   !p.anyFreeDay &&
   !p.maxDailyHours &&
+  !p.maxConsecutive &&
+  !p.campusBuffer &&
   (Object.keys(DEFAULT_PREFS) as (keyof typeof DEFAULT_PREFS)[]).every(
     (k) => JSON.stringify(p[k]) === JSON.stringify(DEFAULT_PREFS[k]),
   );
@@ -35,6 +37,7 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendD
   const lateId = useId();
   const conflictId = useId();
   const dailyId = useId();
+  const consecId = useId();
   const toggleDay = (d: Day) =>
     onChange({
       freeDays: prefs.freeDays.includes(d)
@@ -154,6 +157,14 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendD
           />
           Haftada en az bir boş gün olsun (hangisi olursa)
         </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={Boolean(prefs.campusBuffer)}
+            onChange={(e) => onChange({ campusBuffer: e.target.checked })}
+          />
+          Kampüs değiştirirken arada mola olsun
+        </label>
         <BlockedTimes prefs={prefs} onChange={onChange} />
         <label htmlFor={dailyId}>Günde en fazla ders</label>
         <select
@@ -163,6 +174,19 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendD
         >
           <option value="">Sınır yok</option>
           {[3, 4, 5, 6, 7, 8].map((h) => (
+            <option key={h} value={h}>
+              {`${h} saat`}
+            </option>
+          ))}
+        </select>
+        <label htmlFor={consecId}>Arka arkaya en fazla ders</label>
+        <select
+          id={consecId}
+          value={prefs.maxConsecutive ?? ''}
+          onChange={(e) => onChange({ maxConsecutive: e.target.value ? Number(e.target.value) : null })}
+        >
+          <option value="">Sınır yok</option>
+          {[2, 3, 4, 5].map((h) => (
             <option key={h} value={h}>
               {`${h} saat`}
             </option>

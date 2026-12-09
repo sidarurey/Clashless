@@ -28,6 +28,8 @@ const prefFields: { [K in keyof Preferences]-?: z.ZodType<Preferences[K], z.ZodT
   fewerDays: z.boolean(),
   anyFreeDay: z.boolean().optional(),
   maxDailyHours: z.number().int().min(1).max(14).nullable().optional(),
+  maxConsecutive: z.number().int().min(1).max(14).nullable().optional(),
+  campusBuffer: z.boolean().optional(),
 };
 
 const programChoice = z.object({

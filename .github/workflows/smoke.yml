@@ -1,0 +1,11 @@
+# G-160: Vercel üretim yayını başarıyla bitince canlı sitede güvenlik başlıkları ve ana dosyalar denetlenir.
+name: smoke
+on:
+  deployment_status:
+jobs:
+  smoke:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: tools/smoke.sh https://clashless.vercel.app

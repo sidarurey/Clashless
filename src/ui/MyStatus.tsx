@@ -469,6 +469,12 @@ export function MyStatus({
       {sugg.electiveSlots.length > 0 && (
         <>
           <h3>Seçmeli boşlukların</h3>
+          {/* K-029: hangi ders hangi boşluğu dolduruyor */}
+          <ul className="small slot-map" data-testid="slot-map">
+            {sugg.electiveSlots.map((e, i) => (
+              <li key={`${e.slot}-${i}`}>{`${e.slot} → ${filled[i] ?? 'boş'}`}</li>
+            ))}
+          </ul>
           {(() => {
             // G-080: programa sığan, zorluğu bilinen en kolay 3 seçmeli
             const all = [...new Set(sugg.electiveSlots.flatMap((e) => e.options))].filter(

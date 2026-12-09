@@ -2,6 +2,7 @@ import { FIRST_HOUR, type Course, type Day } from '../data/schema.ts';
 import { emptyMask, orMask, overlapCount, overlapSlots, type WeekMask } from './masks.ts';
 import { buildOptions, type CourseOption } from './options.ts';
 import { dayWeight, scoreSchedule } from './score.ts';
+import { campusChanges } from './stats.ts';
 
 export interface CartItem {
   courseCode: string;
@@ -38,6 +39,10 @@ export interface Preferences {
   anyFreeDay?: boolean;
   /** G-029: bir günde en fazla bu kadar saat ders; null/yok = sınır yok */
   maxDailyHours?: number | null;
+  /** K-014: arka arkaya en fazla bu kadar saat ders; null/yok = sınır yok */
+  maxConsecutive?: number | null;
+  /** K-016: arada mola olmadan kampüs değiştiren program kabul edilmez */
+  campusBuffer?: boolean;
 }
 
 export const DEFAULT_PREFS: Preferences = {
@@ -57,6 +62,15 @@ const overDaily = (m: WeekMask, max: number) => {
     let n = 0;
     for (let y = m[d]!; y; y &= y - 1) n++;
     if (n > max) return true;
+  }
+  return false;
+};
+/** K-014: bir günde max+1 ardışık dolu saat var mı? */
+export const overConsecutive = (m: WeekMask, max: number) => {
+  for (let d = 0; d < 7; d++) {
+    let y = m[d]!;
+    for (let i = 0; i < max && y; i++) y &= y >> 1;
+    if (y) return true;
   }
   return false;
 };
@@ -253,8 +267,10 @@ export function solve(req: SolveRequest): SolveResult {
       }
       if (prefs.anyFreeDay && WEEKDAYS_ALL_USED(mask)) return;
       if (prefs.maxDailyHours && overDaily(mask, prefs.maxDailyHours)) return;
+      if (prefs.maxConsecutive && overConsecutive(mask, prefs.maxConsecutive)) return;
       if (depth === n) {
         if (conflicts < minConflicts) return;
+        if (prefs.campusBuffer && campusChanges(chosen, req.courses).length) return;
         found++;
         const score = scoreSchedule(mask, prefs) + conflicts * CONFLICT_PENALTY;
         if (score >= worst()) prunedWhileFull = true;
