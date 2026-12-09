@@ -356,7 +356,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - ✅ (#30) **K-077** (P1·S) Plan dosyası — planları JSON olarak dışa/içe aktar (öğrenci notu girmez).
 - ✅ (#107) **K-079** (P2·S) QR içerik özeti — QR'ın yanında linkte ne olduğu.
 - ✅ (#106) **K-080** (P2·S) Planı kopyala — "A planı (kopya)".
-- **K-081** (P2·M) İlk kullanım sihirbazı — yapıştır / bölüm seç / sadece ara yolları.
+- ✅ (#112) **K-081** (P2·M) İlk kullanım sihirbazı — yapıştır / bölüm seç / sadece ara yolları.
 - **K-082** (P3·S) Örnek senaryolar — örnek dönemde 3 farklı örnek öğrenci (alttanlı, yeni başlayan, son sınıf).
 - ✅ (#107) **K-083** (P2·S) Takılma yardımı — "program çıkmıyor" durumuna kısa SSS bağlantısı.
 - ✅ (#108) **K-084** (P2·S) Section/paket sözlüğü — kısa açıklama ipuçları.

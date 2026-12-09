@@ -75,6 +75,23 @@ it('eski dönem seçiliyse arşiv bandı (K-058)', async () => {
   expect(await screen.findByTestId('archive-band')).toHaveTextContent('Arşiv dönemi');
 });
 
+it('ilk kullanımda yapıştır / ara yolları (K-081)', async () => {
+  mockFetch();
+  render(<App />);
+  const paths = await screen.findByTestId('start-paths');
+  Element.prototype.scrollIntoView = vi.fn();
+  screen.getByRole('button', { name: 'Sadece ders ara' }).click();
+  expect(document.activeElement).toBe(screen.getByRole('searchbox'));
+  const details = await waitFor(() => {
+    const d = document.querySelector<HTMLDetailsElement>('details.mystatus');
+    if (!d) throw new Error('yok');
+    return d;
+  });
+  act(() => screen.getByRole('button', { name: 'Ders durumumu yapıştır' }).click());
+  expect(details.open).toBe(true);
+  expect(paths).toBeInTheDocument();
+});
+
 it('veri gelirken iskelet görünür, gelince kalkar (G-098)', async () => {
   let release!: () => void;
   const gate = new Promise<void>((r) => (release = r));

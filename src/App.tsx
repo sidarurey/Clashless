@@ -74,6 +74,18 @@ function goTo(section: Section) {
 /** G-036: "Daha uzun ara" süre bütçesi */
 const LONG_SEARCH_MS = 5000;
 
+/** K-081: "Ders durumum" bölümünü açıp içindeki alana (yapıştırma ya da bölüm seçimi) odaklan. */
+function openStatus(selector: 'textarea' | 'select') {
+  const box = document.querySelector<HTMLDetailsElement>('details.mystatus');
+  if (!box) return;
+  box.open = true;
+  requestAnimationFrame(() => {
+    const el = box.querySelector<HTMLElement>(selector);
+    el?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+    el?.focus({ preventScroll: true });
+  });
+}
+
 /** Bugünün yerel tarihi, "2027-01-18" */
 const localDate = (now = new Date()) =>
   `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -779,6 +791,28 @@ export default function App() {
                   Ders ekle
                 </button>
               </p>
+              {/* K-081: ilk kullanım — üç yol */}
+              <div className="chips start-paths" data-testid="start-paths">
+                <button type="button" className="chip" onClick={() => openStatus('textarea')}>
+                  Ders durumumu yapıştır
+                </button>
+                {(term?.programs?.length ?? 0) > 0 && (
+                  <button type="button" className="chip" onClick={() => openStatus('select')}>
+                    Bölümümü seç
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => {
+                    const box = document.querySelector<HTMLInputElement>('input[type="search"]');
+                    box?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+                    box?.focus({ preventScroll: true });
+                  }}
+                >
+                  Sadece ders ara
+                </button>
+              </div>
               <ol className="steps">
                 <li>
                   <b>Ders durumunu yapıştır</b> (isteğe bağlı): SIS → Mevcut Müfredat. Geçtiklerin gizlenir,
