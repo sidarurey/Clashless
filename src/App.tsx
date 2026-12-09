@@ -633,6 +633,7 @@ export default function App() {
             onCrossLab={store.setAllowCrossLab}
             onPin={store.pinSection}
             onExclude={store.excludeSection}
+            onMove={store.moveOptional}
             extra={(code) => {
               const c = courses.find((x) => x.code === code);
               const warn = status && c ? prereqWarningFor(c, status) : null;

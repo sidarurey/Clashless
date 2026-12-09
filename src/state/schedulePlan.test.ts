@@ -34,3 +34,17 @@ describe('copyPlan (K-080)', () => {
     expect(useStore.getState().savedPlans[1]!.cart).toEqual(useStore.getState().savedPlans[0]!.cart);
   });
 });
+
+describe('moveOptional (G-033)', () => {
+  beforeEach(() => useStore.getState().reset());
+  it('isteğe bağlı dersleri birbirine göre taşır, zorunluları atlar', () => {
+    const s = useStore.getState();
+    s.addCourse('A', false);
+    s.addCourse('Z', true);
+    s.addCourse('B', false);
+    useStore.getState().moveOptional('B', -1);
+    expect(useStore.getState().cart.map((i) => i.courseCode)).toEqual(['B', 'Z', 'A']);
+    useStore.getState().moveOptional('B', -1);
+    expect(useStore.getState().cart.map((i) => i.courseCode)).toEqual(['B', 'Z', 'A']);
+  });
+});
