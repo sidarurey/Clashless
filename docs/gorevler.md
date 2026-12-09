@@ -329,7 +329,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-024** (P3·S) Kritik yol uyarısı — en çok dersi kilitleyen eksik ön koşul.
 - ✅ (#108) **K-025** (P2·S) Kalan kredi — müfredata göre tamamlanan/kalan (mevcut ilerlemeyi genişletir).
 - **K-028** (P3·S) Alttan dersin etkisi — sonraki dönemlerde kilitlediği dersler.
-- **K-029** (P2·S) Seçmeli hakları haritası — hangi dersin hangi boşluğu doldurduğu.
+- ✅ (#109) **K-029** (P2·S) Seçmeli hakları haritası — hangi dersin hangi boşluğu doldurduğu.
 - **K-030** (P3·S) Mezuniyet riski notu — eksik şartlar, kesin vaat yok.
 - **K-031** (P3·S) Çalışma saati aralığı — ECTS iş yükünden haftalık tahmini aralık olarak.
 - ✅ (#108) **K-032** (P2·S) Değerlendirme karşılaştırması — sepetteki derslerin sınav/proje oranları yan yana.

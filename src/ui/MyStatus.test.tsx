@@ -123,6 +123,21 @@ describe('MyStatus', () => {
     expect(screen.getByTestId('credits-left')).toHaveTextContent(/^Kalan: \d+(\.\d)? kredi/);
   });
 
+  it('seçmeli hakları haritası: dolan ve boş kalemler (K-029)', () => {
+    render(
+      <MyStatus
+        term={term}
+        text={sample}
+        remember={false}
+        inCart={new Set(['CMPE 305'])}
+        onLoad={vi.fn()}
+        onClear={vi.fn()}
+        onAdd={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('slot-map')).toHaveTextContent('CMPE Bölüm Listesi → CMPE 305');
+  });
+
   it('seçmeli çipinde kodun altında ders adı görünür (G-068)', () => {
     setup(sample);
     const chip = screen.getAllByRole('button', { name: 'CMPE 305 ekle' })[0]!;
