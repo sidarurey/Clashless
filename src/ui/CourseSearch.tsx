@@ -35,6 +35,8 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits, slo
           c,
           key: searchKey(`${c.code} ${c.name}`),
           people: searchKey([...hocalar].join('|')),
+          // G-077: haftalık konular ("SQL" → CMPE 351)
+          topics: (c.detail?.weeklyTopics ?? []).map((t) => ({ raw: t.topic, key: searchKey(t.topic) })),
           times: courseTimeSummary(c),
         };
       }),
@@ -62,9 +64,12 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits, slo
   const matched =
     key || prefix
       ? index.filter(
-          ({ c, key: k, people }) =>
+          ({ c, key: k, people, topics }) =>
             (!prefix || c.code.split(' ')[0] === prefix) &&
-            (!key || k.includes(key) || (key.length >= 3 && people.includes(key))) &&
+            (!key ||
+              k.includes(key) ||
+              (key.length >= 3 && people.includes(key)) ||
+              (key.length >= 3 && topics.some((t) => t.key.includes(key)))) &&
             !inCart.has(c.code) &&
             !hidden?.has(c.code) &&
             (!onlyFits || !fits || fits(c.code)) &&
@@ -151,11 +156,17 @@ export function CourseSearch({ courses, inCart, onAdd, badges, hidden, fits, slo
       {(key || prefix) && results.length === 0 && <p className="muted">Bu dönemde eşleşen ders yok.</p>}
       {results.length > 0 && (
         <ul className="results">
-          {results.map(({ c, times }) => (
+          {results.map(({ c, times, key: k, topics }) => (
             <li key={c.code}>
               <button type="button" onClick={() => add(c.code)}>
                 <b>{c.code}</b> {c.name}
                 {times && <span className="muted">{` · ${times}`}</span>}
+                {key.length >= 3 &&
+                  !k.includes(key) &&
+                  (() => {
+                    const hit = topics.find((t) => t.key.includes(key));
+                    return hit ? <span className="muted small">{` · konu: ${hit.raw}`}</span> : null;
+                  })()}
                 {badges?.get(c.code)?.map((b) => (
                   <span key={b} className="badge">
                     {b}

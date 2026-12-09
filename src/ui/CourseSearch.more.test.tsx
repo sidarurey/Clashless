@@ -103,3 +103,17 @@ describe('CourseSearch: büyük veride gecikme (G-171)', () => {
     expect(screen.getByRole('button', { name: /CMPE 351/ })).toBeInTheDocument();
   });
 });
+
+describe('CourseSearch: konu araması (G-077)', () => {
+  it('haftalık konuda geçen kelimeyle dersi bulur ve konuyu gösterir', async () => {
+    const withTopics = {
+      ...courses[0]!,
+      detail: { weeklyTopics: [{ week: 3, topic: 'SQL sorguları' }] },
+    } as unknown as Course;
+    render(<CourseSearch courses={[withTopics, courses[1]!]} inCart={new Set()} onAdd={() => {}} />);
+    await userEvent.type(screen.getByRole('searchbox'), 'sql');
+    const hit = screen.getByRole('button', { name: /CMPE 351/ });
+    expect(hit).toHaveTextContent('konu: SQL sorguları');
+    expect(screen.queryByRole('button', { name: /CMPE 361/ })).toBeNull();
+  });
+});

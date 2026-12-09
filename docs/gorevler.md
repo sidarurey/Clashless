@@ -144,7 +144,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-075** (P3·S) Kalınan seçmeli karşılaştırması — yeniden açılan boşlukta "aynı dersi tekrar al" ile listedeki
   diğer dersler zorluk ve sığma yönünden yan yana.
 - **G-076** (P3·S) İngilizce SIS metni — başlık/not çeşitlemeleri (örnek gelince).
-- **G-077** (P2·M) Konu araması — haftalık konularda ara ("SQL" → CMPE 351).
+- ✅ (#110) **G-077** (P2·M) Konu araması — haftalık konularda ara ("SQL" → CMPE 351).
 - **G-078** (P3·S) Zorluk bileşen çubukları — ara/final/proje.
 - ✅ (#102) **G-079** (P2·S) Zorluk süzgeci — "zorluk ≤ 5".
 - ✅ (#103) **G-080** (P2·S) İlk 3 — "Programına sığan en kolay 3 seçmeli" kısa satırı.
