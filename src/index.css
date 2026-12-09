@@ -1201,9 +1201,11 @@ button.block {
     min-height: 48px;
   }
   .device-data summary,
-  .device-data button {
+  .device-data button,
+  .foot summary {
     min-height: 44px;
   }
+  .foot summary,
   .device-data summary {
     display: flex;
     align-items: center;

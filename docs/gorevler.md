@@ -345,7 +345,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-051** (P2·S) Ders başına veri tarihi — yer imi kayıt zamanı ders düzeyinde.
 - ✅ (#73) **K-053** (P1·M) Dönem farkı — yeni veri gelince eski dosyaya göre eklenen/silinen/saat değişen section raporu; sitede
   "Saati değişen dersler" notu (kayıtlı planı etkiliyorsa).
-- **K-054** (P2·S) Kapsam göstergesi — hangi bölümlerin verisi var/eksik.
+- ✅ (#109) **K-054** (P2·S) Kapsam göstergesi — hangi bölümlerin verisi var/eksik.
 - **K-057** (P3·S) Düzeltme geçmişi — veri düzeltmeleri CHANGELOG'da.
 - ✅ (#106) **K-058** (P2·S) Arşiv dönemi etiketi — eski dönem seçilince "arşiv" bandı.
 - **K-061** (P2·M · engelli: iletişim kanalı kararı) Bağlamlı hata bildirimi — ders/section bilgisi kullanıcı onayıyla.
