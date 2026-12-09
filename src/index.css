@@ -2609,3 +2609,15 @@ body {
   overflow: visible;
   color: var(--ink-soft);
 }
+
+/* K-018: gün gün saat aralığı */
+.day-hours-row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 1fr;
+  gap: 0.35rem;
+  align-items: center;
+  margin: 0.25rem 0;
+}
+.day-hours-row select {
+  min-width: 0;
+}

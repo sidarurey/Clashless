@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import type { Day } from '../data/schema.ts';
-import { DEFAULT_PREFS, type Preferences } from '../solver/solve.ts';
+import { DEFAULT_PREFS, type DayHours, type Preferences } from '../solver/solve.ts';
 import { DAY_NAMES, DAY_SHORT, sessionLabel } from './format.ts';
 import { isCovered, normalizeBlocked } from '../prefs/blocked.ts';
 import { readBusyTemplate, saveBusyTemplate } from '../prefs/busyTemplate.ts';
@@ -27,11 +27,13 @@ const isDefaultPrefs = (p: Preferences) =>
   !p.maxDailyHours &&
   !p.maxConsecutive &&
   !p.campusBuffer &&
+  !(p.dayHours ?? []).some((d) => d.from !== null || d.to !== null) &&
   (Object.keys(DEFAULT_PREFS) as (keyof typeof DEFAULT_PREFS)[]).every(
     (k) => JSON.stringify(p[k]) === JSON.stringify(DEFAULT_PREFS[k]),
   );
 
 export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendDays = [], onReset }: Props) {
+  const [dayHoursOpen, setDayHoursOpen] = useState(false);
   const [open, setOpen] = useState(defaultOpen);
   const earlyId = useId();
   const lateId = useId();
@@ -125,6 +127,49 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendD
             </option>
           ))}
         </select>
+        {/* K-018: gün bazında saat aralığı */}
+        <button
+          type="button"
+          className="link small"
+          aria-expanded={dayHoursOpen}
+          onClick={() => setDayHoursOpen(!dayHoursOpen)}
+        >
+          Her güne ayrı saat
+        </button>
+        {dayHoursOpen &&
+          WEEKDAYS.map((d) => {
+            const cur = (prefs.dayHours ?? []).find((x) => x.day === d) ?? { day: d, from: null, to: null };
+            const set = (patch: Partial<DayHours>) => {
+              const next = { ...cur, ...patch };
+              const rest = (prefs.dayHours ?? []).filter((x) => x.day !== d);
+              onChange({ dayHours: next.from === null && next.to === null ? rest : [...rest, next] });
+            };
+            return (
+              <div key={d} className="day-hours-row">
+                <span>{DAY_NAMES[d]}</span>
+                <select
+                  aria-label={`${DAY_NAMES[d]} en erken`}
+                  value={cur.from ?? ''}
+                  onChange={(e) => set({ from: e.target.value ? Number(e.target.value) : null })}
+                >
+                  <option value="">—</option>
+                  {[10, 11, 12, 13, 14, 15].map((h) => (
+                    <option key={h} value={h}>{`${h}:00'${ABLATIVE[h]} önce yok`}</option>
+                  ))}
+                </select>
+                <select
+                  aria-label={`${DAY_NAMES[d]} en geç`}
+                  value={cur.to ?? ''}
+                  onChange={(e) => set({ to: e.target.value ? Number(e.target.value) : null })}
+                >
+                  <option value="">—</option>
+                  {[12, 13, 14, 15, 16, 17, 18, 19].map((h) => (
+                    <option key={h} value={h}>{`${h}:00'${ABLATIVE[h]} sonra yok`}</option>
+                  ))}
+                </select>
+              </div>
+            );
+          })}
         <label className="check">
           <input
             type="checkbox"
