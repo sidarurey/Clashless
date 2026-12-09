@@ -98,7 +98,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
   ikili öneri (ortak bütçe). **Test:** diagnose.
 - ✅ (#103) **G-036** (P2·S) Süre dolunca "Daha uzun ara" — 5 sn bütçeyle tekrar.
 - **G-037** (P3·S) Arama ilerlemesi — uzun aramada "1,2 sn · 340 bin deneme" göstergesi (worker mesajı).
-- **G-038** (P2·M) Benzer programları grupla — yalnız lab/PS section'ı farklı programları tek kartta, açılınca seçenekler.
+- ✅ (#112) **G-038** (P2·M) Benzer programları grupla — yalnız lab/PS section'ı farklı programları tek kartta, açılınca seçenekler. (Program kartında "N lab/PS çeşidi daha var" ve atlama bağlantıları.)
 - **G-039** (P3·S) Puan dökümü — "Neden bu sırada?": boşluk 2×3, gün 4×2, çakışma 0.
 - **G-040** (P3·S) Boşluk hiç olmasın — sert kısıt seçeneği.
 - ✅ (#93) **G-041** (P2·S) Tablodan sabitle — blok ayrıntısında "Bu section'ı sabitle".

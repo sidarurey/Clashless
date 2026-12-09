@@ -218,3 +218,24 @@ export function alternativesFor(
   }
   return out;
 }
+
+/**
+ * G-038: aynı teori section'larıyla yalnız lab/PS'i farklı olan programlar (dizinleri).
+ * Teori section'ı kimlikte "/" olmayan section'dır.
+ */
+export function labVariants(
+  current: { options: CourseOption[] },
+  schedules: { options: CourseOption[] }[],
+): number[] {
+  const theory = (s: { options: CourseOption[] }) =>
+    s.options
+      .flatMap((o) => o.sectionIds.filter((id) => !id.includes('/')))
+      .sort()
+      .join('|');
+  const mine = theory(current);
+  const me = scheduleKey(current);
+  return schedules
+    .map((s, i) => ({ s, i }))
+    .filter(({ s }) => theory(s) === mine && scheduleKey(s) !== me)
+    .map(({ i }) => i);
+}

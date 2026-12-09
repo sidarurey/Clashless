@@ -238,3 +238,21 @@ describe('Results: yedeksiz dersler (K-019)', () => {
     expect(screen.queryByTestId('fragile')).toBeNull();
   });
 });
+
+describe('Results: lab/PS çeşitleri (G-038)', () => {
+  it('aynı teoriyle farklı lab programlarını gösterir ve oraya gider', async () => {
+    const own = buildOptions(course);
+    // CMPE351: .01 teorisinin iki labı var (0101, 0102)
+    const same = own.filter((o) => o.sectionIds[0] === 'CMPE 351.01');
+    const r: SolveResult = {
+      schedules: same.map((o, i) => ({ options: [o], droppedCourses: [], conflictSlots: [], score: i })),
+      truncated: false,
+      elapsedMs: 1,
+    };
+    const onIndex = vi.fn();
+    render(<Results result={r} courses={[course]} index={0} onIndex={onIndex} />);
+    expect(screen.getByTestId('lab-variants')).toHaveTextContent('1 lab/PS çeşidi daha var');
+    await userEvent.click(screen.getByRole('button', { name: '#2' }));
+    expect(onIndex).toHaveBeenCalledWith(1);
+  });
+});
