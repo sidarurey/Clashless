@@ -290,7 +290,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 ## K. Belgeler ve görünürlük
 
 - ✅ (#107) **G-195** (P2·S) README İngilizce özet — CV için kısa bölüm.
-- **G-196** (P2·S) Çözücü diyagramı — mimari belgede SVG.
+- ✅ (#109) **G-196** (P2·S) Çözücü diyagramı — mimari belgede SVG.
 - **G-197** (P3·S) İnsanlar için kısa CONTRIBUTING.md — katki-kurallari.md'ye bağlantı, yerelde çalıştırma.
 - **G-198** (P2·S) Demo videosu — Playwright videosu ile 30 sn akış, README'de GIF.
 - **G-199** (P3·S) Karar kayıtları (ADR) — sunucusuz mimari, yer imi, zorluk puanı.
