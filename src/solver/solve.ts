@@ -45,7 +45,15 @@ export interface Preferences {
   campusBuffer?: boolean;
   /** K-018: gün bazında en erken/en geç saat (genel sınırla birlikte uygulanır) */
   dayHours?: DayHours[];
+  /** K-011: kişisel önem kademeleri; 0 az, 1 normal (varsayılan), 2 çok */
+  weights?: { gaps?: Weight; days?: Weight; early?: Weight };
 }
+
+export type Weight = 0 | 1 | 2;
+
+/** Tüm kademeler normal mi (ya da hiç verilmemiş mi)? */
+export const isNormalWeights = (w: Preferences['weights']) =>
+  (w?.gaps ?? 1) === 1 && (w?.days ?? 1) === 1 && (w?.early ?? 1) === 1;
 
 export interface DayHours {
   day: Day;

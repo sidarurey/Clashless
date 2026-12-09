@@ -314,7 +314,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-005** (P2·M · engelli: paket verisi) Paket bütünlüğü — dönem paketindeki derslerin hepsi listede mi.
 - ✅ (#41) **K-007** (P1·S) Kayıt öncesi son kontrol — zorunlu, seçmeli boşluk, AKTS sınırı, ön koşul ve onay gereken çakışma tek
   listede (✓/⚠).
-- **K-011** (P2·M) Kişisel ağırlıklar — boş gün, erken saat, boşluk, zorluk önemi (3 kademe); puanda kullanılır.
+- ✅ (#111) **K-011** (P2·M) Kişisel ağırlıklar — boş gün, erken saat, boşluk, zorluk önemi (3 kademe); puanda kullanılır. (Boşluk, kampüs günü, sabah 9; zorluk önemi ayrı iş: puan çözücüde değil.)
 - **K-012** (P3·M) İyi programlar haritası — en az gün/boşluk/zorluk eksenlerinde Pareto programlar.
 - **K-013** (P3·S) Günlük yük dengesi — bir güne yığılmayı azaltan tercih.
 - ✅ (#109) **K-014** (P2·S) Arka arkaya en fazla N saat — tercih.

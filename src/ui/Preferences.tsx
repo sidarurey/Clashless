@@ -1,6 +1,12 @@
 import { useId, useState } from 'react';
 import type { Day } from '../data/schema.ts';
-import { DEFAULT_PREFS, type DayHours, type Preferences } from '../solver/solve.ts';
+import {
+  DEFAULT_PREFS,
+  isNormalWeights,
+  type DayHours,
+  type Preferences,
+  type Weight,
+} from '../solver/solve.ts';
 import { DAY_NAMES, DAY_SHORT, sessionLabel } from './format.ts';
 import { isCovered, normalizeBlocked } from '../prefs/blocked.ts';
 import { readBusyTemplate, saveBusyTemplate } from '../prefs/busyTemplate.ts';
@@ -27,6 +33,7 @@ const isDefaultPrefs = (p: Preferences) =>
   !p.maxDailyHours &&
   !p.maxConsecutive &&
   !p.campusBuffer &&
+  isNormalWeights(p.weights) &&
   !(p.dayHours ?? []).some((d) => d.from !== null || d.to !== null) &&
   (Object.keys(DEFAULT_PREFS) as (keyof typeof DEFAULT_PREFS)[]).every(
     (k) => JSON.stringify(p[k]) === JSON.stringify(DEFAULT_PREFS[k]),
@@ -127,6 +134,31 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendD
             </option>
           ))}
         </select>
+        {/* K-011: kişisel önem kademeleri */}
+        <fieldset className="weights">
+          <legend className="small">Ne kadar önemli?</legend>
+          {(
+            [
+              ['gaps', 'Boşluk saatleri'],
+              ['days', 'Kampüs günü sayısı'],
+              ['early', 'Sabah 9 dersi'],
+            ] as const
+          ).map(([k, label]) => (
+            <label key={k} className="weight-row small">
+              <span>{label}</span>
+              <select
+                value={prefs.weights?.[k] ?? 1}
+                onChange={(e) =>
+                  onChange({ weights: { ...prefs.weights, [k]: Number(e.target.value) as Weight } })
+                }
+              >
+                <option value={0}>Az</option>
+                <option value={1}>Normal</option>
+                <option value={2}>Çok</option>
+              </select>
+            </label>
+          ))}
+        </fieldset>
         {/* K-018: gün bazında saat aralığı */}
         <button
           type="button"
