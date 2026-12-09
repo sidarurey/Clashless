@@ -310,7 +310,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - ✅ (#29) **K-002** (P1·S) Sıradaki ders kartı — kayıt modunda işaretlenmemiş ilk ders büyük kartta, kopyala düğmeleriyle.
 - ✅ (#109) **K-003** (P2·S) SIS hata türüne göre yol — "Section dolu / kota / ön koşul / zaman çakışması" seçilince ne yapılacağı
   kısa yönerge (alternatif, danışman, başka section).
-- **K-004** (P2·M) Yedek zinciri — her ders için 1., 2., 3. yedek, programın geri kalanını en az bozana göre sıralı.
+- ✅ (#110) **K-004** (P2·M) Yedek zinciri — her ders için 1., 2., 3. yedek, programın geri kalanını en az bozana göre sıralı.
 - **K-005** (P2·M · engelli: paket verisi) Paket bütünlüğü — dönem paketindeki derslerin hepsi listede mi.
 - ✅ (#41) **K-007** (P1·S) Kayıt öncesi son kontrol — zorunlu, seçmeli boşluk, AKTS sınırı, ön koşul ve onay gereken çakışma tek
   listede (✓/⚠).

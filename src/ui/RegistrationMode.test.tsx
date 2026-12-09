@@ -352,3 +352,34 @@ describe('çevrim dışı notu (G-019)', () => {
       expect(within(box).getByText(t)).toBeInTheDocument();
   });
 });
+
+describe('yedek zinciri (K-004)', () => {
+  it('birden çok yedek varsa 1., 2., 3. diye sıralar, en fazla üç', () => {
+    const D = mk('DD 101', [
+      ['01', 0, 9],
+      ['02', 1, 9],
+      ['03', 2, 10],
+      ['04', 3, 10],
+      ['05', 0, 11],
+    ]);
+    const all = buildOptions(D).map((o, i) => ({
+      options: [o],
+      droppedCourses: [],
+      conflictSlots: [],
+      score: i,
+    }));
+    render(
+      <RegistrationMode
+        schedule={all[0]!}
+        schedules={all}
+        courses={[D]}
+        termId="t"
+        termLabel="Bahar"
+        shareUrl="https://x"
+        onClose={() => {}}
+      />,
+    );
+    const row = screen.getByRole('listitem', { name: 'DD 101' });
+    expect(row).toHaveTextContent('Dolarsa: 1. 02 · 2. 03 · 3. 04');
+  });
+});
