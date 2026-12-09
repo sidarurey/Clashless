@@ -192,7 +192,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#45) **G-116** (P1·S) Koyu tema kontrastı — axe koyu modda.
 - **G-117** (P3·S) Başlık düzeyleri — h2/h3 tutarlılığı.
 - **G-118** (P3·S) Zorluk rozeti — aria-controls.
-- **G-119** (P2·S) Kaydırmanın düğme karşılığı — parmakla yapılan her işlemin (program değiştirme, sepetten silme)
+- ✅ (#109) **G-119** (P2·S) Kaydırmanın düğme karşılığı — parmakla yapılan her işlemin (program değiştirme, sepetten silme) (Doğrulandı: tek hareket program kaydırma; "Önceki/Sonraki program" düğmeleri ve ←/→ tuşları var, Results.test kapsıyor; sepetten silme zaten düğme.)
   düğmeyle yapılabildiğini doğrulayan test.
 - ✅ (#104) **G-120** (P2·S) %200 yazı — taşma testi.
 - ✅ (#104) **G-121** (P2·S) Yumuşak kaydırma — reduced-motion'da kapalı.
