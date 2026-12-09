@@ -47,7 +47,19 @@ export interface Preferences {
   dayHours?: DayHours[];
   /** K-011: kişisel önem kademeleri; 0 az, 1 normal (varsayılan), 2 çok */
   weights?: { gaps?: Weight; days?: Weight; early?: Weight };
+  /** K-046: "mümkünse" tercihler: eleme yerine puana ceza olarak girer */
+  soft?: SoftPrefs;
 }
+
+export interface SoftPrefs {
+  freeDays?: boolean;
+  hours?: boolean;
+  lunch?: boolean;
+  blocked?: boolean;
+}
+
+/** K-046: esnek tercih ihlali başına ceza (saat başına; boş gün ders başına gün) */
+export const SOFT_PENALTY = 6;
 
 export type Weight = 0 | 1 | 2;
 
@@ -155,13 +167,17 @@ export function allowedOptions(course: Course, item: CartItem, prefs: Preference
     if (item.pinnedSectionIds?.length && !item.pinnedSectionIds.every((id) => o.sectionIds.includes(id)))
       return false;
     if (item.excludedSectionIds?.some((id) => o.sectionIds.includes(id))) return false;
-    for (const d of prefs.freeDays) if (o.mask[d]) return false;
-    for (const b of prefs.blocked ?? [])
-      for (let h = b.from; h <= b.to; h++) if (o.mask[b.day]! & (1 << (h - FIRST_HOUR))) return false;
-    if (prefs.lunchBreak && violatesLunch(o.mask)) return false;
-    if (early) for (let d = 0; d < 7; d++) if (o.mask[d]! & early) return false;
-    if (late) for (let d = 0; d < 7; d++) if (o.mask[d]! & late) return false;
-    for (const dh of prefs.dayHours ?? []) if (o.mask[dh.day]! & dayHoursMask(dh)) return false;
+    const soft = prefs.soft ?? {};
+    if (!soft.freeDays) for (const d of prefs.freeDays) if (o.mask[d]) return false;
+    if (!soft.blocked)
+      for (const b of prefs.blocked ?? [])
+        for (let h = b.from; h <= b.to; h++) if (o.mask[b.day]! & (1 << (h - FIRST_HOUR))) return false;
+    if (!soft.lunch && prefs.lunchBreak && violatesLunch(o.mask)) return false;
+    if (!soft.hours) {
+      if (early) for (let d = 0; d < 7; d++) if (o.mask[d]! & early) return false;
+      if (late) for (let d = 0; d < 7; d++) if (o.mask[d]! & late) return false;
+      for (const dh of prefs.dayHours ?? []) if (o.mask[dh.day]! & dayHoursMask(dh)) return false;
+    }
     return true;
   });
 }

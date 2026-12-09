@@ -94,11 +94,11 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#110) **G-033** (P2·M) İsteğe bağlı ders önceliği — sepette sırala (yukarı/aşağı); sığmazsa önce en düşük öncelikli
   bırakılır. **Test:** solver drop sırası.
 - **G-034** (P3·M) "En az N isteğe bağlı ders" — çözücü bu sayının altına inmesin.
-- **G-035** (P2·M) Çift değişiklik önerisi — tek değişiklik program çıkarmıyorsa "X'i bırak + öğle arasını kapat" gibi
+- ✅ (#112) **G-035** (P2·M) Çift değişiklik önerisi — tek değişiklik program çıkarmıyorsa "X'i bırak + öğle arasını kapat" gibi
   ikili öneri (ortak bütçe). **Test:** diagnose.
 - ✅ (#103) **G-036** (P2·S) Süre dolunca "Daha uzun ara" — 5 sn bütçeyle tekrar.
 - **G-037** (P3·S) Arama ilerlemesi — uzun aramada "1,2 sn · 340 bin deneme" göstergesi (worker mesajı).
-- **G-038** (P2·M) Benzer programları grupla — yalnız lab/PS section'ı farklı programları tek kartta, açılınca seçenekler.
+- ✅ (#112) **G-038** (P2·M) Benzer programları grupla — yalnız lab/PS section'ı farklı programları tek kartta, açılınca seçenekler. (Program kartında "N lab/PS çeşidi daha var" ve atlama bağlantıları.)
 - **G-039** (P3·S) Puan dökümü — "Neden bu sırada?": boşluk 2×3, gün 4×2, çakışma 0.
 - **G-040** (P3·S) Boşluk hiç olmasın — sert kısıt seçeneği.
 - ✅ (#93) **G-041** (P2·S) Tablodan sabitle — blok ayrıntısında "Bu section'ı sabitle".
@@ -322,7 +322,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - ✅ (#109) **K-016** (P2·S) Kampüs geçiş tamponu — molasız kampüs değişimini sert kısıt yapma seçeneği.
 - ✅ (#111) **K-018** (P2·M) Gün bazında saat aralığı — her gün için ayrı en erken/en geç saat.
 - ✅ (#110) **K-019** (P2·M) Program dayanıklılığı — her dersin kaç yedeği var; az yedekli programı işaretle.
-- **K-020** (P2·S) En küçük değişiklik — program yoksa tek ya da iki değişiklikle çözüm (G-035 ile birlikte).
+- ✅ (#112) **K-020** (P2·S) En küçük değişiklik — program yoksa tek ya da iki değişiklikle çözüm (G-035 ile birlikte).
 - **K-021** (P3·L) Çok dönemli taslak — ön koşul zinciriyle gelecek dönemler (yalnız tahmin, uyarılı).
 - **K-022** (P2·M · engelli: örnek) Çift anadal/yandal senaryosu.
 - ✅ (#110) **K-023** (P2·M) Ön koşul haritası — dersin açtığı dersler zinciri görsel (SVG).
@@ -340,7 +340,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - ✅ (#107) **K-042** (P2·S) Meşgul saat şablonu — kaydet, sonraki dönemde kullan.
 - **K-043** (P3·S) Yol süresi — ilk dersten önce/son dersten sonra tampon (cihazda).
 - **K-044** (P3·S) Haftalık iş yükü bütçesi — iş saatleri + tahmini çalışma.
-- **K-046** (P2·M) Sert/esnek tercih — her tercih "kesin" ya da "mümkünse".
+- ✅ (#112) **K-046** (P2·M) Sert/esnek tercih — her tercih "kesin" ya da "mümkünse".
 - **K-050** (P3·S) Tercih profilleri — "İş haftası", "Normal" profilleri.
 - **K-051** (P2·S) Ders başına veri tarihi — yer imi kayıt zamanı ders düzeyinde.
 - ✅ (#73) **K-053** (P1·M) Dönem farkı — yeni veri gelince eski dosyaya göre eklenen/silinen/saat değişen section raporu; sitede
@@ -356,7 +356,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - ✅ (#30) **K-077** (P1·S) Plan dosyası — planları JSON olarak dışa/içe aktar (öğrenci notu girmez).
 - ✅ (#107) **K-079** (P2·S) QR içerik özeti — QR'ın yanında linkte ne olduğu.
 - ✅ (#106) **K-080** (P2·S) Planı kopyala — "A planı (kopya)".
-- **K-081** (P2·M) İlk kullanım sihirbazı — yapıştır / bölüm seç / sadece ara yolları.
+- ✅ (#112) **K-081** (P2·M) İlk kullanım sihirbazı — yapıştır / bölüm seç / sadece ara yolları.
 - **K-082** (P3·S) Örnek senaryolar — örnek dönemde 3 farklı örnek öğrenci (alttanlı, yeni başlayan, son sınıf).
 - ✅ (#107) **K-083** (P2·S) Takılma yardımı — "program çıkmıyor" durumuna kısa SSS bağlantısı.
 - ✅ (#108) **K-084** (P2·S) Section/paket sözlüğü — kısa açıklama ipuçları.

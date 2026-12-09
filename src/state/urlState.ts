@@ -50,6 +50,7 @@ const wireSchema = z.object({
   d: z.number().int().min(1).max(14).optional(),
   k: z.number().int().min(1).max(14).optional(),
   q: z.boolean().optional(),
+  s: z.array(z.enum(['freeDays', 'hours', 'lunch', 'blocked'])).optional(),
   o: z
     .tuple([z.number().int().min(0).max(2), z.number().int().min(0).max(2), z.number().int().min(0).max(2)])
     .optional(),
@@ -75,6 +76,9 @@ const fromBase64Url = (s: string) => {
   const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
   return new TextDecoder().decode(Uint8Array.from(bin, (ch) => ch.charCodeAt(0)));
 };
+
+const softKeys = (soft: Preferences['soft']) =>
+  (['freeDays', 'hours', 'lunch', 'blocked'] as const).filter((k) => soft?.[k]);
 
 export function encodeState(s: SharedState): string {
   return toBase64Url(
@@ -102,6 +106,7 @@ export function encodeState(s: SharedState): string {
       d: s.prefs.maxDailyHours ?? undefined,
       k: s.prefs.maxConsecutive ?? undefined,
       q: s.prefs.campusBuffer || undefined,
+      s: softKeys(s.prefs.soft).length ? softKeys(s.prefs.soft) : undefined,
       o: isNormalWeights(s.prefs.weights)
         ? undefined
         : [s.prefs.weights?.gaps ?? 1, s.prefs.weights?.days ?? 1, s.prefs.weights?.early ?? 1],
@@ -153,6 +158,7 @@ export function decodeState(
     ...(parsed.d ? { maxDailyHours: parsed.d } : {}),
     ...(parsed.k ? { maxConsecutive: parsed.k } : {}),
     ...(parsed.q ? { campusBuffer: true } : {}),
+    ...(parsed.s?.length ? { soft: Object.fromEntries(parsed.s.map((k) => [k, true])) } : {}),
     ...(parsed.o
       ? {
           weights: { gaps: parsed.o[0] as Weight, days: parsed.o[1] as Weight, early: parsed.o[2] as Weight },

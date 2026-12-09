@@ -14,6 +14,7 @@ import {
   SORT_LABELS,
   type SortKey,
   alternativesFor,
+  labVariants,
 } from '../solver/stats.ts';
 import { DAY_NAMES, hourLabel, slotsSentence, withDative } from './format.ts';
 import { DayList } from './DayList.tsx';
@@ -356,6 +357,20 @@ export function Results({
           {`${DAY_NAMES[x.day]} ${hourLabel(x.hour)}: arada mola yok ve kampüs değişiyor (${x.from} → ${x.to}); yetişmek zor olabilir.`}
         </p>
       ))}
+      {(() => {
+        // G-038: yalnız lab/PS'i farklı programlar
+        const v = labVariants(current, result.schedules);
+        return v.length > 0 ? (
+          <p className="small" data-testid="lab-variants">
+            {`Aynı teori section'larıyla ${v.length} lab/PS çeşidi daha var: `}
+            {v.slice(0, 5).map((j) => (
+              <button key={j} type="button" className="link" onClick={() => onIndex(j)}>
+                {`#${j + 1}`}
+              </button>
+            ))}
+          </p>
+        ) : null;
+      })()}
       {n > 1 && fragile.length > 0 && (
         <p className="muted small" data-testid="fragile">
           {`Yedeksiz: ${fragile.join(', ')}. Bu derslerin section'ı dolarsa programın geri kalanı değişir.`}
