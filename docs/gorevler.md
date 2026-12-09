@@ -248,7 +248,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - **G-164** (P3·S) Ölçümü kapat — ayarlardan analitik/hız ölçümünü kapatma.
 - ✅ (#66) **G-165** (P1·S) Link onayı — paylaşım linki mevcut sepeti ezmeden önce "Bu link şu dersleri içeriyor; yükleyeyim mi?"
   (mevcut sepet boşsa sormaz).
-- **G-166** (P2·S) Çoklu sekme — storage olayıyla senkron ya da uyarı.
+- ✅ (#108) **G-166** (P2·S) Çoklu sekme — storage olayıyla senkron ya da uyarı.
 
 ## H. Performans
 
@@ -257,7 +257,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#106) **G-169** (P2·S) Pencereleri tembel yükle — kayıt modu, karşılaştırma.
 - **G-170** (P2·S) Font alt kümeleri — latin + latin-ext, kullanılan ağırlıklar.
 - ✅ (#107) **G-171** (P2·S) Arama gecikmesi — büyük veride 100 ms debounce (küçük veride anında).
-- **G-172** (P2·S) Çözücü kıyas betiği — `npm run bench`; sabit örneklerde süre ve düğüm sayısı, sonuç dosyası.
+- ✅ (#108) **G-172** (P2·S) Çözücü kıyas betiği — `npm run bench`; sabit örneklerde süre ve düğüm sayısı, sonuç dosyası.
 - **G-173** (P3·M) Gereksiz render ölçümü ve memo.
 - ✅ (#106) **G-174** (P2·S) Paket boyutu bütçesi — CI'da ana paket gzip 110 KB'ı aşarsa başarısız.
 - **G-175** (P3·S) Seçenek önbelleği — çözücüde ders+tercih değişmedikçe.
@@ -265,7 +265,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 
 ## I. Test ve kalite
 
-- **G-177** (P2·S) Kapsam raporu — CI'da, eşik %85 satır.
+- ✅ (#108) **G-177** (P2·S) Kapsam raporu — CI'da, eşik %85 satır.
 - **G-178** (P3·M) Mutasyon testi — solver ve student için ayda bir.
 - **G-179** (P2·M) Görsel regresyon — ana ekran, telefon, koyu tema ekran görüntüsü testleri.
 - ✅ (#16) **G-180** (P1·M) Örnek öğrenci e2e — yapıştır → hepsini ekle → program → kayıt modu → işaretle (telefon + masaüstü).
@@ -327,12 +327,12 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-022** (P2·M · engelli: örnek) Çift anadal/yandal senaryosu.
 - **K-023** (P2·M) Ön koşul haritası — dersin açtığı dersler zinciri görsel (SVG).
 - **K-024** (P3·S) Kritik yol uyarısı — en çok dersi kilitleyen eksik ön koşul.
-- **K-025** (P2·S) Kalan kredi — müfredata göre tamamlanan/kalan (mevcut ilerlemeyi genişletir).
+- ✅ (#108) **K-025** (P2·S) Kalan kredi — müfredata göre tamamlanan/kalan (mevcut ilerlemeyi genişletir).
 - **K-028** (P3·S) Alttan dersin etkisi — sonraki dönemlerde kilitlediği dersler.
 - **K-029** (P2·S) Seçmeli hakları haritası — hangi dersin hangi boşluğu doldurduğu.
 - **K-030** (P3·S) Mezuniyet riski notu — eksik şartlar, kesin vaat yok.
 - **K-031** (P3·S) Çalışma saati aralığı — ECTS iş yükünden haftalık tahmini aralık olarak.
-- **K-032** (P2·S) Değerlendirme karşılaştırması — sepetteki derslerin sınav/proje oranları yan yana.
+- ✅ (#108) **K-032** (P2·S) Değerlendirme karşılaştırması — sepetteki derslerin sınav/proje oranları yan yana.
 - **K-033** (P3·S) Dönem zorluk tavanı — tercih; aşınca uyarı.
 - ✅ (#107) **K-035** (P2·S) Zorluk güven düzeyi — veri tarihi ve "tahmin" etiketi.
 - **K-037** (P3·M) Konu etiketi süzgeci — haftalık konulardan etiket.
@@ -359,7 +359,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-081** (P2·M) İlk kullanım sihirbazı — yapıştır / bölüm seç / sadece ara yolları.
 - **K-082** (P3·S) Örnek senaryolar — örnek dönemde 3 farklı örnek öğrenci (alttanlı, yeni başlayan, son sınıf).
 - ✅ (#107) **K-083** (P2·S) Takılma yardımı — "program çıkmıyor" durumuna kısa SSS bağlantısı.
-- **K-084** (P2·S) Section/paket sözlüğü — kısa açıklama ipuçları.
+- ✅ (#108) **K-084** (P2·S) Section/paket sözlüğü — kısa açıklama ipuçları.
 - **K-085** (P3·S) Tam klavye — kısayollar (G-105 ile).
 - ✅ (#106) **K-086** (P2·S) Metin program özeti — ekran okuyucu için gün gün düz metin.
 - ✅ (#106) **K-087** (P2·S) Renksiz çakışma — çakışmada desen ve ikon.
@@ -367,12 +367,12 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - ✅ (#107) **K-091** (P2·S) Paylaşım alanları — linke tercihleri ekle/ekleme seçimi.
 - ✅ (#31) **K-093** (P1·S) Cihazdaki verilerim — plan, favori, kayıt işareti, ders durumu: liste ve tek tek silme.
 - ✅ (#33) **K-094** (P1·S) Tümünü temizle — tek düğme, onaylı (paylaşılan cihaz için).
-- **K-095** (P2·S) Yapıştırma önizlemesi — tanınan satır sayısı, tanınmayanlar (yerelde).
+- ✅ (#108) **K-095** (P2·S) Yapıştırma önizlemesi — tanınan satır sayısı, tanınmayanlar (yerelde).
 - ✅ (#106) **K-098** (P2·S) SIS sınırı notu — "Clashless parola istemez, kayıt yapmaz" kısa metin.
 - **K-100** (P3·S) Veri akışı diyagramı — gizlilik sayfasında.
 - **K-102** (P2·M) Resmi dosya şeması — üniversite CSV/JSON verirse içe aktarma ve doğrulama.
 - **K-104** (P3·S) Danışman görünümü — yazdırılabilir özet (ön koşul, AKTS, onaylar).
-- **K-106** (P2·S) Veri etiği sayfası — erişim yöntemi, izin, düzeltme yolu.
+- ✅ (#108) **K-106** (P2·S) Veri etiği sayfası — erişim yöntemi, izin, düzeltme yolu.
 
 ## Proje sahibine bağlı (ajan yapmaz, karar ya da veri bekler)
 

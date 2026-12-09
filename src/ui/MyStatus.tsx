@@ -187,6 +187,18 @@ export function MyStatus({
           spellCheck={false}
           onChange={(e) => setDraft(e.target.value)}
         />
+        {/* K-095: yüklemeden önce ne tanındığı (yalnız tarayıcıda) */}
+        {draft.trim() && draft.length <= MAX_PASTE && (
+          <p className="muted small" role="status" data-testid="paste-preview">
+            {(() => {
+              const rows = parseCurriculum(draft);
+              const courses = rows.filter((r) => !r.isElectiveSlot).length;
+              return rows.length
+                ? `${rows.length} müfredat satırı tanındı (${courses} ders, ${rows.length - courses} seçmeli kalemi).`
+                : 'Henüz müfredat satırı tanınmadı.';
+            })()}
+          </p>
+        )}
         <label className="check">
           <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
           Bu cihazda hatırla
@@ -401,6 +413,12 @@ export function MyStatus({
                   {p.inProgress > 0 && ` · ${p.inProgress} kredi sürüyor`}
                   <progress max={p.total} value={p.passed} />
                 </label>
+                {/* K-025: kalan kredi */}
+                <p data-testid="credits-left">
+                  {`Kalan: ${Math.round((p.total - p.passed - p.inProgress) * 10) / 10} kredi`}
+                  {p.inProgress > 0 &&
+                    ` (sürenler geçilirse; geçilmezse ${Math.round((p.total - p.passed) * 10) / 10})`}
+                </p>
               </div>
             );
           })()}

@@ -13,6 +13,8 @@ import { fitsSchedule, scheduleKey, sortSchedules, weekendDays, type SortKey } f
 import { loadSortKey, saveSortKey } from './ui/sortPref.ts';
 import { BUILD_DATE, BUILD_ID } from './ui/errorDetail.ts';
 import { refreshData } from './ui/refreshData.ts';
+import { AssessmentCompare } from './ui/AssessmentCompare.tsx';
+import { Glossary } from './ui/Glossary.tsx';
 import { daysAgo, daysAgoText, scrollBehavior } from './ui/format.ts';
 import { useSolver } from './solver/useSolver.ts';
 import { useStore } from './state/store.ts';
@@ -650,6 +652,10 @@ export default function App() {
               );
             }}
           />
+          <Glossary />
+          <AssessmentCompare
+            courses={store.cart.flatMap((i) => courses.filter((c) => c.code === i.courseCode))}
+          />
           <PreferencesPanel
             prefs={store.prefs}
             onChange={store.setPrefs}
@@ -933,6 +939,9 @@ export default function App() {
         </p>
         <p>
           <a href="/sss.html">Sık sorulanlar</a>
+        </p>
+        <p>
+          <a href="/veri-etigi.html">Veri etiği</a>
         </p>
         <DeviceData
           planCount={store.savedPlans.length}

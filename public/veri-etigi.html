@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Clashless ders verisini nasıl topluyor, neye izin var, yanlış veri nasıl düzeltilir."
+    />
+    <title>Clashless — Veri etiği</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 42rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.6;
+        color: #e6f0ec;
+        background: #0b1215;
+      }
+      h1 {
+        line-height: 1.15;
+      }
+      a {
+        color: #34d399;
+      }
+      code {
+        overflow-wrap: anywhere;
+        background: #1c2a26;
+        padding: 0 0.25rem;
+        border-radius: 4px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #0b1215;
+          color: #e6f0ec;
+        }
+        a {
+          color: #34d399;
+        }
+        code {
+          background: #1c2a26;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Veri etiği</h1>
+
+      <h2>Ders verisi nereden geliyor?</h2>
+      <p>
+        Ders saatleri üniversitenin herkese açık ECTS kataloğundan alınır. Otomatik bot ya da tarama yoktur:
+        sayfayı tarayıcısında açan bir kişi bir yer imine (bookmarklet) tıklar ve yalnız o sayfa okunup bir
+        dosya olarak indirilir. Sitenin <code>robots.txt</code> kuralına uyulur. Clashless ECTS'e veya SIS'e
+        kendisi istek göndermez.
+      </p>
+
+      <h2>Neye izin veriliyor, neye verilmiyor?</h2>
+      <ul>
+        <li>Yalnız herkese açık katalog sayfaları kullanılır; giriş gerektiren SIS sayfaları okunmaz.</li>
+        <li>Yer imi yanlış dönemde ya da tek section filtresiyle açılmış sayfayı reddeder.</li>
+        <li>Öğrencinin ders durumu yalnız kendi tarayıcısında işlenir; sunucuya gönderilmez.</li>
+        <li>
+          Zorluk puanları ders müfredatından yapılan tahmindir; hoca ya da section değerlendirmesi değildir.
+        </li>
+      </ul>
+
+      <h2>Yanlış ya da eksik veri görürsem?</h2>
+      <p>
+        Ders saatlerini kayıttan önce her zaman SIS'ten doğrula. Bir dersin saati yanlış ya da eksikse
+        <a href="/yer-imi.html">yer imi sayfasındaki</a> adımlarla o dersin ECTS sayfasını yeniden dışa aktar
+        ve dosyayı proje sahibine gönder; bir sonraki veri güncellemesinde düzeltilir.
+      </p>
+
+      <h2>Kişisel veri</h2>
+      <p>
+        Hesap, çerez ya da kimlik bilgisi yoktur. Ne nerede saklanır ve nasıl silinir:
+        <a href="/gizlilik.html">Gizlilik</a>.
+      </p>
+      <p><a href="/">← Clashless'a dön</a></p>
+    </main>
+  </body>
+</html>

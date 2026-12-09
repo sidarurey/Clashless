@@ -76,5 +76,13 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test-setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'tools/**/*.test.ts'],
+    // G-177: CI'da kapsam raporu; satır kapsamı %85'in altına inerse başarısız.
+    coverage: {
+      provider: 'v8',
+      reporter: ['text-summary'],
+      include: ['src/**/*.{ts,tsx}', 'tools/**/*.ts'],
+      exclude: ['**/*.test.{ts,tsx}', 'src/test-data/**', 'src/test-setup.ts'],
+      thresholds: { lines: 85 },
+    },
   },
 });

@@ -2589,3 +2589,13 @@ body {
   color: var(--conflict);
   z-index: 1;
 }
+
+/* K-084: terimler sözlüğü */
+.glossary dt {
+  font-weight: 600;
+  margin-top: 0.35rem;
+}
+.glossary dd {
+  margin: 0;
+  color: var(--ink-soft);
+}
