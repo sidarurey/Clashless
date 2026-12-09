@@ -19,6 +19,7 @@ import { departmentCoverage } from './data/coverage.ts';
 import { daysAgo, daysAgoText, scrollBehavior } from './ui/format.ts';
 import { useSolver } from './solver/useSolver.ts';
 import { useStore } from './state/store.ts';
+import { readRegistrationMarks } from './state/deviceData.ts';
 import type { CartItem } from './solver/solve.ts';
 import { decodeState, encodeState } from './state/urlState.ts';
 import { SAMPLE_CURRICULUM } from './demo/sampleCurriculum.ts';
@@ -367,6 +368,20 @@ export default function App() {
       const pins = store.cart.find((i) => i.courseCode === o.courseCode)?.pinnedSectionIds ?? [];
       return pins.length === o.sectionIds.length && o.sectionIds.every((id) => pins.includes(id));
     });
+
+  // G-017: ekle-bırak modu — SIS'te kayıtlı işaretlenen dersler sabitlenir, yalnız yeni derslere aranır.
+  const marks = term && !regMode ? readRegistrationMarks(term.id) : {};
+  const markedCodes = Object.keys(marks).filter((c) => marks[c]!.length && courses.some((x) => x.code === c));
+  const addDropPending = markedCodes.some((c) => {
+    const pins = store.cart.find((i) => i.courseCode === c)?.pinnedSectionIds ?? [];
+    return pins.length !== marks[c]!.length || !marks[c]!.every((id) => pins.includes(id));
+  });
+  const startAddDrop = () => {
+    const before = { termId: store.termId, cart: store.cart, prefs: store.prefs };
+    offerUndo('Ekle-bırak modu: kayıtlı dersler sabitlendi.', () => store.replace(before));
+    for (const c of markedCodes) if (!store.cart.some((i) => i.courseCode === c)) store.addCourse(c, true);
+    useStore.getState().lockSchedule(markedCodes.map((c) => ({ courseCode: c, sectionIds: marks[c]! })));
+  };
 
   // Öğrenci durumu (yalnızca tarayıcıda): geçilenleri gizle, durum etiketleri ve uyarılar.
   const status = useMemo(
@@ -907,6 +922,14 @@ export default function App() {
               onUnlock={() => shown && store.unlockCourses(shown.options.map((o) => o.courseCode))}
               locked={locked}
             />
+          )}
+          {markedCodes.length > 0 && addDropPending && (
+            <p className="note" data-testid="add-drop-mode">
+              {`SIS'te ${markedCodes.length} dersi kayıtlı işaretledin. Ekle-bırakta bunları sabitleyip yalnız yeni derslere program arayabilirsin. `}
+              <button type="button" className="link" onClick={startAddDrop}>
+                Ekle-bırak modunu aç
+              </button>
+            </p>
           )}
           {solver.result && solver.result.schedules.length > 0 && <InstallHint />}
           {solver.result?.timedOut && solver.result.schedules.length === 0 && (

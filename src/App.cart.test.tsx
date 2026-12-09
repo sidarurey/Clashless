@@ -128,6 +128,24 @@ describe('App: sepet toplamı, temizle/geri al, kilit', () => {
     expect(decoded?.state.prefs.lunchBreak).toBe(false);
   });
 
+  it('ekle-bırak modu: kayıtlı işaretli dersler sabitlenir, geri alınır (G-017)', async () => {
+    localStorage.setItem('clashless:kayit:2026-2', JSON.stringify({ 'AA 101': ['AA 101.02'] }));
+    render(<App />);
+    await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
+    await screen.findByText(/Ders durumunu yapıştır/, undefined, { timeout: 5000 });
+    act(() => useStore.getState().addCourse('BB 101'));
+    expect(await screen.findByTestId('add-drop-mode')).toHaveTextContent(
+      "SIS'te 1 dersi kayıtlı işaretledin",
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Ekle-bırak modunu aç' }));
+    const aa = useStore.getState().cart.find((i) => i.courseCode === 'AA 101');
+    expect(aa?.pinnedSectionIds).toEqual(['AA 101.02']);
+    await waitFor(() => expect(screen.queryByTestId('add-drop-mode')).toBeNull());
+    await userEvent.click(screen.getByRole('button', { name: 'Geri al' }));
+    expect(useStore.getState().cart.map((i) => i.courseCode)).toEqual(['BB 101']);
+    localStorage.removeItem('clashless:kayit:2026-2');
+  });
+
   it('AKTS sınırı aşılınca uyarı alana bağlanır', async () => {
     render(<App />);
     await waitFor(() => expect(useStore.getState().termId).toBe('2026-2'));
