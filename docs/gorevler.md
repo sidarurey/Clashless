@@ -238,7 +238,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#37) **G-155** (P2·S) Hata ayrıntısını kopyala — yalnız teknik mesaj ve sürüm.
 - ✅ (#104) **G-156** (P2·S) Genel hata yakalayıcı — unhandledrejection için nazik not.
 - **G-157** (P3·S) Lisans denetimi CI'da.
-- **G-158** (P2·S) npm audit CI'da (high).
+- **G-158** (P2·S) npm audit CI'da (high). (Engelli: üretimdeki tek yüksek açık zod 3'te; zod 4 testleri geçiyor ama ana paketi 107 → 120 KB yapıp G-174 bütçesini aşıyor. Önce zod/mini'ye geçiş gerekir. Geliştirme bağımlılıklarındaki açıklar vitest zincirinde.)
 - ✅ (#65) **G-159** (P1·S) CSP testi — e2e'de konsolda CSP ihlali yok (vercel.json başlığını preview sunucusuna da uygula).
 - ✅ (#109) **G-160** (P2·S) Yayın sonrası duman testi — main'e gönderimden sonra canlı sitede güvenlik başlıkları ve
   /data/terms.json 200 (GitHub Action, curl; otomatik istek yalnız kendi sitemize).
