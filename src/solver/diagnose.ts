@@ -27,6 +27,12 @@ const PREF_RELAXATIONS: {
   reason: string;
 }[] = [
   {
+    active: (p) => Boolean(p.maxConsecutive),
+    change: { maxConsecutive: null },
+    label: 'Arka arkaya ders sınırını kaldır',
+    reason: 'arka arkaya ders sınırın',
+  },
+  {
     active: (p) => Boolean(p.maxDailyHours),
     change: { maxDailyHours: null },
     label: 'Günlük ders saati sınırını kaldır',

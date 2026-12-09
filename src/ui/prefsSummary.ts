@@ -28,6 +28,7 @@ export function prefsSummary(p: Preferences): string {
   if (p.fewerDays) parts.push('az gün');
   if (p.anyFreeDay) parts.push('bir gün boş');
   if (p.maxDailyHours) parts.push(`günde en çok ${p.maxDailyHours} saat`);
+  if (p.maxConsecutive) parts.push(`arka arkaya en çok ${p.maxConsecutive} saat`);
   if (p.blocked.length) parts.push(`${p.blocked.length} meşgul saat`);
   if (p.maxConflictHours > 0) parts.push(`en çok ${p.maxConflictHours} saat çakışma`);
   return parts.join(' · ') || 'seçili tercih yok';
@@ -37,6 +38,7 @@ export function prefsSummary(p: Preferences): string {
 export const changedPrefCount = (p: Preferences) =>
   Number(Boolean(p.anyFreeDay)) +
   Number(Boolean(p.maxDailyHours)) +
+  Number(Boolean(p.maxConsecutive)) +
   (Object.keys(DEFAULT_PREFS) as (keyof typeof DEFAULT_PREFS)[]).filter(
     (k) => JSON.stringify(p[k]) !== JSON.stringify(DEFAULT_PREFS[k]),
   ).length;
