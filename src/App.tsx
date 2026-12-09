@@ -32,7 +32,6 @@ import { DifficultyBadge } from './ui/DifficultyBadge.tsx';
 import { CourseSearch } from './ui/CourseSearch.tsx';
 import { DiagnosisPanel } from './ui/Diagnosis.tsx';
 import { ExcludedBar } from './ui/ExcludedBar.tsx';
-import { MyStatus } from './ui/MyStatus.tsx';
 import { InstallHint } from './ui/InstallHint.tsx';
 import { DeviceData } from './ui/DeviceData.tsx';
 import { MobileNav, type Section } from './ui/MobileNav.tsx';
@@ -60,6 +59,7 @@ const isWide = () =>
 /** Telefonda alt çubuktan bölüme git; tercihler kapalıysa aç. */
 // G-169: kayıt modu ve karşılaştırma açılınca yüklenir (ana paket küçük kalır).
 const Compare = lazy(() => import('./ui/Compare.tsx').then((m) => ({ default: m.Compare })));
+const MyStatus = lazy(() => import('./ui/MyStatus.tsx').then((m) => ({ default: m.MyStatus })));
 const RegistrationMode = lazy(() =>
   import('./ui/RegistrationMode.tsx').then((m) => ({ default: m.RegistrationMode })),
 );
@@ -556,29 +556,31 @@ export default function App() {
             </div>
           )}
           {term && (
-            <MyStatus
-              term={term}
-              text={store.curriculumText}
-              remember={store.rememberStatus}
-              inCart={inCart}
-              onLoad={store.setCurriculum}
-              onClear={store.clearStatus}
-              onAdd={store.addCourse}
-              onBuilt={() => requestAnimationFrame(() => goTo('program'))}
-              warnFor={(code) => {
-                const c = courses.find((x) => x.code === code);
-                return status && c ? prereqWarningFor(c, status) : null;
-              }}
-              sample={term.demo ? SAMPLE_CURRICULUM : undefined}
-              programChoice={store.programChoice}
-              onProgram={store.setProgramChoice}
-              onSwap={(from, to) => {
-                offerUndo(`${from} yerine ${to} eklendi.`);
-                store.removeCourse(from);
-                store.addCourse(to, false);
-              }}
-              fits={fits}
-            />
+            <Suspense fallback={<p className="muted small">Yükleniyor…</p>}>
+              <MyStatus
+                term={term}
+                text={store.curriculumText}
+                remember={store.rememberStatus}
+                inCart={inCart}
+                onLoad={store.setCurriculum}
+                onClear={store.clearStatus}
+                onAdd={store.addCourse}
+                onBuilt={() => requestAnimationFrame(() => goTo('program'))}
+                warnFor={(code) => {
+                  const c = courses.find((x) => x.code === code);
+                  return status && c ? prereqWarningFor(c, status) : null;
+                }}
+                sample={term.demo ? SAMPLE_CURRICULUM : undefined}
+                programChoice={store.programChoice}
+                onProgram={store.setProgramChoice}
+                onSwap={(from, to) => {
+                  offerUndo(`${from} yerine ${to} eklendi.`);
+                  store.removeCourse(from);
+                  store.addCourse(to, false);
+                }}
+                fits={fits}
+              />
+            </Suspense>
           )}
           <CourseSearch
             courses={courses}
