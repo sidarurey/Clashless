@@ -53,6 +53,7 @@ describe('diagnose', () => {
       unplaceable: [],
       unplaceableReasons: {},
       prefSuggestions: [],
+      comboSuggestions: [],
     });
   });
 
