@@ -31,6 +31,14 @@ const prefFields: { [K in keyof Preferences]-?: z.ZodType<Preferences[K], z.ZodT
   maxConsecutive: z.number().int().min(1).max(14).nullable().optional(),
   campusBuffer: z.boolean().optional(),
   dayHours: z.array(z.object({ day, from: hour.nullable(), to: hour.nullable() })).optional(),
+  soft: z
+    .object({
+      freeDays: z.boolean().optional(),
+      hours: z.boolean().optional(),
+      lunch: z.boolean().optional(),
+      blocked: z.boolean().optional(),
+    })
+    .optional(),
   weights: z
     .object({
       gaps: z.union([z.literal(0), z.literal(1), z.literal(2)]).optional(),

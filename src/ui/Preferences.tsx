@@ -34,6 +34,7 @@ const isDefaultPrefs = (p: Preferences) =>
   !p.maxConsecutive &&
   !p.campusBuffer &&
   isNormalWeights(p.weights) &&
+  !Object.values(p.soft ?? {}).some(Boolean) &&
   !(p.dayHours ?? []).some((d) => d.from !== null || d.to !== null) &&
   (Object.keys(DEFAULT_PREFS) as (keyof typeof DEFAULT_PREFS)[]).every(
     (k) => JSON.stringify(p[k]) === JSON.stringify(DEFAULT_PREFS[k]),
@@ -155,6 +156,29 @@ export function PreferencesPanel({ prefs, onChange, defaultOpen = true, weekendD
                 <option value={0}>Az</option>
                 <option value={1}>Normal</option>
                 <option value={2}>Çok</option>
+              </select>
+            </label>
+          ))}
+        </fieldset>
+        {/* K-046: kesin ya da mümkünse */}
+        <fieldset className="weights">
+          <legend className="small">Kesin mi, mümkünse mi?</legend>
+          {(
+            [
+              ['freeDays', 'Boş günler'],
+              ['hours', 'Saat sınırları'],
+              ['lunch', 'Öğle arası'],
+              ['blocked', 'Meşgul saatler'],
+            ] as const
+          ).map(([k, label]) => (
+            <label key={k} className="weight-row small">
+              <span>{label}</span>
+              <select
+                value={prefs.soft?.[k] ? 'soft' : 'hard'}
+                onChange={(e) => onChange({ soft: { ...prefs.soft, [k]: e.target.value === 'soft' } })}
+              >
+                <option value="hard">Kesin</option>
+                <option value="soft">Mümkünse</option>
               </select>
             </label>
           ))}

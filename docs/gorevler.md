@@ -340,7 +340,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - ✅ (#107) **K-042** (P2·S) Meşgul saat şablonu — kaydet, sonraki dönemde kullan.
 - **K-043** (P3·S) Yol süresi — ilk dersten önce/son dersten sonra tampon (cihazda).
 - **K-044** (P3·S) Haftalık iş yükü bütçesi — iş saatleri + tahmini çalışma.
-- **K-046** (P2·M) Sert/esnek tercih — her tercih "kesin" ya da "mümkünse".
+- ✅ (#112) **K-046** (P2·M) Sert/esnek tercih — her tercih "kesin" ya da "mümkünse".
 - **K-050** (P3·S) Tercih profilleri — "İş haftası", "Normal" profilleri.
 - **K-051** (P2·S) Ders başına veri tarihi — yer imi kayıt zamanı ders düzeyinde.
 - ✅ (#73) **K-053** (P1·M) Dönem farkı — yeni veri gelince eski dosyaya göre eklenen/silinen/saat değişen section raporu; sitede

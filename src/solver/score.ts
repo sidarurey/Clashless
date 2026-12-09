@@ -1,5 +1,5 @@
 import type { WeekMask } from './masks.ts';
-import type { Preferences } from './solve.ts';
+import { dayHoursMask, SOFT_PENALTY, violatesLunch, type Preferences } from './solve.ts';
 import { FIRST_HOUR } from '../data/schema.ts';
 
 const LUNCH_HOUR_BITS = [12 - FIRST_HOUR, 13 - FIRST_HOUR];
@@ -34,5 +34,31 @@ export function scoreSchedule(mask: WeekMask, prefs: Preferences): number {
     }
     if (x & EARLY_BIT) score += EARLY_PENALTY[prefs.weights?.early ?? 1]!;
   }
-  return score;
+  return score + softPenalty(mask, prefs);
+}
+
+const bits = (x: number) => {
+  let n = 0;
+  for (let y = x; y; y &= y - 1) n++;
+  return n;
+};
+
+/** K-046: "mümkünse" tercihlerin ihlal cezası (kesin tercihler zaten elenmiştir). */
+export function softPenalty(mask: WeekMask, prefs: Preferences): number {
+  const soft = prefs.soft;
+  if (!soft) return 0;
+  let p = 0;
+  if (soft.freeDays) for (const d of prefs.freeDays) if (mask[d]) p += SOFT_PENALTY * 2;
+  if (soft.blocked)
+    for (const b of prefs.blocked ?? [])
+      for (let h = b.from; h <= b.to; h++) if (mask[b.day]! & (1 << (h - FIRST_HOUR))) p += SOFT_PENALTY;
+  if (soft.lunch && prefs.lunchBreak && violatesLunch(mask)) p += SOFT_PENALTY;
+  if (soft.hours) {
+    const early = prefs.earliestHour === null ? 0 : (1 << Math.max(0, prefs.earliestHour - FIRST_HOUR)) - 1;
+    const late =
+      prefs.latestHour === null ? 0 : ~((1 << Math.max(0, prefs.latestHour - FIRST_HOUR)) - 1) & 0x3fff;
+    for (let d = 0; d < 7; d++) p += SOFT_PENALTY * bits(mask[d]! & (early | late));
+    for (const dh of prefs.dayHours ?? []) p += SOFT_PENALTY * bits(mask[dh.day]! & dayHoursMask(dh));
+  }
+  return p;
 }
