@@ -126,6 +126,8 @@ export interface Term {
     end: string;
     /** İlk gün açılış saati, "10:00" (isteğe bağlı) */ startTime?: string;
   };
+  /** G-016: ekle-bırak haftası (akademik takvim) */
+  addDrop?: { start: string; end: string };
 }
 
 const daySchema = z.union([
@@ -243,6 +245,12 @@ export const termSchema: z.ZodType<Term> = z.object({
         .string()
         .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
         .optional(),
+    })
+    .optional(),
+  addDrop: z
+    .object({
+      start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      end: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     })
     .optional(),
   programs: z

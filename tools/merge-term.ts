@@ -243,6 +243,7 @@ export function metaFromArgs(
   const holidays = dates('holidays');
   const kayit = dates('kayit', 2);
   const kayitSaat = get('kayit-saat');
+  const ekleBirak = dates('ekle-birak', 2);
   if (kayitSaat !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(kayitSaat))
     throw new Error(`--kayit-saat: saat biçimi SS:DD olmalı ("${kayitSaat}")`);
   if (kayitSaat && !kayit) throw new Error('--kayit-saat yalnız --kayit ile birlikte verilir');
@@ -256,6 +257,7 @@ export function metaFromArgs(
     ...(kayit
       ? { registration: { start: kayit[0]!, end: kayit[1]!, ...(kayitSaat ? { startTime: kayitSaat } : {}) } }
       : {}),
+    ...(ekleBirak ? { addDrop: { start: ekleBirak[0]!, end: ekleBirak[1]! } } : {}),
   };
 }
 
@@ -270,7 +272,7 @@ function main() {
   const label = arg('label') ?? (id ? termLabelFromId(id) : null);
   if (!id || !label) {
     console.error(
-      'Kullanım: npm run merge -- --term 2026-2 [--label "2026-2027 Bahar"] [--start 2027-01-25 --end 2027-04-22] [--holidays 2027-03-10,2027-03-11] [--kayit 2027-01-18,2027-01-22 --kayit-saat 10:00] [--dry-run]',
+      'Kullanım: npm run merge -- --term 2026-2 [--label "2026-2027 Bahar"] [--start 2027-01-25 --end 2027-04-22] [--holidays 2027-03-10,2027-03-11] [--kayit 2027-01-18,2027-01-22 --kayit-saat 10:00] [--ekle-birak 2027-01-25,2027-01-29] [--dry-run]',
     );
     process.exit(1);
   }

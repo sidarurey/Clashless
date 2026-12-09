@@ -37,7 +37,7 @@ import { DeviceData } from './ui/DeviceData.tsx';
 import { MobileNav, type Section } from './ui/MobileNav.tsx';
 import { ThemeToggle } from './ui/ThemeToggle.tsx';
 import { Plans } from './ui/Plans.tsx';
-import { countdownText, lockedShareState } from './ui/registration.ts';
+import { lockedShareState, termCountdown } from './ui/registration.ts';
 import { PreferencesPanel } from './ui/Preferences.tsx';
 import { Results } from './ui/Results.tsx';
 import { TermSelect } from './ui/TermSelect.tsx';
@@ -439,7 +439,7 @@ export default function App() {
     `${window.location.origin}${window.location.pathname}${HASH_PREFIX}${encodeState(
       sharePrefs ? store : { termId: store.termId, cart: store.cart, prefs: DEFAULT_PREFS },
     )}`;
-  const countdown = term?.registration ? countdownText(term.registration) : null;
+  const countdown = term ? termCountdown(term) : null;
   const share = async () => {
     const url = shareUrl();
     // Telefonda cihazın paylaşım menüsü (WhatsApp vb.); yoksa ya da hata verirse panoya kopyala.

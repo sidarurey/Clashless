@@ -62,6 +62,7 @@ de git dışıdır.
 
 `--kayit 2027-01-18,2027-01-22`: ders kaydı tarihleri; sitenin üstünde "kayda N gün kaldı" yazar. `--kayit-saat 10:00` (isteğe
 bağlı): ilk gün açılış saati; geri sayım saati de söyler.
+`--ekle-birak 2027-01-25,2027-01-29` (isteğe bağlı): ekle-bırak haftası; kayıt bitince geri sayım ekle-bırakı söyler.
 
 Birleştirme sonunda **tutarlılık uyarıları** da yazılır: aynı saatte aynı derslikte iki ders ya da aynı hoca
 iki farklı derslikte. Çapraz listelenen dersler (bir ders iki kodla) bilinçli olabilir; diğerleri ECTS'te
