@@ -117,3 +117,20 @@ describe('CourseSearch: konu araması (G-077)', () => {
     expect(screen.queryByRole('button', { name: /CMPE 361/ })).toBeNull();
   });
 });
+
+describe('CourseSearch: ok tuşları (G-060)', () => {
+  it('aşağı/yukarı ok sonuçlar arasında gezer, Enter ekler, Esc aramaya döner', async () => {
+    const onAdd = vi.fn();
+    render(<CourseSearch courses={courses} inCart={new Set()} onAdd={onAdd} />);
+    const box = screen.getByRole('searchbox');
+    await userEvent.type(box, 'cmpe');
+    await userEvent.keyboard('{ArrowDown}');
+    expect(document.activeElement).toHaveTextContent('CMPE 351');
+    await userEvent.keyboard('{ArrowDown}');
+    expect(document.activeElement).toHaveTextContent('CMPE 361');
+    await userEvent.keyboard('{ArrowUp}{Escape}');
+    expect(document.activeElement).toBe(box);
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+    expect(onAdd).toHaveBeenCalledWith('CMPE 361');
+  });
+});
