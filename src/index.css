@@ -2601,3 +2601,11 @@ body {
   margin: 0;
   color: var(--ink-soft);
 }
+
+/* K-023: ön koşul haritası */
+.prereq-map {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+  color: var(--ink-soft);
+}

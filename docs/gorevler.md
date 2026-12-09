@@ -325,7 +325,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - **K-020** (P2·S) En küçük değişiklik — program yoksa tek ya da iki değişiklikle çözüm (G-035 ile birlikte).
 - **K-021** (P3·L) Çok dönemli taslak — ön koşul zinciriyle gelecek dönemler (yalnız tahmin, uyarılı).
 - **K-022** (P2·M · engelli: örnek) Çift anadal/yandal senaryosu.
-- **K-023** (P2·M) Ön koşul haritası — dersin açtığı dersler zinciri görsel (SVG).
+- ✅ (#110) **K-023** (P2·M) Ön koşul haritası — dersin açtığı dersler zinciri görsel (SVG).
 - **K-024** (P3·S) Kritik yol uyarısı — en çok dersi kilitleyen eksik ön koşul.
 - ✅ (#108) **K-025** (P2·S) Kalan kredi — müfredata göre tamamlanan/kalan (mevcut ilerlemeyi genişletir).
 - **K-028** (P3·S) Alttan dersin etkisi — sonraki dönemlerde kilitlediği dersler.

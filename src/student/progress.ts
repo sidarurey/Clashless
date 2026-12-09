@@ -32,3 +32,16 @@ export function unlocks(code: string, courses: Course[]): string[] {
     .map((c) => c.code)
     .sort((a, b) => a.localeCompare(b, 'tr'));
 }
+
+/** K-023: bu ders geçilince açılan dersler, iki kademe (sütun sütun). */
+export function prereqLevels(code: string, courses: Course[], depth = 2): string[][] {
+  const levels: string[][] = [[code]];
+  const seen = new Set([code]);
+  for (let d = 0; d < depth; d++) {
+    const next = [...new Set(levels[d]!.flatMap((c) => unlocks(c, courses)))].filter((c) => !seen.has(c));
+    if (next.length === 0) break;
+    next.forEach((c) => seen.add(c));
+    levels.push(next.sort((a, b) => a.localeCompare(b, 'tr')));
+  }
+  return levels;
+}
