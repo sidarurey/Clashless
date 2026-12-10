@@ -29,7 +29,7 @@ for (const i of [1, 2, 3]) {
 if (a11y < 1) { console.error("✗ Erişilebilirlik 100 değil"); process.exit(1); }
 if (perf < 0.9) {
   // CI makinesi yavaş: performans uyarı olarak raporlanır; LH_STRICT=1 ile engeller.
-  console.log("::warning::Lighthouse performans 90'ın altında");
+  console.log("::warning::Lighthouse performans 90 altında");
   if (process.env.LH_STRICT === "1") process.exit(1);
 }
 console.log("✓ Lighthouse eşiği tuttu");
