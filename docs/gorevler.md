@@ -65,7 +65,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
   başlıklarıyla gelsin (veri varsa). **Test:** registrationList grup parametresiyle.
 - **G-015** (P3·S) Klavye — kayıt modunda 1–9 o sıradaki dersin kodunu kopyalar; yardımda yazar. **Test:** keyDown.
 - ✅ (#113) **G-016** (P2·M) Ekle-bırak haftası — `term.addDrop {start,end}`; geri sayım kayıttan sonra ekle-bırakı söyler.
-- **G-017** (P2·M) Ekle-bırak modu — kayıt işaretli dersler sabitlenip yalnız yeni eklenen derslere program aranır.
+- ✅ (#114) **G-017** (P2·M) Ekle-bırak modu — kayıt işaretli dersler sabitlenip yalnız yeni eklenen derslere program aranır.
   **Kabul:** "SIS'teki kaydımı koru" seçeneği; işaretler sabit section'a dönüşür. **Test:** solver isteği sabitli.
 - ✅ (#75) **G-018** (P2·S) QR yanında "Linki kopyala" — QR okutamayanlar için.
 - ✅ (#76) **G-019** (P2·S) Çevrim dışı notu — kayıt modunda `navigator.onLine === false` iken "İnternet yok; liste yine de
@@ -252,7 +252,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 
 ## H. Performans
 
-- **G-167** (P2·M) Lighthouse CI — mobil: performans ≥ 90, erişilebilirlik 100 (preview korumasını aşmadan yerel build).
+- ✅ (#114) **G-167** (P2·M) Lighthouse CI — mobil: performans ≥ 90, erişilebilirlik 100 (preview korumasını aşmadan yerel build). (Erişilebilirlik 100 CI'da zorunlu. Performans yerelde 92, CI makinesinde ~70: uyarı olarak raporlanıyor; açılışta ara sıra kalan kayma ve bloke süresi ayrı iş.)
 - ✅ (#24) **G-168** (P1·S) Dışa aktarmaları tembel yükle — png/ics/advisor dinamik import; ana paket küçülür (ölç).
 - ✅ (#106) **G-169** (P2·S) Pencereleri tembel yükle — kayıt modu, karşılaştırma.
 - ✅ (#109) **G-170** (P2·S) Font alt kümeleri — latin + latin-ext, kullanılan ağırlıklar. (Zaten sağlanıyordu: @fontsource ağırlık dosyaları yalnız latin + latin-ext; 400/500/600/800; .woff yedekleri ön belleğe alınmıyor.)

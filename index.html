@@ -32,7 +32,27 @@
     <meta name="theme-color" content="#0b1215" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- G-167: JS gelene kadar görünen kabuk (ilk boyama hızlı olsun); React yerine kendi içeriğini koyar. -->
+      <div class="app">
+        <header class="top">
+          <h1 class="brand">Clashless</h1>
+          <p class="tagline">Bilgi'nin dersleri, senin programın.</p>
+          <!-- React başlığıyla aynı yükseklik: dönem seçici ve tema düğmeleri için yer tutucu -->
+          <span class="term" aria-hidden="true" style="visibility: hidden"
+            ><select tabindex="-1">
+              <option>Örnek dönem (gerçek veri değil)</option>
+            </select></span
+          >
+          <span class="theme-toggle" aria-hidden="true" style="visibility: hidden"
+            ><span>☀</span><span class="theme-label">Açık tema</span></span
+          >
+          <span class="theme-toggle theme-system" aria-hidden="true" style="visibility: hidden"
+            ><span>◐</span></span
+          >
+        </header>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

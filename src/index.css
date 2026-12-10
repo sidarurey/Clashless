@@ -2635,3 +2635,8 @@ body {
   align-items: center;
   margin: 0.2rem 0;
 }
+
+/* G-167: açılış iskeleti ekranı doldurur; içerik gelince footer kaymaz (CLS) */
+.boot {
+  min-height: 100vh;
+}

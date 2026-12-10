@@ -1,3 +1,4 @@
+import { readRegistrationMarks } from '../state/deviceData.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { Course } from '../data/schema.ts';
 import type { Schedule } from '../solver/solve.ts';
@@ -461,19 +462,7 @@ export function RegistrationMode({
 
 const STORE_KEY = (termId: string) => `clashless:kayit:${termId}`;
 
-function readRegistered(termId: string): Record<string, string[]> {
-  try {
-    const raw: unknown = JSON.parse(localStorage.getItem(STORE_KEY(termId)) ?? '{}');
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-    return Object.fromEntries(
-      Object.entries(raw).filter(
-        (e): e is [string, string[]] => Array.isArray(e[1]) && e[1].every((x) => typeof x === 'string'),
-      ),
-    );
-  } catch {
-    return {};
-  }
-}
+const readRegistered = readRegistrationMarks;
 
 /** Dönem başına, cihazda kalıcı kayıt işaretleri (telefonda sekme kapansa da kaybolmaz). */
 function useRegistered(termId: string) {

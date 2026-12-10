@@ -25,3 +25,18 @@ export function clearRegistrationMarks(): void {
     }
   }
 }
+
+/** Bir dönemin kayıt işaretleri: ders kodu → SIS'te işaretlenen section'lar. Bozuk kayıtta boş. */
+export function readRegistrationMarks(termId: string): Record<string, string[]> {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(`${PREFIX}${termId}`) ?? '{}');
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    return Object.fromEntries(
+      Object.entries(raw).filter(
+        (e): e is [string, string[]] => Array.isArray(e[1]) && e[1].every((x) => typeof x === 'string'),
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
