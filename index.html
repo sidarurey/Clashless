@@ -38,8 +38,11 @@
         <header class="top">
           <h1 class="brand">Clashless</h1>
           <p class="tagline">Bilgi'nin dersleri, senin programın.</p>
+          <!-- React başlığıyla aynı yükseklik: dönem seçici ve tema düğmeleri için yer tutucu -->
+          <span class="term" aria-hidden="true" style="visibility: hidden"><select tabindex="-1"><option>Örnek dönem (gerçek veri değil)</option></select></span>
+          <span class="theme-toggle" aria-hidden="true" style="visibility: hidden"><span>☀</span><span class="theme-label">Açık tema</span></span>
+          <span class="theme-toggle theme-system" aria-hidden="true" style="visibility: hidden"><span>◐</span></span>
         </header>
-        <div class="skeleton-wrap boot"><p class="muted">Yükleniyor…</p></div>
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
