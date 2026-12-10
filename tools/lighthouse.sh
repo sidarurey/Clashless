@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# G-167: Lighthouse (mobil) — 3 koşunun medyanı: performans ≥ 90, erişilebilirlik 100.
+# Kullanım: npm run build && tools/lighthouse.sh   (CHROME_PATH gerekirse ayarlanır)
+set -euo pipefail
+port=4179
+npx vite preview --port "$port" --strictPort >/dev/null 2>&1 &
+server=$!
+trap 'kill $server 2>/dev/null || true' EXIT
+for _ in $(seq 1 30); do curl -fs "http://localhost:$port/" >/dev/null && break; sleep 1; done
+out=$(mktemp -d)
+for i in 1 2 3; do
+  npx -y lighthouse@12 "http://localhost:$port/" --quiet --chrome-flags="--headless=new --no-sandbox" \
+    --only-categories=performance,accessibility --output=json --output-path="$out/$i.json" >/dev/null 2>&1
+done
+node -e '
+const fs = require("fs");
+const dir = process.argv[1];
+const runs = [1, 2, 3].map((i) => JSON.parse(fs.readFileSync(`${dir}/${i}.json`, "utf8")).categories);
+const med = (k) => runs.map((r) => r[k].score).sort((a, b) => a - b)[1];
+const perf = med("performance"), a11y = med("accessibility");
+console.log(`performans ${Math.round(perf * 100)} · erişilebilirlik ${Math.round(a11y * 100)}`);
+if (perf < 0.9 || a11y < 1) { console.error("✗ Lighthouse eşiği tutmadı"); process.exit(1); }
+console.log("✓ Lighthouse eşiği tuttu");
+' "$out"

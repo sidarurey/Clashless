@@ -34,3 +34,17 @@ jobs:
         with:
           name: playwright-report
           path: test-results
+
+  # G-167: Lighthouse (mobil), 3 koşunun medyanı: performans ≥ 90, erişilebilirlik 100
+  lighthouse:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: tools/lighthouse.sh

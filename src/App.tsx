@@ -108,7 +108,7 @@ function readPendingLink(): PendingLink | null | 'invalid' {
 
 export default function App() {
   const store = useStore();
-  const { terms, error: termsError, fromCache: termsFromCache } = useTerms();
+  const { terms, error: termsError, fromCache: termsFromCache, loaded: termsLoaded } = useTerms();
   const [initialLink] = useState(readPendingLink);
   const pending = useRef<PendingLink | null>(initialLink === 'invalid' ? null : initialLink);
   const [notice, setNotice] = useState<string | null>(
@@ -499,6 +499,9 @@ export default function App() {
     });
   })();
 
+  // Liste boş geldiyse beklenecek dönem yok: iskelet kalkar.
+  const booting = !term && !termsError && !termError && !(termsLoaded && terms.length === 0);
+
   return (
     <div className="app">
       <header className="top">
@@ -507,458 +510,479 @@ export default function App() {
         {terms.length > 0 && <TermSelect terms={terms} value={store.termId} onChange={store.setTerm} />}
         <ThemeToggle />
       </header>
-      {countdown && (
-        <p className="note countdown" role="status">
-          {countdown}
-          {term?.registration && localDate() < term.registration.start && (
-            <>
-              {' '}
-              <button
-                type="button"
-                className="link"
-                onClick={() =>
-                  download(
-                    new Blob([registrationReminderIcs(term.registration!, term.label)], {
-                      type: 'text/calendar',
-                    }),
-                    'clashless-kayit-gunu.ics',
-                  )
-                }
-              >
-                Kayıt gününü takvimime ekle
-              </button>
-            </>
-          )}
-        </p>
-      )}
-      {term?.demo && (
-        <p className="note note-demo" role="status">
-          <b>Örnek dönem:</b> ders saatleri, hocalar ve zorluk puanları uydurmadır; siteyi denemek için.
-          Gerçek dönem verisi eklenince bu dönem listeden kalkar.
-        </p>
-      )}
-
-      {/* K-058: en yeni dönem değilse arşiv bandı */}
-      {term &&
-        !term.demo &&
-        terms &&
-        terms.length > 1 &&
-        [...terms].sort((x, y) => y.id.localeCompare(x.id))[0]!.id !== term.id && (
-          <p className="note" role="status" data-testid="archive-band">
-            <b>Arşiv dönemi:</b> {term.label}. Kayıt için güncel dönemi seç.
-          </p>
-        )}
-      <div className="layout">
-        <aside className="side" id="dersler">
-          {notice && (
-            <p className="note" role="status">
-              {notice}
-            </p>
-          )}
-          {linkAsk && (
-            <div className="note link-ask" role="alert">
-              <p>
-                {`Bu link şu dersleri içeriyor: ${linkAsk.state.cart.map((c) => c.courseCode).join(', ') || 'ders yok'}. Yükleyeyim mi? Şu anki sepetin (${store.cart.length} ders) değişir.`}
-              </p>
-              <p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const before = structuredClone({
-                      termId: store.termId,
-                      cart: store.cart,
-                      prefs: store.prefs,
-                    });
-                    applyLink(linkAsk.state, linkAsk.unknown);
-                    setLinkAsk(null);
-                    offerUndo('Linkteki program yüklendi.', () => store.replace(before));
-                  }}
-                >
-                  Yükle
-                </button>{' '}
-                <button type="button" className="secondary" onClick={() => setLinkAsk(null)}>
-                  Vazgeç
-                </button>
-              </p>
-            </div>
-          )}
-          {term && (
-            <Suspense fallback={<p className="muted small">Yükleniyor…</p>}>
-              <MyStatus
-                term={term}
-                text={store.curriculumText}
-                remember={store.rememberStatus}
-                inCart={inCart}
-                onLoad={store.setCurriculum}
-                onClear={store.clearStatus}
-                onAdd={store.addCourse}
-                onBuilt={() => requestAnimationFrame(() => goTo('program'))}
-                warnFor={(code) => {
-                  const c = courses.find((x) => x.code === code);
-                  return status && c ? prereqWarningFor(c, status) : null;
-                }}
-                sample={term.demo ? SAMPLE_CURRICULUM : undefined}
-                programChoice={store.programChoice}
-                onProgram={store.setProgramChoice}
-                onSwap={(from, to) => {
-                  offerUndo(`${from} yerine ${to} eklendi.`);
-                  store.removeCourse(from);
-                  store.addCourse(to, false);
-                }}
-                fits={fits}
-              />
-            </Suspense>
-          )}
-          <CourseSearch
-            courses={courses}
-            inCart={inCart}
-            onAdd={(code) => store.addCourse(code)}
-            hidden={hidden}
-            badges={badges}
-            fits={fits}
-            slotCodes={slotCodes}
-          />
-          {store.cart.length > 0 && (
-            <div className="cart-head">
-              <span className="small">
-                {store.cart.length} ders{cartEcts > 0 && ` · ${cartEcts} AKTS`}
-                {cartEcts > 0 && store.ectsLimit === null && (
-                  <span className="muted"> (standart dönem yükü 30 AKTS)</span>
-                )}
-              </span>
-              <label className="ects-limit small">
-                <span>AKTS sınırın</span>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={60}
-                  placeholder="—"
-                  aria-describedby={ectsOver ? 'ects-over' : undefined}
-                  aria-invalid={ectsOver || undefined}
-                  value={store.ectsLimit ?? ''}
-                  onChange={(e) => {
-                    const n = Number(e.target.value);
-                    store.setEctsLimit(e.target.value && n > 0 ? Math.min(60, n) : null);
-                  }}
-                />
-              </label>
-              <button type="button" className="link" onClick={clearCart}>
-                Sepeti temizle
-              </button>
-            </div>
-          )}
-          {ectsOver && (
-            <p id="ects-over" className="warn" role="status">
-              {`Sepet AKTS sınırını aşıyor (${cartEcts} > ${store.ectsLimit}). İsteğe bağlı bir dersi çıkar ya da danışmanına sor.`}
-            </p>
-          )}
-          <Cart
-            items={store.cart}
-            courses={courses}
-            chosen={shown?.options ?? []}
-            onRemove={removeCourse}
-            onToggleRequired={store.toggleRequired}
-            onCrossLab={store.setAllowCrossLab}
-            onPin={store.pinSection}
-            onExclude={store.excludeSection}
-            onMove={store.moveOptional}
-            extra={(code) => {
-              const c = courses.find((x) => x.code === code);
-              const warn = status && c ? prereqWarningFor(c, status) : null;
-              const ipNote = !warn && status && c ? prereqIpNoteFor(c, status) : null;
-              return (
+      {/* G-167: dönem listesi gelmeden düzen çizilmez; sonradan eklenen bantlar sayfayı kaydırmasın (CLS). */}
+      {booting ? (
+        <div className="skeleton-wrap boot" aria-busy="true" data-testid="skeleton">
+          <p className="muted">Yükleniyor…</p>
+          <div className="skeleton skeleton-grid" aria-hidden="true" />
+        </div>
+      ) : (
+        <>
+          {countdown && (
+            <p className="note countdown" role="status">
+              {countdown}
+              {term?.registration && localDate() < term.registration.start && (
                 <>
-                  {warn && <p className="warn">{warn}</p>}
-                  {ipNote && <p className="muted small">{ipNote}</p>}
-                  {status?.ineligible.has(code) && <p className="warn">SIS bu dersi şu an uygun görmüyor.</p>}
-                  <DifficultyBadge difficulty={c?.difficulty} date={term?.difficultyInfo?.date} />
-                  {c && (
-                    <details className="cart-more">
-                      <summary className="small">Ders ayrıntısı</summary>
-                      <CourseDetailCard course={c} courses={courses} electiveLists={term?.electiveLists} />
-                    </details>
-                  )}
-                </>
-              );
-            }}
-          />
-          <Glossary />
-          <AssessmentCompare
-            courses={store.cart.flatMap((i) => courses.filter((c) => c.code === i.courseCode))}
-          />
-          <PreferencesPanel
-            prefs={store.prefs}
-            onChange={store.setPrefs}
-            onReset={() => {
-              const before = store.prefs;
-              store.setPrefs({
-                ...DEFAULT_PREFS,
-                anyFreeDay: false,
-                maxDailyHours: null,
-                maxConsecutive: null,
-                campusBuffer: false,
-                dayHours: [],
-                weights: {},
-                soft: {},
-              });
-              offerUndo('Tercihler varsayılana döndü.', () => store.setPrefs(before));
-            }}
-            defaultOpen={isWide()}
-            weekendDays={termWeekendDays}
-          />
-          <Plans
-            plans={store.savedPlans}
-            canSave={store.cart.length > 0}
-            onSave={store.savePlan}
-            onCopy={store.copyPlan}
-            onLoad={(name) => {
-              const before = { termId: store.termId, cart: store.cart, prefs: store.prefs };
-              offerUndo(`"${name}" yüklendi.`, () => store.replace(before));
-              store.loadPlan(name);
-            }}
-            onDelete={(name) => {
-              const plan = store.savedPlans.find((p) => p.name === name);
-              if (plan) offerUndo(`"${name}" silindi.`, () => store.restorePlan(plan));
-              store.deletePlan(name);
-            }}
-            onImport={(imported) => {
-              const before = store.savedPlans;
-              offerUndo(`${imported.length} plan dosyadan yüklendi.`, () => store.setPlans(before));
-              const names = new Set(imported.map((p) => p.name));
-              store.setPlans([...before.filter((p) => !names.has(p.name)), ...imported]);
-            }}
-          />
-          {store.cart.length > 0 && (
-            <div className="share-box">
-              <button type="button" className="secondary" onClick={share}>
-                {copied ? 'Link kopyalandı' : canNativeShare ? 'Programı paylaş' : 'Paylaşım linkini kopyala'}
-              </button>
-              <label className="check small">
-                <input
-                  type="checkbox"
-                  checked={sharePrefs}
-                  onChange={(e) => setSharePrefs(e.target.checked)}
-                />
-                Tercihlerimi de ekle
-              </label>
-              {/* K-072: linkte ne var */}
-              <p className="muted small" data-testid="share-preview">
-                {`Linkte: ${store.cart.length} ders${sharePrefs ? ' ve tercihlerin' : ''}. Ders durumun ve planların gitmez.`}
-              </p>
-            </div>
-          )}
-        </aside>
-
-        <main className="main" id="program">
-          {(termsError || termError) && <p className="note note-conflict">{termsError ?? termError}</p>}
-          {updateReady && !regMode && (
-            <p className="note" role="status">
-              Clashless'ın yeni sürümü hazır.{' '}
-              <button type="button" className="link" onClick={() => window.location.reload()}>
-                Yenile
-              </button>
-            </p>
-          )}
-          {solver.error && (
-            <p className="note note-conflict" role="alert">
-              {solver.error}
-            </p>
-          )}
-          {(fromCache || termsFromCache) && term && (
-            <p className="note" role="status">
-              İnternet yok ya da çok yavaş: bu cihazda kaydedilen ders verisi gösteriliyor (güncelleme:{' '}
-              {formatDate(term.updatedAt)}). Bağlantı gelince sayfayı yenile; yeni dönem ya da değişiklik
-              olabilir.
-            </p>
-          )}
-          {loading && (
-            <div className="skeleton-wrap" aria-busy="true" data-testid="skeleton">
-              <p className="muted">Ders saatleri yükleniyor…</p>
-              <div className="skeleton skeleton-line" aria-hidden="true" />
-              <div className="skeleton skeleton-line short" aria-hidden="true" />
-              <div className="skeleton skeleton-grid" aria-hidden="true" />
-            </div>
-          )}
-          {solver.running && <p className="muted">Programlar hesaplanıyor…</p>}
-          {/* G-114: sonuç değişince tek duyuru; ekran okuyucu için tek canlı bölge */}
-          <p className="sr-only" role="status" data-testid="result-live">
-            {solver.running
-              ? 'Programlar hesaplanıyor…'
-              : view && view.schedules.length > 0
-                ? `Sonuç: ${view.schedules.length} uygun program`
-                : solver.result && store.cart.length > 0
-                  ? 'Bu derslerle çakışmasız program bulunamadı'
-                  : ''}
-          </p>
-          {!loading && term && store.cart.length === 0 && (
-            <div className="empty-main">
-              <p data-testid="empty-program">
-                Henüz ders yok, o yüzden program da yok.{' '}
-                <button
-                  type="button"
-                  className="link"
-                  onClick={() => {
-                    const box = document.querySelector<HTMLInputElement>('input[type="search"]');
-                    box?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
-                    box?.focus({ preventScroll: true });
-                  }}
-                >
-                  Ders ekle
-                </button>
-              </p>
-              {/* K-081: ilk kullanım — üç yol */}
-              <div className="chips start-paths" data-testid="start-paths">
-                <button type="button" className="chip" onClick={() => openStatus('textarea')}>
-                  Ders durumumu yapıştır
-                </button>
-                {(term?.programs?.length ?? 0) > 0 && (
-                  <button type="button" className="chip" onClick={() => openStatus('select')}>
-                    Bölümümü seç
+                  {' '}
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() =>
+                      download(
+                        new Blob([registrationReminderIcs(term.registration!, term.label)], {
+                          type: 'text/calendar',
+                        }),
+                        'clashless-kayit-gunu.ics',
+                      )
+                    }
+                  >
+                    Kayıt gününü takvimime ekle
                   </button>
-                )}
-                <button
-                  type="button"
-                  className="chip"
-                  onClick={() => {
-                    const box = document.querySelector<HTMLInputElement>('input[type="search"]');
-                    box?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
-                    box?.focus({ preventScroll: true });
-                  }}
-                >
-                  Sadece ders ara
-                </button>
-              </div>
-              <ol className="steps">
-                <li>
-                  <b>Ders durumunu yapıştır</b> (isteğe bağlı): SIS → Mevcut Müfredat. Geçtiklerin gizlenir,
-                  alttan derslerin eklenir.
-                </li>
-                <li>
-                  <b>Önerilenleri ekle</b> ya da ders ara: kolay seçmeliler üstte.
-                </li>
-                <li>
-                  <b>Tercihlerini seç</b>: boş gün, meşgul saatler, öğle arası. En iyi programlar burada
-                  sıralanır.
-                </li>
-              </ol>
-              <WeeklyGrid options={[]} courses={[]} />
-            </div>
-          )}
-          {compareOpen && favoriteSet.size >= 2 && (
-            <Suspense fallback={<p className="muted">Yükleniyor…</p>}>
-              <Compare
-                schedules={allSchedules.filter((x) => favoriteSet.has(scheduleKey(x)))}
-                courses={courses}
-                onClose={() => setCompareOpen(false)}
-                onPick={(key) => {
-                  const i = view?.schedules.findIndex((x) => scheduleKey(x) === key) ?? -1;
-                  if (i >= 0) setIndex(i);
-                  setCompareOpen(false);
-                }}
-              />
-            </Suspense>
-          )}
-          <ExcludedBar
-            items={excludedItems}
-            onRestore={(code, id) => store.excludeSection(code, id)}
-            onRestoreAll={() => store.setCart(store.cart.map((i) => ({ ...i, excludedSectionIds: [] })))}
-          />
-          {view && view.schedules.length > 0 && retakeFirstList.length > 0 && (
-            <p className="note retake-first" role="note">
-              {retakeFirstList
-                .map(
-                  (r) =>
-                    `Kayıtta önce ${r.code} dersini al: her section'ı ${r.with.join(', ')} ile çakışabiliyor; yanlış section alınırsa alttan ders sığmaz.`,
-                )
-                .join(' ')}
-            </p>
-          )}
-          {view && view.schedules.length > 0 && (
-            <Results
-              onNotify={notify}
-              result={view}
-              sortKey={sortKey}
-              onSort={setSortKey}
-              favorites={favoriteSet}
-              onToggleFavorite={store.toggleFavorite}
-              onSaveAsPlan={(sch) => {
-                const taken = new Set(store.savedPlans.map((p) => p.name));
-                let n = 1;
-                while (taken.has(`Favori ${n}`)) n++;
-                store.saveSchedulePlan(`Favori ${n}`, sch.options);
-                notify(`"Favori ${n}" planı kaydedildi; section'ları sabit.`);
-              }}
-              favoritesOnly={favoritesOnly}
-              onFavoritesOnly={setFavoritesOnly}
-              onCompare={() => setCompareOpen(true)}
-              onRegistrationMode={() => setRegMode(true)}
-              registrationSets={registrationSets}
-              courses={courses}
-              index={index}
-              onIndex={setIndex}
-              termDates={
-                term?.startDate && term.endDate
-                  ? { start: term.startDate, end: term.endDate, holidays: term.holidays }
-                  : undefined
-              }
-              onExclude={(code, id) => {
-                offerUndo(`${id} dışarıda bırakıldı.`);
-                store.excludeSection(code, id);
-              }}
-              blocked={store.prefs.blocked}
-              warnFor={(code) => {
-                const c = courses.find((x) => x.code === code);
-                return status && c ? prereqWarningFor(c, status) : null;
-              }}
-              onPin={(code, id) => {
-                if (!store.cart.find((i) => i.courseCode === code)?.pinnedSectionIds?.includes(id)) {
-                  offerUndo(`${id} sabitlendi.`);
-                  store.pinSection(code, id);
-                }
-              }}
-              termLabel={term?.label}
-              onLock={store.lockSchedule}
-              onUnlock={() => shown && store.unlockCourses(shown.options.map((o) => o.courseCode))}
-              locked={locked}
-            />
-          )}
-          {markedCodes.length > 0 && addDropPending && (
-            <p className="note" data-testid="add-drop-mode">
-              {`SIS'te ${markedCodes.length} dersi kayıtlı işaretledin. Ekle-bırakta bunları sabitleyip yalnız yeni derslere program arayabilirsin. `}
-              <button type="button" className="link" onClick={startAddDrop}>
-                Ekle-bırak modunu aç
-              </button>
-            </p>
-          )}
-          {solver.result && solver.result.schedules.length > 0 && <InstallHint />}
-          {solver.result?.timedOut && solver.result.schedules.length === 0 && (
-            <p className="note" role="status">
-              Arama süresi doldu, bu sepetle henüz program bulunamadı. Birkaç section sabitle, ders sayısını
-              azalt ya da tercihleri sıkılaştırıp tekrar dene.{' '}
-              {!longSearch && (
-                <button type="button" className="link" onClick={() => setLongSearch(true)}>
-                  Daha uzun ara
-                </button>
+                </>
               )}
             </p>
           )}
-          {solver.diagnosis && (
-            <DiagnosisPanel
-              diagnosis={solver.diagnosis}
-              maxConflictHours={store.prefs.maxConflictHours}
-              onAllowConflicts={(h) => store.setPrefs({ maxConflictHours: h })}
-              onChangePrefs={store.setPrefs}
-              onDropAndChange={(code, change) => {
-                const before = { termId: store.termId, cart: store.cart, prefs: store.prefs };
-                offerUndo(`${code} bırakıldı, tercih değişti.`, () => store.replace(before));
-                store.removeCourse(code);
-                store.setPrefs(change);
-              }}
-            />
+          {/* Kimlik veriden önce bilinir: bant veri gelince belirip sayfayı kaydırmasın (G-167, CLS). */}
+          {(term ? term.demo : terms.find((t) => t.id === store.termId)?.demo) && (
+            <p className="note note-demo" role="status">
+              <b>Örnek dönem:</b> ders saatleri, hocalar ve zorluk puanları uydurmadır; siteyi denemek için.
+              Gerçek dönem verisi eklenince bu dönem listeden kalkar.
+            </p>
           )}
-        </main>
-      </div>
+
+          {/* K-058: en yeni dönem değilse arşiv bandı */}
+          {term &&
+            !term.demo &&
+            terms &&
+            terms.length > 1 &&
+            [...terms].sort((x, y) => y.id.localeCompare(x.id))[0]!.id !== term.id && (
+              <p className="note" role="status" data-testid="archive-band">
+                <b>Arşiv dönemi:</b> {term.label}. Kayıt için güncel dönemi seç.
+              </p>
+            )}
+          <div className="layout">
+            <aside className="side" id="dersler">
+              {notice && (
+                <p className="note" role="status">
+                  {notice}
+                </p>
+              )}
+              {linkAsk && (
+                <div className="note link-ask" role="alert">
+                  <p>
+                    {`Bu link şu dersleri içeriyor: ${linkAsk.state.cart.map((c) => c.courseCode).join(', ') || 'ders yok'}. Yükleyeyim mi? Şu anki sepetin (${store.cart.length} ders) değişir.`}
+                  </p>
+                  <p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const before = structuredClone({
+                          termId: store.termId,
+                          cart: store.cart,
+                          prefs: store.prefs,
+                        });
+                        applyLink(linkAsk.state, linkAsk.unknown);
+                        setLinkAsk(null);
+                        offerUndo('Linkteki program yüklendi.', () => store.replace(before));
+                      }}
+                    >
+                      Yükle
+                    </button>{' '}
+                    <button type="button" className="secondary" onClick={() => setLinkAsk(null)}>
+                      Vazgeç
+                    </button>
+                  </p>
+                </div>
+              )}
+              {term && (
+                <Suspense fallback={<p className="muted small">Yükleniyor…</p>}>
+                  <MyStatus
+                    term={term}
+                    text={store.curriculumText}
+                    remember={store.rememberStatus}
+                    inCart={inCart}
+                    onLoad={store.setCurriculum}
+                    onClear={store.clearStatus}
+                    onAdd={store.addCourse}
+                    onBuilt={() => requestAnimationFrame(() => goTo('program'))}
+                    warnFor={(code) => {
+                      const c = courses.find((x) => x.code === code);
+                      return status && c ? prereqWarningFor(c, status) : null;
+                    }}
+                    sample={term.demo ? SAMPLE_CURRICULUM : undefined}
+                    programChoice={store.programChoice}
+                    onProgram={store.setProgramChoice}
+                    onSwap={(from, to) => {
+                      offerUndo(`${from} yerine ${to} eklendi.`);
+                      store.removeCourse(from);
+                      store.addCourse(to, false);
+                    }}
+                    fits={fits}
+                  />
+                </Suspense>
+              )}
+              <CourseSearch
+                courses={courses}
+                inCart={inCart}
+                onAdd={(code) => store.addCourse(code)}
+                hidden={hidden}
+                badges={badges}
+                fits={fits}
+                slotCodes={slotCodes}
+              />
+              {store.cart.length > 0 && (
+                <div className="cart-head">
+                  <span className="small">
+                    {store.cart.length} ders{cartEcts > 0 && ` · ${cartEcts} AKTS`}
+                    {cartEcts > 0 && store.ectsLimit === null && (
+                      <span className="muted"> (standart dönem yükü 30 AKTS)</span>
+                    )}
+                  </span>
+                  <label className="ects-limit small">
+                    <span>AKTS sınırın</span>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={60}
+                      placeholder="—"
+                      aria-describedby={ectsOver ? 'ects-over' : undefined}
+                      aria-invalid={ectsOver || undefined}
+                      value={store.ectsLimit ?? ''}
+                      onChange={(e) => {
+                        const n = Number(e.target.value);
+                        store.setEctsLimit(e.target.value && n > 0 ? Math.min(60, n) : null);
+                      }}
+                    />
+                  </label>
+                  <button type="button" className="link" onClick={clearCart}>
+                    Sepeti temizle
+                  </button>
+                </div>
+              )}
+              {ectsOver && (
+                <p id="ects-over" className="warn" role="status">
+                  {`Sepet AKTS sınırını aşıyor (${cartEcts} > ${store.ectsLimit}). İsteğe bağlı bir dersi çıkar ya da danışmanına sor.`}
+                </p>
+              )}
+              <Cart
+                items={store.cart}
+                courses={courses}
+                chosen={shown?.options ?? []}
+                onRemove={removeCourse}
+                onToggleRequired={store.toggleRequired}
+                onCrossLab={store.setAllowCrossLab}
+                onPin={store.pinSection}
+                onExclude={store.excludeSection}
+                onMove={store.moveOptional}
+                extra={(code) => {
+                  const c = courses.find((x) => x.code === code);
+                  const warn = status && c ? prereqWarningFor(c, status) : null;
+                  const ipNote = !warn && status && c ? prereqIpNoteFor(c, status) : null;
+                  return (
+                    <>
+                      {warn && <p className="warn">{warn}</p>}
+                      {ipNote && <p className="muted small">{ipNote}</p>}
+                      {status?.ineligible.has(code) && (
+                        <p className="warn">SIS bu dersi şu an uygun görmüyor.</p>
+                      )}
+                      <DifficultyBadge difficulty={c?.difficulty} date={term?.difficultyInfo?.date} />
+                      {c && (
+                        <details className="cart-more">
+                          <summary className="small">Ders ayrıntısı</summary>
+                          <CourseDetailCard
+                            course={c}
+                            courses={courses}
+                            electiveLists={term?.electiveLists}
+                          />
+                        </details>
+                      )}
+                    </>
+                  );
+                }}
+              />
+              <Glossary />
+              <AssessmentCompare
+                courses={store.cart.flatMap((i) => courses.filter((c) => c.code === i.courseCode))}
+              />
+              <PreferencesPanel
+                prefs={store.prefs}
+                onChange={store.setPrefs}
+                onReset={() => {
+                  const before = store.prefs;
+                  store.setPrefs({
+                    ...DEFAULT_PREFS,
+                    anyFreeDay: false,
+                    maxDailyHours: null,
+                    maxConsecutive: null,
+                    campusBuffer: false,
+                    dayHours: [],
+                    weights: {},
+                    soft: {},
+                  });
+                  offerUndo('Tercihler varsayılana döndü.', () => store.setPrefs(before));
+                }}
+                defaultOpen={isWide()}
+                weekendDays={termWeekendDays}
+              />
+              <Plans
+                plans={store.savedPlans}
+                canSave={store.cart.length > 0}
+                onSave={store.savePlan}
+                onCopy={store.copyPlan}
+                onLoad={(name) => {
+                  const before = { termId: store.termId, cart: store.cart, prefs: store.prefs };
+                  offerUndo(`"${name}" yüklendi.`, () => store.replace(before));
+                  store.loadPlan(name);
+                }}
+                onDelete={(name) => {
+                  const plan = store.savedPlans.find((p) => p.name === name);
+                  if (plan) offerUndo(`"${name}" silindi.`, () => store.restorePlan(plan));
+                  store.deletePlan(name);
+                }}
+                onImport={(imported) => {
+                  const before = store.savedPlans;
+                  offerUndo(`${imported.length} plan dosyadan yüklendi.`, () => store.setPlans(before));
+                  const names = new Set(imported.map((p) => p.name));
+                  store.setPlans([...before.filter((p) => !names.has(p.name)), ...imported]);
+                }}
+              />
+              {store.cart.length > 0 && (
+                <div className="share-box">
+                  <button type="button" className="secondary" onClick={share}>
+                    {copied
+                      ? 'Link kopyalandı'
+                      : canNativeShare
+                        ? 'Programı paylaş'
+                        : 'Paylaşım linkini kopyala'}
+                  </button>
+                  <label className="check small">
+                    <input
+                      type="checkbox"
+                      checked={sharePrefs}
+                      onChange={(e) => setSharePrefs(e.target.checked)}
+                    />
+                    Tercihlerimi de ekle
+                  </label>
+                  {/* K-072: linkte ne var */}
+                  <p className="muted small" data-testid="share-preview">
+                    {`Linkte: ${store.cart.length} ders${sharePrefs ? ' ve tercihlerin' : ''}. Ders durumun ve planların gitmez.`}
+                  </p>
+                </div>
+              )}
+            </aside>
+
+            <main className="main" id="program">
+              {(termsError || termError) && <p className="note note-conflict">{termsError ?? termError}</p>}
+              {updateReady && !regMode && (
+                <p className="note" role="status">
+                  Clashless'ın yeni sürümü hazır.{' '}
+                  <button type="button" className="link" onClick={() => window.location.reload()}>
+                    Yenile
+                  </button>
+                </p>
+              )}
+              {solver.error && (
+                <p className="note note-conflict" role="alert">
+                  {solver.error}
+                </p>
+              )}
+              {(fromCache || termsFromCache) && term && (
+                <p className="note" role="status">
+                  İnternet yok ya da çok yavaş: bu cihazda kaydedilen ders verisi gösteriliyor (güncelleme:{' '}
+                  {formatDate(term.updatedAt)}). Bağlantı gelince sayfayı yenile; yeni dönem ya da değişiklik
+                  olabilir.
+                </p>
+              )}
+              {loading && (
+                <div className="skeleton-wrap" aria-busy="true" data-testid="skeleton">
+                  <p className="muted">Ders saatleri yükleniyor…</p>
+                  <div className="skeleton skeleton-line" aria-hidden="true" />
+                  <div className="skeleton skeleton-line short" aria-hidden="true" />
+                  <div className="skeleton skeleton-grid" aria-hidden="true" />
+                </div>
+              )}
+              {solver.running && <p className="muted">Programlar hesaplanıyor…</p>}
+              {/* G-114: sonuç değişince tek duyuru; ekran okuyucu için tek canlı bölge */}
+              <p className="sr-only" role="status" data-testid="result-live">
+                {solver.running
+                  ? 'Programlar hesaplanıyor…'
+                  : view && view.schedules.length > 0
+                    ? `Sonuç: ${view.schedules.length} uygun program`
+                    : solver.result && store.cart.length > 0
+                      ? 'Bu derslerle çakışmasız program bulunamadı'
+                      : ''}
+              </p>
+              {!loading && term && store.cart.length === 0 && (
+                <div className="empty-main">
+                  <p data-testid="empty-program">
+                    Henüz ders yok, o yüzden program da yok.{' '}
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={() => {
+                        const box = document.querySelector<HTMLInputElement>('input[type="search"]');
+                        box?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+                        box?.focus({ preventScroll: true });
+                      }}
+                    >
+                      Ders ekle
+                    </button>
+                  </p>
+                  {/* K-081: ilk kullanım — üç yol */}
+                  <div className="chips start-paths" data-testid="start-paths">
+                    <button type="button" className="chip" onClick={() => openStatus('textarea')}>
+                      Ders durumumu yapıştır
+                    </button>
+                    {(term?.programs?.length ?? 0) > 0 && (
+                      <button type="button" className="chip" onClick={() => openStatus('select')}>
+                        Bölümümü seç
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="chip"
+                      onClick={() => {
+                        const box = document.querySelector<HTMLInputElement>('input[type="search"]');
+                        box?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+                        box?.focus({ preventScroll: true });
+                      }}
+                    >
+                      Sadece ders ara
+                    </button>
+                  </div>
+                  <ol className="steps">
+                    <li>
+                      <b>Ders durumunu yapıştır</b> (isteğe bağlı): SIS → Mevcut Müfredat. Geçtiklerin
+                      gizlenir, alttan derslerin eklenir.
+                    </li>
+                    <li>
+                      <b>Önerilenleri ekle</b> ya da ders ara: kolay seçmeliler üstte.
+                    </li>
+                    <li>
+                      <b>Tercihlerini seç</b>: boş gün, meşgul saatler, öğle arası. En iyi programlar burada
+                      sıralanır.
+                    </li>
+                  </ol>
+                  <WeeklyGrid options={[]} courses={[]} />
+                </div>
+              )}
+              {compareOpen && favoriteSet.size >= 2 && (
+                <Suspense fallback={<p className="muted">Yükleniyor…</p>}>
+                  <Compare
+                    schedules={allSchedules.filter((x) => favoriteSet.has(scheduleKey(x)))}
+                    courses={courses}
+                    onClose={() => setCompareOpen(false)}
+                    onPick={(key) => {
+                      const i = view?.schedules.findIndex((x) => scheduleKey(x) === key) ?? -1;
+                      if (i >= 0) setIndex(i);
+                      setCompareOpen(false);
+                    }}
+                  />
+                </Suspense>
+              )}
+              <ExcludedBar
+                items={excludedItems}
+                onRestore={(code, id) => store.excludeSection(code, id)}
+                onRestoreAll={() => store.setCart(store.cart.map((i) => ({ ...i, excludedSectionIds: [] })))}
+              />
+              {view && view.schedules.length > 0 && retakeFirstList.length > 0 && (
+                <p className="note retake-first" role="note">
+                  {retakeFirstList
+                    .map(
+                      (r) =>
+                        `Kayıtta önce ${r.code} dersini al: her section'ı ${r.with.join(', ')} ile çakışabiliyor; yanlış section alınırsa alttan ders sığmaz.`,
+                    )
+                    .join(' ')}
+                </p>
+              )}
+              {view && view.schedules.length > 0 && (
+                <Results
+                  onNotify={notify}
+                  result={view}
+                  sortKey={sortKey}
+                  onSort={setSortKey}
+                  favorites={favoriteSet}
+                  onToggleFavorite={store.toggleFavorite}
+                  onSaveAsPlan={(sch) => {
+                    const taken = new Set(store.savedPlans.map((p) => p.name));
+                    let n = 1;
+                    while (taken.has(`Favori ${n}`)) n++;
+                    store.saveSchedulePlan(`Favori ${n}`, sch.options);
+                    notify(`"Favori ${n}" planı kaydedildi; section'ları sabit.`);
+                  }}
+                  favoritesOnly={favoritesOnly}
+                  onFavoritesOnly={setFavoritesOnly}
+                  onCompare={() => setCompareOpen(true)}
+                  onRegistrationMode={() => setRegMode(true)}
+                  registrationSets={registrationSets}
+                  courses={courses}
+                  index={index}
+                  onIndex={setIndex}
+                  termDates={
+                    term?.startDate && term.endDate
+                      ? { start: term.startDate, end: term.endDate, holidays: term.holidays }
+                      : undefined
+                  }
+                  onExclude={(code, id) => {
+                    offerUndo(`${id} dışarıda bırakıldı.`);
+                    store.excludeSection(code, id);
+                  }}
+                  blocked={store.prefs.blocked}
+                  warnFor={(code) => {
+                    const c = courses.find((x) => x.code === code);
+                    return status && c ? prereqWarningFor(c, status) : null;
+                  }}
+                  onPin={(code, id) => {
+                    if (!store.cart.find((i) => i.courseCode === code)?.pinnedSectionIds?.includes(id)) {
+                      offerUndo(`${id} sabitlendi.`);
+                      store.pinSection(code, id);
+                    }
+                  }}
+                  termLabel={term?.label}
+                  onLock={store.lockSchedule}
+                  onUnlock={() => shown && store.unlockCourses(shown.options.map((o) => o.courseCode))}
+                  locked={locked}
+                />
+              )}
+              {markedCodes.length > 0 && addDropPending && (
+                <p className="note" data-testid="add-drop-mode">
+                  {`SIS'te ${markedCodes.length} dersi kayıtlı işaretledin. Ekle-bırakta bunları sabitleyip yalnız yeni derslere program arayabilirsin. `}
+                  <button type="button" className="link" onClick={startAddDrop}>
+                    Ekle-bırak modunu aç
+                  </button>
+                </p>
+              )}
+              {solver.result && solver.result.schedules.length > 0 && <InstallHint />}
+              {solver.result?.timedOut && solver.result.schedules.length === 0 && (
+                <p className="note" role="status">
+                  Arama süresi doldu, bu sepetle henüz program bulunamadı. Birkaç section sabitle, ders
+                  sayısını azalt ya da tercihleri sıkılaştırıp tekrar dene.{' '}
+                  {!longSearch && (
+                    <button type="button" className="link" onClick={() => setLongSearch(true)}>
+                      Daha uzun ara
+                    </button>
+                  )}
+                </p>
+              )}
+              {solver.diagnosis && (
+                <DiagnosisPanel
+                  diagnosis={solver.diagnosis}
+                  maxConflictHours={store.prefs.maxConflictHours}
+                  onAllowConflicts={(h) => store.setPrefs({ maxConflictHours: h })}
+                  onChangePrefs={store.setPrefs}
+                  onDropAndChange={(code, change) => {
+                    const before = { termId: store.termId, cart: store.cart, prefs: store.prefs };
+                    offerUndo(`${code} bırakıldı, tercih değişti.`, () => store.replace(before));
+                    store.removeCourse(code);
+                    store.setPrefs(change);
+                  }}
+                />
+              )}
+            </main>
+          </div>
+        </>
+      )}
 
       {term && (
         <MobileNav
