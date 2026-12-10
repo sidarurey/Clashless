@@ -23,6 +23,8 @@ for (const i of [1, 2, 3]) {
   const au = JSON.parse(fs.readFileSync(`${dir}/${i}.json`, "utf8")).audits;
   const m = ["first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "cumulative-layout-shift", "speed-index"];
   console.log(`  koşu ${i}: ` + m.map((k) => `${k.split("-").map((w) => w[0]).join("")} ${au[k].displayValue}`).join(" · "));
+  for (const it of (au["layout-shifts"]?.details?.items ?? []).slice(0, 3))
+    console.log(`    kayma ${it.score?.toFixed?.(3)} ${it.node?.selector ?? ""} ${(it.subItems?.items ?? []).map((x) => x.cause).join(", ")}`);
 }
 if (perf < 0.9 || a11y < 1) { console.error("✗ Lighthouse eşiği tutmadı"); process.exit(1); }
 console.log("✓ Lighthouse eşiği tuttu");
