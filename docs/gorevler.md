@@ -64,7 +64,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#21) **G-014** (P1·S) Kayıt listesinde SIS sırası — "Kayıt listesini kopyala" metni 1. Alttan / 2. Paket / 3. Seçmeli
   başlıklarıyla gelsin (veri varsa). **Test:** registrationList grup parametresiyle.
 - **G-015** (P3·S) Klavye — kayıt modunda 1–9 o sıradaki dersin kodunu kopyalar; yardımda yazar. **Test:** keyDown.
-- **G-016** (P2·M) Ekle-bırak haftası — `term.addDrop {start,end}`; geri sayım kayıttan sonra ekle-bırakı söyler.
+- ✅ (#113) **G-016** (P2·M) Ekle-bırak haftası — `term.addDrop {start,end}`; geri sayım kayıttan sonra ekle-bırakı söyler.
 - **G-017** (P2·M) Ekle-bırak modu — kayıt işaretli dersler sabitlenip yalnız yeni eklenen derslere program aranır.
   **Kabul:** "SIS'teki kaydımı koru" seçeneği; işaretler sabit section'a dönüşür. **Test:** solver isteği sabitli.
 - ✅ (#75) **G-018** (P2·S) QR yanında "Linki kopyala" — QR okutamayanlar için.
