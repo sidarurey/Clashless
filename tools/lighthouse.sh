@@ -19,6 +19,11 @@ const runs = [1, 2, 3].map((i) => JSON.parse(fs.readFileSync(`${dir}/${i}.json`,
 const med = (k) => runs.map((r) => r[k].score).sort((a, b) => a - b)[1];
 const perf = med("performance"), a11y = med("accessibility");
 console.log(`performans ${Math.round(perf * 100)} · erişilebilirlik ${Math.round(a11y * 100)}`);
+for (const i of [1, 2, 3]) {
+  const au = JSON.parse(fs.readFileSync(`${dir}/${i}.json`, "utf8")).audits;
+  const m = ["first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "cumulative-layout-shift", "speed-index"];
+  console.log(`  koşu ${i}: ` + m.map((k) => `${k.split("-").map((w) => w[0]).join("")} ${au[k].displayValue}`).join(" · "));
+}
 if (perf < 0.9 || a11y < 1) { console.error("✗ Lighthouse eşiği tutmadı"); process.exit(1); }
 console.log("✓ Lighthouse eşiği tuttu");
 ' "$out"
