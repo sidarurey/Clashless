@@ -72,3 +72,34 @@ export function countdownText(
 
 /** Bu uzunluktan sonra QR kodu sıklaşır; eski ya da düşük çözünürlüklü kameralar okuyamayabilir. */
 export const LONG_LINK = 1000;
+
+/** G-016: ekle-bırak haftası metni; kayıt bittikten sonra gösterilir. */
+export function addDropText(ad: { start: string; end: string }, now = new Date()): string | null {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const start = parse(ad.start);
+  const end = parse(ad.end);
+  const range =
+    start.getMonth() === end.getMonth()
+      ? `${start.getDate()}–${end.getDate()} ${MONTHS[end.getMonth()]}`
+      : `${start.getDate()} ${MONTHS[start.getMonth()]} – ${end.getDate()} ${MONTHS[end.getMonth()]}`;
+  if (today < start) {
+    const days = Math.round((start.getTime() - today.getTime()) / DAY);
+    return days === 1 ? `Ekle-bırak yarın başlıyor (${range}).` : `Ekle-bırağa ${days} gün kaldı (${range}).`;
+  }
+  if (today > end) return null;
+  if (today.getTime() === end.getTime()) return 'Ekle-bırakta bugün son gün.';
+  return `Ekle-bırak sürüyor (${until(end)}).`;
+}
+
+/** Geri sayım: kayıt sürüyorsa ya da yaklaşıyorsa kayıt; bittiyse ekle-bırak. */
+export function termCountdown(
+  term: {
+    registration?: { start: string; end: string; startTime?: string };
+    addDrop?: { start: string; end: string };
+  },
+  now = new Date(),
+): string | null {
+  const reg = term.registration ? countdownText(term.registration, now) : null;
+  if (reg) return reg;
+  return term.addDrop ? addDropText(term.addDrop, now) : null;
+}
