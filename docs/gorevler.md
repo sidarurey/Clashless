@@ -282,7 +282,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 
 ## J. Paylaşım ve birlikte planlama
 
-- **G-191** (P2·S) Paylaşılan plan bandı — "Bu bir arkadaşının planı; kendi sepetine kopyala".
+- ✅ **G-191** (P2·S) Paylaşılan plan bandı — "Bu bir arkadaşının planı; kendi sepetine kopyala".
 - **G-192** (P3·M) Arkadaşla aynı section — iki paylaşım linkini karşılaştır, ortak derslerde aynı section'ı öner.
 - ✅ (#106) **G-193** (P2·S) Danışman metninde AKTS ve ön koşul uyarıları.
 - **G-194** (P3·S) Danışmana e-posta — `mailto:` konu ve gövdeyle (alıcı boş).
@@ -350,7 +350,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - ✅ (#106) **K-058** (P2·S) Arşiv dönemi etiketi — eski dönem seçilince "arşiv" bandı.
 - **K-061** (P2·M · engelli: iletişim kanalı kararı) Bağlamlı hata bildirimi — ders/section bilgisi kullanıcı onayıyla.
 - **K-065** (P3·S) Kişisel zorluk notu — cihazda, genel puandan ayrı.
-- **K-071** (P2·S) Salt okunur paylaşım — alıcı önce görür, "Kendi sepetime kopyala" ile alır (G-165 ile).
+- ✅ **K-071** (P2·S) Salt okunur paylaşım — alıcı önce görür, "Kendi sepetime kopyala" ile alır (G-165 ile).
 - ✅ (#107) **K-072** (P2·S) Paylaşım önizlemesi — linkte ne var, oluşturmadan önce.
 - **K-074** (P3·L) Ortak boş saat bulucu — birden çok paylaşım linkinden kesişen boş saatler (dersler gösterilmez).
 - ✅ (#30) **K-077** (P1·S) Plan dosyası — planları JSON olarak dışa/içe aktar (öğrenci notu girmez).

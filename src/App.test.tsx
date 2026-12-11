@@ -150,7 +150,7 @@ it('paylaşım linkindeki sepeti yükler', async () => {
   expect(await screen.findByText('3 program bulundu')).toBeInTheDocument();
 });
 
-it('dolu sepet linkle ezilmeden önce sorulur; Vazgeç sepeti korur, Yükle uygular', async () => {
+it('dolu sepet linkle ezilmeden önce sorulur; Vazgeç sepeti korur, kopyala uygular', async () => {
   const { default: userEvent } = await import('@testing-library/user-event');
   mockFetch();
   const { encodeState } = await import('./state/urlState.ts');
@@ -160,6 +160,7 @@ it('dolu sepet linkle ezilmeden önce sorulur; Vazgeç sepeti korur, Yükle uygu
   window.location.hash = link;
   const { unmount } = render(<App />);
   expect(await screen.findByText(/Bu link şu dersleri içeriyor/)).toBeInTheDocument();
+  expect(screen.getByText('Bu bir arkadaşının planı.')).toBeInTheDocument();
   expect(useStore.getState().cart.map((c) => c.courseCode)).toEqual(['CMPE 351']);
   await userEvent.click(screen.getByRole('button', { name: 'Vazgeç' }));
   expect(useStore.getState().cart.map((c) => c.courseCode)).toEqual(['CMPE 351']);
@@ -167,7 +168,7 @@ it('dolu sepet linkle ezilmeden önce sorulur; Vazgeç sepeti korur, Yükle uygu
 
   window.location.hash = link;
   render(<App />);
-  await userEvent.click(await screen.findByRole('button', { name: 'Yükle' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Kendi sepetime kopyala' }));
   expect(useStore.getState().cart).toEqual([]);
 });
 

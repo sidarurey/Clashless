@@ -570,7 +570,8 @@ export default function App() {
               {linkAsk && (
                 <div className="note link-ask" role="alert">
                   <p>
-                    {`Bu link şu dersleri içeriyor: ${linkAsk.state.cart.map((c) => c.courseCode).join(', ') || 'ders yok'}. Yükleyeyim mi? Şu anki sepetin (${store.cart.length} ders) değişir.`}
+                    <b>Bu bir arkadaşının planı.</b>{' '}
+                    {`Bu link şu dersleri içeriyor: ${linkAsk.state.cart.map((c) => c.courseCode).join(', ') || 'ders yok'}. Kendi sepetine kopyalarsan şu anki sepetin (${store.cart.length} ders) değişir; geri alabilirsin.`}
                   </p>
                   <p>
                     <button
@@ -586,7 +587,7 @@ export default function App() {
                         offerUndo('Linkteki program yüklendi.', () => store.replace(before));
                       }}
                     >
-                      Yükle
+                      Kendi sepetime kopyala
                     </button>{' '}
                     <button type="button" className="secondary" onClick={() => setLinkAsk(null)}>
                       Vazgeç
