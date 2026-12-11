@@ -4,21 +4,9 @@ import userEvent from '@testing-library/user-event';
 import type { Course } from '../data/schema.ts';
 import { buildOptions } from '../solver/options.ts';
 import type { Schedule } from '../solver/solve.ts';
-import { CMPE351 } from '../test-data/courses.ts';
+import { CMPE351, mkOneHour as mk } from '../test-data/courses.ts';
 import { RegistrationMode } from './RegistrationMode.tsx';
 
-const mk = (code: string, secs: [string, 0 | 1 | 2 | 3, number][]): Course => ({
-  code,
-  name: code,
-  sourceUrl: '',
-  sections: secs.map(([s, day, h]) => ({
-    id: `${code}.${s}`,
-    code: s,
-    parent: null,
-    online: false,
-    sessions: [{ day, hours: [h], room: 'R', instructors: [] }],
-  })),
-});
 const A = mk('AA 101', [
   ['01', 0, 9],
   ['02', 1, 9],

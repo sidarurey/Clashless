@@ -274,7 +274,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ (#107) **G-183** (P2·S) ICS indirme e2e — tatil EXDATE içerikte.
 - ✅ (#106) **G-184** (P2·S) Link çözücü fuzz — bozuk girdilerde çökme yok.
 - ✅ (#106) **G-185** (P2·S) Müfredat ayrıştırıcı varyasyonları — CRLF, boş satır, fazla sekme.
-- **G-186** (P2·S) Test yardımcılarını birleştir — tekrar eden `mk`/`course` yardımcıları tek dosyada.
+- ✅ **G-186** (P2·S) Test yardımcılarını birleştir — tekrar eden `mk`/`course` yardımcıları tek dosyada.
 - **G-187** (P3·S) Test adları Türkçe — kalan İngilizce adlar.
 - ✅ (#106) **G-188** (P2·S) Playwright raporu CI artefaktı — başarısızlıkta.
 - **G-189** (P3·S) Ön-commit kancası — lint-staged + prettier.

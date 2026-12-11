@@ -1,7 +1,6 @@
 // Bağımsız inceleme (4. tur) bulguları: önce kırmızı, sonra yeşil.
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { Course } from './data/schema.ts';
 import { buildOptions } from './solver/options.ts';
 import type { SolveResult } from './solver/solve.ts';
 import { useStore } from './state/store.ts';
@@ -10,20 +9,9 @@ import { Compare } from './ui/Compare.tsx';
 import { countdownText, lockedShareState } from './ui/registration.ts';
 import { RegistrationMode } from './ui/RegistrationMode.tsx';
 import { Results } from './ui/Results.tsx';
+import { mkOneHour as mk } from './test-data/courses.ts';
 import { metaFromArgs } from '../tools/merge-term.ts';
 
-const mk = (code: string, secs: [string, 0 | 1 | 2 | 3, number][]): Course => ({
-  code,
-  name: code,
-  sourceUrl: '',
-  sections: secs.map(([s, day, h]) => ({
-    id: `${code}.${s}`,
-    code: s,
-    parent: null,
-    online: false,
-    sessions: [{ day, hours: [h], room: 'R', instructors: [] }],
-  })),
-});
 const A = mk('AA 101', [
   ['01', 0, 9],
   ['02', 1, 9],
