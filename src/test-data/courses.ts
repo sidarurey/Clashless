@@ -49,3 +49,19 @@ export const FALL_2026 = [
     ]),
   ]),
 ];
+
+/** Tek saatlik şubeler: mkOneHour('AA 101', [['01', 0, 9]]) → Pzt 9'da 01 şubesi. */
+export function mkOneHour(code: string, secs: [string, Day, number][]): Course {
+  return {
+    code,
+    name: code,
+    sourceUrl: '',
+    sections: secs.map(([s, day, h]) => ({
+      id: `${code}.${s}`,
+      code: s,
+      parent: null,
+      online: false,
+      sessions: [{ day, hours: [h], room: 'R', instructors: [] }],
+    })),
+  };
+}
