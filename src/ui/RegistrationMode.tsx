@@ -26,7 +26,8 @@ interface Props {
   termLabel: string;
   /** Telefona aktarmak için paylaşım linki (QR) */
   shareUrl: string;
-  onClose(): void;
+  /** summary: kapanırken "3/5 ders SIS'te işaretli" notu (G-008) */
+  onClose(summary?: string): void;
   /** SIS sırası: önce alttan (zorunlu tekrar), sonra dönem paketi, en son seçmeliler */
   retakes?: ReadonlySet<string>;
   electives?: ReadonlySet<string>;
@@ -64,6 +65,7 @@ export function RegistrationMode({
   const onCloseRef = useRef(onClose);
   const copiedTimerRef = useRef<number | null>(null);
   onCloseRef.current = onClose;
+  const closeWithSummaryRef = useRef<() => void>(() => onClose());
   const [copied, setCopied] = useState('');
   // SIS'te eklenen dersler: ders kodu → işaretlendiği andaki section'lar. Yedeğe geçince diğer işaretler kalır.
   const [registered, setRegistered] = useRegistered(termId);
@@ -98,7 +100,7 @@ export function RegistrationMode({
     others.forEach((el) => (el.inert = true));
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') return onCloseRef.current();
+      if (e.key === 'Escape') return closeWithSummaryRef.current();
       // G-124: Tab sonda başa, Shift+Tab başta sona döner (odak kayıt modundan çıkmaz)
       if (e.key !== 'Tab' || !rootRef.current) return;
       const items = [
@@ -145,7 +147,16 @@ export function RegistrationMode({
     options: g.options,
   }));
   // SIS sırasıyla işaretlenmemiş ilk ders: kayıt günü tek bakışta ne yapılacağı.
-  const next = groups.flatMap((g) => g.options).find((o) => !registered[o.courseCode]);
+  const all = groups.flatMap((g) => g.options);
+  const next = all.find((o) => !registered[o.courseCode]);
+  const markedCount = all.filter((o) => registered[o.courseCode]).length;
+  const closeWithSummary = () =>
+    onCloseRef.current(
+      markedCount > 0
+        ? `Kayıt modu: ${markedCount}/${all.length} ders SIS'te eklendi olarak işaretli.`
+        : undefined,
+    );
+  closeWithSummaryRef.current = closeWithSummary;
 
   return (
     <div
@@ -180,7 +191,7 @@ export function RegistrationMode({
               A+
             </button>
           </div>
-          <button ref={closeRef} type="button" className="secondary" onClick={onClose}>
+          <button ref={closeRef} type="button" className="secondary" onClick={closeWithSummary}>
             Kapat
           </button>
         </div>
@@ -271,7 +282,14 @@ export function RegistrationMode({
               </div>
             </>
           ) : (
-            <p className="regmode-next-done">✓ Hepsi SIS'te eklendi. SIS'ten çıkabilirsin.</p>
+            <p className="regmode-next-done">
+              ✓ Hepsi SIS'te eklendi. Kayıt tamamlandı; danışman onayını unutma.{' '}
+              <a
+                href={`mailto:?subject=${encodeURIComponent(`${termLabel} ders kaydı`)}&body=${encodeURIComponent(`Merhaba Hocam,\n\n${termLabel} için ders kaydımı yaptım, onayınızı rica ederim:\n\n${registrationList(schedule.options, { retakes, electives })}\n`)}`}
+              >
+                Danışmana e-posta yaz
+              </a>
+            </p>
           )}
         </section>
         {groups.map((g) => (
