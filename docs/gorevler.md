@@ -52,12 +52,12 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
   seçtiğini doğrulamak için). **Test:** "Pzt 09:00–11:50" metni.
 - ✅ (#57) **G-007** (P2·S) Kayıt listesini yazdır — kayıt modunda "Yazdır" düğmesi; yazdırma CSS'i tek sayfa, büyük yazı, QR
   dahil. **Test:** e2e `page.emulateMedia({ media: 'print' })` ile görünürlük.
-- **G-008** (P3·S) Çıkış özeti — kayıt modu kapanırken işaretli/toplam ders sayısını not olarak göster.
+- ✅ **G-008** (P3·S) Çıkış özeti — kayıt modu kapanırken işaretli/toplam ders sayısını not olarak göster.
 - ✅ (#77) **G-009** (P2·S) Kayıt açılış saati — `term.registration.startTime` (isteğe bağlı, "10:00"); geri sayım saat de söylesin.
   Şema + merge seçeneği (`--kayit-saat`). **Test:** countdownText saatli durumlar.
 - ✅ (#78) **G-010** (P2·S) Kayıt hatırlatıcısı — "Kayıt gününü takvimime ekle": tek etkinlik .ics, 30 dk önce alarm (VALARM).
   **Test:** ics içeriği (DTSTART, VALARM).
-- **G-011** (P3·S) Tamamlandı — tüm dersler işaretlenince "Kayıt tamamlandı; danışman onayını unutma" notu.
+- ✅ **G-011** (P3·S) Tamamlandı — tüm dersler işaretlenince "Kayıt tamamlandı; danışman onayını unutma" notu.
 - ✅ (#69) **G-012** (P1·S) Onay gerektiren program — kayıt modunda çakışmalı programda üstte kırmızı bant ve onay isteyen
   dersler. **Test:** conflictSlots varken bant görünür.
 - ✅ (#74) **G-013** (P2·S) Çapraz lab etiketi — kayıt modunda çapraz lab satırında "hoca onayı gerekir".
@@ -285,7 +285,7 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 - ✅ **G-191** (P2·S) Paylaşılan plan bandı — "Bu bir arkadaşının planı; kendi sepetine kopyala".
 - **G-192** (P3·M) Arkadaşla aynı section — iki paylaşım linkini karşılaştır, ortak derslerde aynı section'ı öner.
 - ✅ (#106) **G-193** (P2·S) Danışman metninde AKTS ve ön koşul uyarıları.
-- **G-194** (P3·S) Danışmana e-posta — `mailto:` konu ve gövdeyle (alıcı boş).
+- ✅ **G-194** (P3·S) Danışmana e-posta — `mailto:` konu ve gövdeyle (alıcı boş).
 
 ## K. Belgeler ve görünürlük
 

@@ -1004,7 +1004,10 @@ export default function App() {
             courses={courses}
             termLabel={term?.label ?? ''}
             shareUrl={`${window.location.origin}${window.location.pathname}${HASH_PREFIX}${encodeState(lockedShareState(store, shown.options))}`}
-            onClose={() => setRegMode(false)}
+            onClose={(summary) => {
+              setRegMode(false);
+              if (summary) setNotice(summary);
+            }}
             onSectionFull={excludeRegistrationSection}
             undoLabel={undo?.label}
             onUndo={undo ? restoreUndo : undefined}
