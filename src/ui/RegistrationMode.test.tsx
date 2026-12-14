@@ -234,6 +234,21 @@ describe('kayıt modunda sıradaki ders', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: "BB 101 SIS'te eklendi" }));
     expect(card()).toHaveTextContent("Hepsi SIS'te eklendi");
     expect(within(card()).queryByRole('button', { name: 'Kodu kopyala' })).toBeNull();
+    expect(card()).toHaveTextContent('danışman onayını unutma');
+    const mail = within(card()).getByRole('link', { name: 'Danışmana e-posta yaz' });
+    expect(mail.getAttribute('href')).toMatch(/^mailto:\?subject=/);
+    expect(decodeURIComponent(mail.getAttribute('href')!)).toContain('AA 101');
+  });
+
+  it('kapatınca işaretli ders sayısını özet olarak verir', async () => {
+    localStorage.clear();
+    const onClose = vi.fn();
+    render(<RegistrationMode {...mode(sched(0)).props} onClose={onClose} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Kapat' }));
+    expect(onClose).toHaveBeenLastCalledWith(undefined);
+    await userEvent.click(screen.getByRole('checkbox', { name: "AA 101 SIS'te eklendi" }));
+    await userEvent.click(screen.getByRole('button', { name: 'Kapat' }));
+    expect(onClose).toHaveBeenLastCalledWith("Kayıt modu: 1/2 ders SIS'te eklendi olarak işaretli.");
   });
 
   it('her dersin gün ve saati küçük yazıyla görünür', () => {
