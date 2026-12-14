@@ -291,10 +291,10 @@ K-077, K-093, K-094, G-006, G-151, G-150, G-155, G-004, G-062, K-007, G-003, G-1
 
 - ✅ (#107) **G-195** (P2·S) README İngilizce özet — CV için kısa bölüm.
 - ✅ (#109) **G-196** (P2·S) Çözücü diyagramı — mimari belgede SVG.
-- **G-197** (P3·S) İnsanlar için kısa CONTRIBUTING.md — katki-kurallari.md'ye bağlantı, yerelde çalıştırma.
+- ✅ **G-197** (P3·S) İnsanlar için kısa CONTRIBUTING.md — katki-kurallari.md'ye bağlantı, yerelde çalıştırma.
 - **G-198** (P2·S) Demo videosu — Playwright videosu ile 30 sn akış, README'de GIF.
-- **G-199** (P3·S) Karar kayıtları (ADR) — sunucusuz mimari, yer imi, zorluk puanı.
-- **G-200** (P3·S) CHANGELOG.md.
+- ✅ **G-199** (P3·S) Karar kayıtları (ADR) — sunucusuz mimari, yer imi, zorluk puanı.
+- ✅ **G-200** (P3·S) CHANGELOG.md.
 - **G-201** (P3·S) Üçüncü taraf lisans listesi.
 - ✅ (#107) **G-202** (P2·S) SSS sayfası — SIS akışı, paket, section, ön koşul, seçmeli kuralları.
 
@@ -346,7 +346,7 @@ bağlantısı, 088 hareketi azalt, 096 çevrim dışı veri yaşı), ya başka m
 - ✅ (#73) **K-053** (P1·M) Dönem farkı — yeni veri gelince eski dosyaya göre eklenen/silinen/saat değişen section raporu; sitede
   "Saati değişen dersler" notu (kayıtlı planı etkiliyorsa).
 - ✅ (#109) **K-054** (P2·S) Kapsam göstergesi — hangi bölümlerin verisi var/eksik.
-- **K-057** (P3·S) Düzeltme geçmişi — veri düzeltmeleri CHANGELOG'da.
+- ✅ **K-057** (P3·S) Düzeltme geçmişi — veri düzeltmeleri CHANGELOG'da.
 - ✅ (#106) **K-058** (P2·S) Arşiv dönemi etiketi — eski dönem seçilince "arşiv" bandı.
 - **K-061** (P2·M · engelli: iletişim kanalı kararı) Bağlamlı hata bildirimi — ders/section bilgisi kullanıcı onayıyla.
 - **K-065** (P3·S) Kişisel zorluk notu — cihazda, genel puandan ayrı.
