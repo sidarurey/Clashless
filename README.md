@@ -1,5 +1,7 @@
 # Clashless
 
+[![CI](https://github.com/sidarurey/Clashless/actions/workflows/ci.yml/badge.svg)](https://github.com/sidarurey/Clashless/actions/workflows/ci.yml)
+
 _Bilgi'nin dersleri, senin programın._
 
 İstanbul Bilgi Üniversitesi öğrencilerinin **en iyi ders programını en rahat, en kolay ve en hızlı şekilde**
