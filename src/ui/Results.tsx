@@ -16,7 +16,7 @@ import {
   alternativesFor,
   labVariants,
 } from '../solver/stats.ts';
-import { DAY_NAMES, hourLabel, slotsSentence, withDative } from './format.ts';
+import { DAY_NAMES, DAY_SHORT, hourLabel, slotsSentence, withDative } from './format.ts';
 import { DayList } from './DayList.tsx';
 import { download } from './files.ts';
 import { tip } from './tip.ts';
@@ -298,6 +298,11 @@ export function Results({
         {stats.earliest !== null && stats.latestEnd !== null && (
           <li>
             <b>{`${hourLabel(stats.earliest)}–${hourLabel(stats.latestEnd)}`}</b> saat aralığı
+          </li>
+        )}
+        {stats.dayRanges.length > 1 && (
+          <li className="day-ranges" data-testid="day-ranges">
+            {stats.dayRanges.map((r) => `${DAY_SHORT[r.day]} ${r.from}–${r.to}`).join(' · ')}
           </li>
         )}
         {stats.ects > 0 && (

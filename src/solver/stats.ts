@@ -17,6 +17,8 @@ export interface ScheduleStats {
   ects: number;
   /** AKTS'si verilmemiş ders sayısı */
   ectsUnknown: number;
+  /** G-049: ders olan her gün ilk başlangıç–son bitiş saati */
+  dayRanges: { day: number; from: number; to: number }[];
 }
 
 /** Programın özet bilgileri (en iyi programı bir bakışta seçmek için). */
@@ -35,6 +37,7 @@ export function scheduleStats(options: CourseOption[], courses: Course[]): Sched
   let weeklyHours = 0;
   let earliest: number | null = null;
   let latestEnd: number | null = null;
+  const dayRanges: ScheduleStats['dayRanges'] = [];
   for (let d = 0; d < 7; d++) {
     const x = mask[d]!;
     if (!x) continue;
@@ -54,6 +57,7 @@ export function scheduleStats(options: CourseOption[], courses: Course[]): Sched
     const last = 31 - Math.clz32(x);
     earliest = Math.min(earliest ?? 99, first + FIRST_HOUR);
     latestEnd = Math.max(latestEnd ?? 0, last + FIRST_HOUR + 1);
+    dayRanges.push({ day: d, from: first + FIRST_HOUR, to: last + FIRST_HOUR + 1 });
   }
   let ects = 0;
   let ectsUnknown = 0;
@@ -62,7 +66,7 @@ export function scheduleStats(options: CourseOption[], courses: Course[]): Sched
     if (e) ects += e;
     else ectsUnknown++;
   }
-  return { days, gapHours, weeklyHours, earliest, latestEnd, ects, ectsUnknown };
+  return { days, gapHours, weeklyHours, earliest, latestEnd, ects, ectsUnknown, dayRanges };
 }
 
 /** Dönemde dersi olan hafta sonu günleri (5 = Cumartesi, 6 = Pazar), sıralı. */
