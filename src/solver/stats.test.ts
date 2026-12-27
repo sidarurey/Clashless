@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Course } from '../data/schema.ts';
+import { mkOneHour } from '../test-data/courses.ts';
 import { buildOptions } from './options.ts';
 import {
   campusChanges,
@@ -44,7 +45,7 @@ const schedule = { options: [buildOptions(AA)[0]!, buildOptions(BB)[0]!] };
 
 describe('scheduleStats', () => {
   it('kampüs günü, boşluk saati, ilk/son saat ve AKTS', () => {
-    expect(scheduleStats(schedule.options, courses)).toEqual({
+    expect(scheduleStats(schedule.options, courses)).toMatchObject({
       days: 2,
       gapHours: 2, // Pazartesi 11 ve 12 boş
       weeklyHours: 5, // Pzt 9, 10, 13 + Çar 15, 16
@@ -76,6 +77,7 @@ describe('scheduleStats', () => {
   });
   it('boş program', () => {
     expect(scheduleStats([], courses)).toEqual({
+      dayRanges: [],
       days: 0,
       gapHours: 0,
       weeklyHours: 0,
@@ -212,4 +214,15 @@ describe('weekendDays', () => {
     expect(weekendDays([AA, BB])).toEqual([]);
     expect(weekendDays([AA, sat])).toEqual([5]);
   });
+});
+
+it('G-049: gün gün ilk başlangıç–son bitiş', () => {
+  const A = mkOneHour('AA 101', [['01', 0, 9]]);
+  const B = mkOneHour('BB 101', [['01', 0, 12]]);
+  const C = mkOneHour('CC 101', [['01', 2, 14]]);
+  const opts = [A, B, C].map((c) => buildOptions(c)[0]!);
+  expect(scheduleStats(opts, [A, B, C]).dayRanges).toEqual([
+    { day: 0, from: 9, to: 13 },
+    { day: 2, from: 14, to: 15 },
+  ]);
 });
