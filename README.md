@@ -4,6 +4,10 @@
 
 _Bilgi'nin dersleri, senin programın._
 
+> **In English:** Clashless is an unofficial course schedule planner for İstanbul Bilgi University students. It suggests
+> courses, finds section combinations that don't clash and ranks them by the student's preferences.
+> Built with React and TypeScript. The live site currently runs on sample data.
+
 İstanbul Bilgi Üniversitesi öğrencilerinin **en iyi ders programını en rahat, en kolay ve en hızlı şekilde**
 kurması için bir planlayıcı: doğru dersleri (alttan, müfredat, seçmeli paketleri) bulur, kolay ve zor dersleri
 dengeler, çakışmaları seçmeden önce gösterir ve haftanı senin tercihlerine göre kurar.
